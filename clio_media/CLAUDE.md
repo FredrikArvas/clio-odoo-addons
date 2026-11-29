@@ -1,7 +1,10 @@
 # clio_media — CLAUDE.md
 
-Delad artikelbank för Clio-agenter. Samlar alla nyhetsartiklar som analyseras av
-`clio-agent-job` oavsett vilken modul (clio_recruit, clio_job, clio_vigil) som konsumerar dem.
+Delad mediamodul med **två roller**:
+1. **Artikelarkiv** — nyhetsartiklar för clio-agent-job/vigil/recruit
+2. **Verksarkiv** — böcker, film, musik m.m. för clio-reco
+
+Verksamhets- och projektkontext (verk/reco): `C:\Users\fredr\Dropbox\projekt\Clio-projekt\Clio-Reco\CLIO.md`
 
 ---
 
@@ -81,6 +84,23 @@ Clio Media
 Lägg till nya värden i `media_type`-Selection på `clio.media.article` och eventuellt
 separata modeller (`clio.media.podcast` etc.) när agenten stöder fler typer.
 `clio_media`-modulen äger namnrymden `clio.media.*`.
+
+---
+
+## Verk-modeller (för clio-reco)
+
+Tillagda i 19.0.1.x — utökar modulen med ett strukturerat verksarkiv:
+
+| Modell | Fil | Innehåll |
+|--------|-----|---------|
+| `clio.media.work` | `clio_media_work.py` | Verk (bok, film, musik m.m.) |
+| `clio.media.work.type` | `clio_media_work_type.py` | Verkstyp |
+| `clio.media.work.identifier` | `clio_media_work_identifier.py` | ISBN, IMDB-id m.m. |
+| `clio.media.genre` | `clio_media_genre.py` | Genre |
+| `clio.media.event` | `clio_media_event.py` | Händelser |
+| `clio.media.source` | `clio_media_source.py` | Källor |
+
+`clio_reco` utökar `clio.media.work` via `_inherit` och lägger till betyg och sammanhang.
 
 ---
 
