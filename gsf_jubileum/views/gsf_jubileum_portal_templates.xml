@@ -222,6 +222,69 @@
   </template>
 
 
+  <!-- ── Saga: familjen godkänner publiceringsversionen ───────────────── -->
+  <template id="page_saga" name="GSF Jubileum — Saga">
+    <t t-call="website.layout">
+      <t t-set="head">
+        <meta name="robots" content="noindex, nofollow"/>
+      </t>
+      <div class="gsf-interview-root gsf-saga-root" t-att-data-token="token">
+        <header class="gsf-header">
+          <div class="gsf-header-inner">
+            <span class="gsf-logo">GSF</span>
+            <span class="gsf-subtitle">Guldboda 80 år — er berättelse</span>
+          </div>
+        </header>
+        <main class="gsf-main">
+          <div class="gsf-submitted-box" style="max-width:720px;margin:0 auto;text-align:left;">
+            <h2 style="text-align:center;"><t t-esc="fastighet.namn"/></h2>
+            <p class="text-muted small" style="text-align:center;">
+              Så här kan berättelsen se ut i jubileumsskriften. Läs igenom och säg till om något ska ändras.
+            </p>
+            <div style="white-space:pre-wrap;line-height:1.6;margin:20px 0;"><t t-esc="saga"/></div>
+
+            <t t-if="saga_status == 'skickad'">
+              <div id="gsf-saga-actions" style="text-align:center;">
+                <button type="button" id="gsf-saga-godkann" class="gsf-btn gsf-btn-primary">Godkänn berättelsen</button>
+                <button type="button" id="gsf-saga-onska" class="gsf-btn gsf-btn-secondary">Jag vill ändra något</button>
+              </div>
+              <div id="gsf-saga-onskebox" style="display:none;margin-top:16px;">
+                <textarea id="gsf-saga-onsketext" rows="5" style="width:100%;padding:10px;"
+                          placeholder="Beskriv vad du vill ändra, lägga till eller ta bort."></textarea>
+                <div style="text-align:center;margin-top:8px;">
+                  <button type="button" id="gsf-saga-skicka-onskemal" class="gsf-btn gsf-btn-primary">Skicka önskemål</button>
+                </div>
+              </div>
+            </t>
+            <t t-elif="saga_status == 'godkand'">
+              <p style="text-align:center;"><strong>✅ Berättelsen är godkänd.</strong> Tack!</p>
+            </t>
+            <t t-else="">
+              <p style="text-align:center;"><strong>✏️ Era önskemål är mottagna.</strong> Fredrik justerar texten och skickar en ny version.</p>
+            </t>
+            <p id="gsf-saga-msg" style="text-align:center;margin-top:12px;"></p>
+          </div>
+        </main>
+      </div>
+    </t>
+  </template>
+
+  <template id="page_saga_ej_klar" name="GSF Jubileum — Saga ej klar">
+    <t t-call="website.layout">
+      <div class="gsf-interview-root">
+        <main class="gsf-main">
+          <div class="gsf-submitted-box">
+            <h2>Berättelsen är inte klar än</h2>
+            <p>
+              Fredrik hör av sig när det finns en text att läsa. Frågor? Kontakta
+              <a href="mailto:fredrik@arvas.se">fredrik@arvas.se</a>.
+            </p>
+          </div>
+        </main>
+      </div>
+    </t>
+  </template>
+
   <!-- Läsvänlig intervjuvy (för Fredrik som redaktör) -->
   <template id="page_lasvy" name="GSF Jubileum — Läsvy">
     <t t-call="website.layout">

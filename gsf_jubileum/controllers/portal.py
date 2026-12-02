@@ -218,6 +218,60 @@ class GsfJubileumPortal(http.Controller):
 
         return {"ok": True}
 
+    @http.route("/jubileum/<string:token>/saga", type="http", auth="public", website=True)
+    def jubileum_saga(self, token, **kw):
+        fastighet = _get_fastighet(token)
+        if not fastighet or fastighet.status == "vill_ej_publiceras":
+            return request.not_found()
+        if fastighet.saga_status not in ("skickad", "andring_onskad", "godkand") \
+                or not fastighet.saga_publicerad:
+            return request.render("gsf_jubileum.page_saga_ej_klar", {"fastighet": fastighet})
+        return request.render("gsf_jubileum.page_saga", {
+            "fastighet": fastighet,
+            "token": token,
+            "saga": fastighet.saga_publicerad,
+            "saga_status": fastighet.saga_status,
+        })
+
+    @http.route("/jubileum/<string:token>/saga/svar", type="jsonrpc", auth="public")
+    def jubileum_saga_svar(self, token, beslut="", onskemal="", **kw):
+        fastighet = _get_fastighet(token)
+        if not fastighet or fastighet.status == "vill_ej_publiceras":
+            return {"error": "Ogiltig länk."}
+        if fastighet.saga_status != "skickad":
+            return {"error": "Det finns ingen saga att svara på just nu."}
+
+        if beslut == "godkann":
+            fastighet.write({
+                "saga_status": "godkand",
+                "saga_godkand_datum": fields.Datetime.now(),
+                "status": "godkand_for_publicering",
+            })
+            fastighet.message_post(
+                body=f"✅ Familjen godkände sagan (version {fastighet.saga_version}).",
+                message_type="comment",
+                subtype_xmlid="mail.mt_note",
+            )
+            return {"ok": True, "beslut": "godkann"}
+
+        if beslut == "onskemal":
+            onskemal = (onskemal or "").strip()[:4000]
+            if not onskemal:
+                return {"error": "Skriv vad du vill ändra."}
+            fastighet.write({
+                "saga_status": "andring_onskad",
+                "saga_onskemal": onskemal,
+                "status": "inlamnad",
+            })
+            fastighet.message_post(
+                body=f"✏️ Familjen önskar ändringar i sagan (version {fastighet.saga_version}).",
+                message_type="comment",
+                subtype_xmlid="mail.mt_note",
+            )
+            return {"ok": True, "beslut": "onskemal"}
+
+        return {"error": "Okänt val."}
+
     @http.route("/jubileum/<string:token>/lasvy", type="http", auth="user", website=True)
     def jubileum_lasvy(self, token, **kw):
         fastighet = _get_fastighet(token)

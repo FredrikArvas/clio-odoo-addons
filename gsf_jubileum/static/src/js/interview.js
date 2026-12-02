@@ -3,7 +3,7 @@
     "use strict";
 
     const root       = document.querySelector(".gsf-interview-root");
-    if (!root) return;
+    if (!root || root.classList.contains("gsf-saga-root")) return;
 
     const token      = root.dataset.token;
     const submitted  = root.dataset.submitted === "true";

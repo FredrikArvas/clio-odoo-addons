@@ -76,6 +76,14 @@
                   string="Skicka intervjumail" class="btn-secondary"
                   invisible="status not in ('inlamnad', 'vantar_godkannande', 'godkand_for_publicering') or not email"
                   confirm="Skickar intervjusammanfattningen till respondenten. Fortsätt?"/>
+          <button name="action_generera_saga" type="object"
+                  string="Generera saga" class="btn-secondary"
+                  invisible="status not in ('inlamnad', 'vantar_godkannande', 'godkand_for_publicering') or not svar_ids"
+                  confirm="Clio skriver ett utkast (tar ~30 sek) och ersätter nuvarande utkast. Fortsätt?"/>
+          <button name="action_skicka_saga" type="object"
+                  string="Skicka saga för godkännande" class="btn-primary"
+                  invisible="not saga_utkast or not email or status not in ('inlamnad', 'vantar_godkannande', 'godkand_for_publicering')"
+                  confirm="Skickar sagan till familjen för godkännande. Fortsätt?"/>
           <button name="action_markera_inbjuden" type="object"
                   string="Markera som inbjuden (utan mejl)" class="btn-secondary"
                   invisible="status != 'ej_kontaktad'"/>
@@ -120,6 +128,27 @@
                   <field name="kalla"      string="Källa" optional="show"/>
                 </list>
               </field>
+            </page>
+            <page string="Saga" name="saga">
+              <group>
+                <group>
+                  <field name="saga_status"/>
+                  <field name="saga_version"/>
+                  <field name="saga_godkand_datum" invisible="not saga_godkand_datum"/>
+                </group>
+              </group>
+              <separator string="Familjens ändringsönskemål"
+                         invisible="not saga_onskemal"/>
+              <field name="saga_onskemal" nolabel="1" widget="text"
+                     invisible="not saga_onskemal"/>
+              <separator string="Utkast (redigera fritt, skickas när du trycker 'Skicka saga för godkännande')"/>
+              <field name="saga_utkast" nolabel="1" widget="text"
+                     style="min-height: 300px; width: 100%;"
+                     placeholder="Tryck 'Generera saga' eller skriv själv."/>
+              <separator string="Skickad version (det familjen ser)"
+                         invisible="not saga_publicerad"/>
+              <field name="saga_publicerad" nolabel="1" widget="text"
+                     invisible="not saga_publicerad"/>
             </page>
             <page string="Samtycke" name="samtycke">
               <field name="samtycke_ids" nolabel="1">

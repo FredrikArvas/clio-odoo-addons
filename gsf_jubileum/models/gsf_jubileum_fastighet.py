@@ -104,6 +104,129 @@ class GsfJubileumFastighet(models.Model):
     svar_ids = fields.One2many("gsf.jubileum.svar", "fastighet_id", string="Svar")
     samtycke_ids = fields.One2many("gsf.jubileum.samtycke", "fastighet_id", string="Samtycke")
 
+    # ── Saga (publiceringsversion) ──────────────────────────────────────────
+    saga_status = fields.Selection(
+        [
+            ("ingen",          "Ingen saga"),
+            ("utkast",         "Utkast"),
+            ("skickad",        "Skickad för godkännande"),
+            ("andring_onskad", "Ändring önskad"),
+            ("godkand",        "Godkänd av familjen"),
+        ],
+        string="Sagastatus",
+        default="ingen",
+        required=True,
+        copy=False,
+        tracking=True,
+    )
+    saga_utkast = fields.Text(
+        string="Sagautkast",
+        copy=False,
+        help="Redaktörens arbetsversion. Genereras av Clio och redigeras fritt.",
+    )
+    saga_publicerad = fields.Text(
+        string="Saga (skickad till familjen)",
+        copy=False,
+        readonly=True,
+        help="Den frusna version familjen ser och godkänner.",
+    )
+    saga_version = fields.Integer(string="Sagaversion", default=0, copy=False, readonly=True)
+    saga_onskemal = fields.Text(string="Familjens ändringsönskemål", copy=False, readonly=True)
+    saga_godkand_datum = fields.Datetime(string="Saga godkänd", copy=False, readonly=True)
+
+    def _notify(self, title, message, kind="info"):
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {"title": title, "message": message, "type": kind},
+        }
+
+    def action_generera_saga(self):
+        import requests as _requests
+        from ..fragor import FRAGOR
+
+        self.ensure_one()
+        svar_map = {s.fraga_nr: (s.svar_text or "").strip() for s in self.svar_ids}
+        if not any(svar_map.values()):
+            return self._notify("Inga svar", "Det finns inga svar att bygga en saga på.", "warning")
+
+        samtycke = self.samtycke_ids[:1]
+        if not samtycke or not samtycke.godkand_publicering:
+            return self._notify(
+                "Saknar samtycke",
+                "Familjen har inte godkänt publicering — ingen saga genereras.",
+                "warning",
+            )
+
+        icp = self.env["ir.config_parameter"].sudo()
+        url = icp.get_param("gsf.bridge.url", "http://172.19.0.1:8090")
+        secret = icp.get_param("gsf.bridge.secret")
+        if not secret:
+            raise ValueError("gsf.bridge.secret saknas i Odoo-konfigurationen")
+
+        # Har familjen önskat ändringar skickas förra versionen + önskemålen med.
+        payload = {
+            "fastighet_token": self.unik_token,
+            "namn": self.namn or "",
+            "svar": svar_map,
+            "fragor": FRAGOR,
+            "samtycke_kommentar": samtycke.kommentar or "",
+        }
+        if self.saga_status == "andring_onskad" and self.saga_onskemal:
+            payload["tidigare_saga"] = self.saga_publicerad or self.saga_utkast or ""
+            payload["onskemal"] = self.saga_onskemal
+
+        try:
+            resp = _requests.post(
+                f"{url}/saga",
+                json=payload,
+                headers={"X-Bridge-Secret": secret},
+                timeout=120,
+            )
+            resp.raise_for_status()
+            saga = resp.json().get("saga")
+        except Exception as exc:
+            _logger.error("saga bridge call failed for %s: %s", self.id, exc)
+            return self._notify("Bridge-fel", f"Kunde inte nå AI-tjänsten: {exc}", "danger")
+
+        if not saga:
+            return self._notify("Ingen saga", "AI returnerade ingen text. Försök igen.", "warning")
+
+        self.write({"saga_utkast": saga, "saga_status": "utkast"})
+        self.message_post(
+            body="Sagautkast genererat. Läs, redigera och skicka sedan för godkännande.",
+            message_type="comment",
+            subtype_xmlid="mail.mt_note",
+        )
+        return self._notify("Klart", "Sagautkast genererat — läs igenom och redigera.", "success")
+
+    def action_skicka_saga(self):
+        self.ensure_one()
+        if not (self.saga_utkast or "").strip():
+            return self._notify("Tomt utkast", "Skriv eller generera en saga först.", "warning")
+        if not self.email:
+            return self._notify("Ingen e-post", "Fastigheten saknar e-postadress.", "warning")
+        samtycke = self.samtycke_ids[:1]
+        if not samtycke or not samtycke.godkand_publicering:
+            return self._notify("Saknar samtycke", "Familjen har inte godkänt publicering.", "warning")
+
+        self.write({
+            "saga_publicerad": self.saga_utkast,
+            "saga_version": self.saga_version + 1,
+            "saga_status": "skickad",
+            "saga_onskemal": False,
+            "saga_godkand_datum": False,
+            "status": "vantar_godkannande",
+        })
+        template = self.env.ref("gsf_jubileum.mail_template_jubileum_saga")
+        template.send_mail(self.id, force_send=True)
+        self.message_post(
+            body=f"Saga (version {self.saga_version}) skickad för godkännande till {self.email}.",
+            message_type="comment",
+            subtype_xmlid="mail.mt_note",
+        )
+        return self._notify("Skickat", f"Saga skickad till {self.email}.", "success")
+
     @api.depends("property_id", "property_id.code", "property_id.name")
     def _compute_namn(self):
         for rec in self:
