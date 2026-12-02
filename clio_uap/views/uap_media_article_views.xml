@@ -12,6 +12,19 @@
     <field name="code">records.action_classify_uap()</field>
   </record>
 
+  <!-- Filter: poddar/artiklar som beskriver flera encounters -->
+  <record id="view_clio_media_article_search_uap" model="ir.ui.view">
+    <field name="name">clio.media.article.search.uap</field>
+    <field name="model">clio.media.article</field>
+    <field name="inherit_id" ref="clio_media.view_clio_media_article_search"/>
+    <field name="arch" type="xml">
+      <xpath expr="//filter[@name='unmatched']" position="after">
+        <filter name="multi_encounter" string="Flera encounters"
+                domain="[('has_multiple_encounters','=',True)]"/>
+      </xpath>
+    </field>
+  </record>
+
   <!-- Smart knapp: vilka encounters bygger på artikeln/dokumentet -->
   <record id="view_clio_media_article_form_uap" model="ir.ui.view">
     <field name="name">clio.media.article.form.uap</field>

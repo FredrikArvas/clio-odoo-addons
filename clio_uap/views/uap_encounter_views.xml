@@ -168,6 +168,19 @@
                   </list>
                 </field>
               </group>
+              <group string="Passager (position, citat, talare)" invisible="not passage_ids">
+                <field name="passage_ids" nolabel="1" colspan="2">
+                  <list>
+                    <field name="article_id"/>
+                    <field name="position_label"/>
+                    <field name="speaker"/>
+                    <field name="source_role" widget="badge"/>
+                    <field name="confidence" optional="hide"/>
+                    <field name="created_by" optional="hide"/>
+                    <field name="quote" optional="show"/>
+                  </list>
+                </field>
+              </group>
               <group string="AFU-spårbarhet" invisible="not afu_doc_path">
                 <field name="afu_doc_path"/>
               </group>

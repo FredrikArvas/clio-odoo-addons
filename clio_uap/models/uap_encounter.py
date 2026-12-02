@@ -253,6 +253,7 @@ class UapEncounter(models.Model):
             ("Cherub",      "Cherubim"),
             ("Seraph",      "Seraphim"),
             ("Nephilim",    "Nephilim / Giant"),
+            ("Demon",       "Demon / Evil Spirit"),
             ("Unknown",     "Unknown"),
         ],
         string="Entity Type",
