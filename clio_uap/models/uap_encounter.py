@@ -298,6 +298,12 @@ class UapEncounter(models.Model):
         string="# Källdokument",
         compute="_compute_article_count",
     )
+    # Var i källorna incidenten berättas (tidsstämpel, citat, talare, roll)
+    passage_ids = fields.One2many(
+        comodel_name="uap.encounter.passage",
+        inverse_name="encounter_id",
+        string="Passager i källor",
+    )
 
     neo4j_node_id = fields.Char(string="Neo4j Node ID", readonly=True, copy=False)
     series_id = fields.Many2one("uap.series", string="Series", index=True, ondelete="set null")

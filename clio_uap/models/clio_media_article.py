@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class ClioMediaArticleUap(models.Model):
@@ -19,9 +19,22 @@ class ClioMediaArticleUap(models.Model):
         compute="_compute_encounter_count",
     )
 
+    has_multiple_encounters = fields.Boolean(
+        string="Flera encounters",
+        compute="_compute_has_multiple_encounters",
+        store=True,
+        index=True,
+        help="Artikeln (t.ex. ett poddavsnitt) beskriver två eller fler encounters.",
+    )
+
     def _compute_encounter_count(self):
         for rec in self:
             rec.encounter_count = len(rec.encounter_ids)
+
+    @api.depends("encounter_ids")
+    def _compute_has_multiple_encounters(self):
+        for rec in self:
+            rec.has_multiple_encounters = len(rec.encounter_ids) >= 2
 
     def action_open_encounters(self):
         self.ensure_one()
