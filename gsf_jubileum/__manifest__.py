@@ -1,6 +1,6 @@
 {
     "name":        "GSF Jubileum",
-    "version":     "19.0.1.1.0",
+    "version":     "19.0.1.2.0",
     "category":    "Extra Tools",
     "summary":     "Insamling av fastighetshistorier till Guldboda 80-årsjubileum.",
     "author":      "Fredrik Arvas / Arvas International AB",
@@ -11,7 +11,9 @@
         "security/security.xml",
         "security/ir.model.access.csv",
         "data/mail_template.xml",
+        "data/handelser.xml",
         "views/gsf_jubileum_fastighet_views.xml",
+        "views/gsf_jubileum_handelse_views.xml",
         "views/gsf_jubileum_portal_templates.xml",
         "views/menu.xml",
     ],

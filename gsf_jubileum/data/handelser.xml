@@ -1,0 +1,782 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+  <data>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         1940-tal
+    ════════════════════════════════════════════════════════════════════ -->
+    <record id="handelse_1945_01" model="gsf.jubileum.handelse">
+      <field name="ar">1945</field>
+      <field name="rubrik">Andra världskrigets slut</field>
+      <field name="text">Den 8 maj 1945 kapitulerade Nazityskland och det europeiska kriget tog slut. Sverige hade hållit sig utanför kriget men levt under konstant hot och ransonering. Julen 1945 var den första i fred på sex år.</field>
+      <field name="kategori">sverige_varlden</field>
+      <field name="narhet">global</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Andra_v%C3%A4rldskriget</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1945_02" model="gsf.jubileum.handelse">
+      <field name="ar">1945</field>
+      <field name="rubrik">Sverige under ransonering — livsmedel och bränsle</field>
+      <field name="text">Sverige hade under krigsåren infört ransonering av livsmedel, bränsle och kläder. Somrarna i skärgården var under dessa år starkt präglade av ransoneringsregler och begränsade möjligheter till transporter.</field>
+      <field name="kategori">vardag_teknik</field>
+      <field name="narhet">nationell</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Sverige_under_andra_v%C3%A4rldskriget</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1947_01" model="gsf.jubileum.handelse">
+      <field name="ar">1947</field>
+      <field name="rubrik">Kalla kriget tar form — Marshallplanen och Trumandoktrinen</field>
+      <field name="text">USA lanserade Marshallplanen för att återuppbygga Europa, och Trumandoktrinen slog fast att USA skulle motverka kommunistisk expansion. Kalla kriget satte sin prägel på hela det politiska klimatet i Europa under decennierna som följde.</field>
+      <field name="kategori">sverige_varlden</field>
+      <field name="narhet">global</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Kalla_kriget</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         1950-tal
+    ════════════════════════════════════════════════════════════════════ -->
+    <record id="handelse_1950_01" model="gsf.jubileum.handelse">
+      <field name="ar">1950</field>
+      <field name="rubrik">Muskö marinbas — bygget påbörjas</field>
+      <field name="text">Bygget av Muskö marinbas, en av världens största bergrum för örlogsfartyg, inleddes i början av 1950-talet. Sprängningsarbetena i Muskö berg innebar en enorm förändring för ön och omgivningarna under de år bygget pågick.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Musk%C3%B6_marinbas</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1950_02" model="gsf.jubileum.handelse">
+      <field name="ar">1950</field>
+      <field name="rubrik">Koreakriget bryter ut</field>
+      <field name="text">I juni 1950 invaderade Nordkorea Sydkorea och FN-styrkor under amerikanskt befäl ingrep. Kriget pågick till 1953 och förstärkte spänningarna under kalla kriget globalt.</field>
+      <field name="kategori">sverige_varlden</field>
+      <field name="narhet">global</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Koreakriget</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1952_01" model="gsf.jubileum.handelse">
+      <field name="ar">1952</field>
+      <field name="rubrik">Polioepidemin i Sverige</field>
+      <field name="text">Sverige drabbades av en av de värsta polioepidemierna i landets historia 1952. Barn förbjöds bada i öppet vatten och badplatser stängdes — skärgårdslivet påverkades direkt av smittskyddsåtgärderna den sommaren.</field>
+      <field name="kategori">vardag_teknik</field>
+      <field name="narhet">nationell</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Polioepidemier_i_Sverige</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1954_01" model="gsf.jubileum.handelse">
+      <field name="ar">1954</field>
+      <field name="rubrik">Guldboda Samfällighetsförening bildas (år ca)</field>
+      <field name="text">Guldboda Samfällighetsförening bildades för att förvalta de gemensamma anläggningarna på Guldboda. Föreningen har sedan dess ansvar för vägar, bryggor och andra gemensamma resurser för de ca 190 fastigheterna.</field>
+      <field name="kategori">guldboda</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">[Fredrik fyller i]</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1956_01" model="gsf.jubileum.handelse">
+      <field name="ar">1956</field>
+      <field name="rubrik">Sveriges television sänder för första gången</field>
+      <field name="text">SVT startade reguljära tv-sändningar den 4 september 1956. Televisionen förändrade successivt det svenska hemlivet, och somrarna i stugan utan tv blev med åren alltmer ett aktivt val.</field>
+      <field name="kategori">vardag_teknik</field>
+      <field name="narhet">nationell</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Sveriges_Television</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1956_02" model="gsf.jubileum.handelse">
+      <field name="ar">1956</field>
+      <field name="rubrik">Suezkrisen</field>
+      <field name="text">Egyptens nationalisering av Suezkanalen ledde till ett kortvarigt krig och internationell kris hösten 1956. Oljebristen som följde påverkade bränsletillgången även i Sverige.</field>
+      <field name="kategori">sverige_varlden</field>
+      <field name="narhet">global</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Suezkrisen</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1957_01" model="gsf.jubileum.handelse">
+      <field name="ar">1957</field>
+      <field name="rubrik">Sputnik — rymdåldern börjar</field>
+      <field name="text">Sovjetunionen sköt upp Sputnik 1 den 4 oktober 1957, den första konstgjorda satelliten i jordbana. Händelsen utlöste rymdkapplöpningen och väckte fascination och oro i hela världen.</field>
+      <field name="kategori">vardag_teknik</field>
+      <field name="narhet">global</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Sputnik_1</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1959_01" model="gsf.jubileum.handelse">
+      <field name="ar">1959</field>
+      <field name="rubrik">Vägarbete Nynäshamn–Muskö förbättrar tillgängligheten</field>
+      <field name="text">Förbättrade vägar till Nynäshamn och färjeförbindelser till Muskö under 1950-talets slut gjorde det enklare att nå skärgården med bil. Sommarresan till stugan förändrades med den ökande biltätheten.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Musk%C3%B6</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         1960-tal
+    ════════════════════════════════════════════════════════════════════ -->
+    <record id="handelse_1961_01" model="gsf.jubileum.handelse">
+      <field name="ar">1961</field>
+      <field name="rubrik">Berlinkrisens höjdpunkt — muren byggs</field>
+      <field name="text">Den 13 augusti 1961 började DDR bygga Berlinmuren och stängde gränsen till Västberlin. Muren blev en symbol för järnridån och det delade Europa.</field>
+      <field name="kategori">sverige_varlden</field>
+      <field name="narhet">global</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Berlinmuren</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1962_01" model="gsf.jubileum.handelse">
+      <field name="ar">1962</field>
+      <field name="rubrik">Kubakrisen</field>
+      <field name="text">I oktober 1962 stod världen på randen till kärnvapenkrig när USA och Sovjet konfronterades om missiler på Kuba. Tretten dagar av extremt höjd spänning slutade med att Sovjet drog tillbaka sina missiler.</field>
+      <field name="kategori">sverige_varlden</field>
+      <field name="narhet">global</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Kubakrisen</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1963_01" model="gsf.jubileum.handelse">
+      <field name="ar">1963</field>
+      <field name="rubrik">President Kennedy mördas i Dallas</field>
+      <field name="text">USA:s president John F. Kennedy sköts den 22 november 1963 i Dallas, Texas. Mordet chockade världen och sändes som en av de första händelserna som följdes live i tv globalt.</field>
+      <field name="kategori">sverige_varlden</field>
+      <field name="narhet">global</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Mordet_p%C3%A5_John_F._Kennedy</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1965_01" model="gsf.jubileum.handelse">
+      <field name="ar">1965</field>
+      <field name="rubrik">Vietnamkriget eskalerar — USA sätter in markstyrkor</field>
+      <field name="text">USA satte in reguljära markstyrkor i Vietnam 1965 och kriget eskalerade kraftigt under andra halvan av 1960-talet. I Sverige växte Vietnamrörelsen och engagemanget mot kriget var starkt.</field>
+      <field name="kategori">sverige_varlden</field>
+      <field name="narhet">global</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Vietnamkriget</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1967_01" model="gsf.jubileum.handelse">
+      <field name="ar">1967</field>
+      <field name="rubrik">Sverige byter till högertrafik</field>
+      <field name="text">Den 3 september 1967 lade Sverige om trafiken till höger — Dagen H. Omläggningen innebar stora förändringar för vägar och fordon och var ett av landets mest logistiskt komplicerade projekt.</field>
+      <field name="kategori">vardag_teknik</field>
+      <field name="narhet">nationell</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Dagen_H</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1969_01" model="gsf.jubileum.handelse">
+      <field name="ar">1969</field>
+      <field name="period">sommar</field>
+      <field name="rubrik">Apollo 11 — människan landar på månen</field>
+      <field name="text">Den 20 juli 1969 landade Apollo 11 på månen och Neil Armstrong blev den första människan att gå på månens yta. Händelsen följdes av hundratals miljoner människor i tv världen över.</field>
+      <field name="kategori">vardag_teknik</field>
+      <field name="narhet">global</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Apollo_11</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1969_02" model="gsf.jubileum.handelse">
+      <field name="ar">1969</field>
+      <field name="rubrik">Muskö marinbas invigs</field>
+      <field name="text">Muskö örlogsvarv och marinbas invigdes officiellt 1969 efter ca 15 år av bergsprängning och byggnation. Basen kom att bli en av Östersjöns viktigaste militäranläggningar under kalla kriget.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Musk%C3%B6_marinbas</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         1970-tal
+    ════════════════════════════════════════════════════════════════════ -->
+    <record id="handelse_1971_01" model="gsf.jubileum.handelse">
+      <field name="ar">1971</field>
+      <field name="rubrik">Haninge kommun bildas</field>
+      <field name="text">Vid kommunreformen 1971 bildades Haninge kommun av de tidigare kommunerna Dalarö, Haninge, Handen, Jordbro, Nynäshamn (del) m.fl. Guldboda och Muskö ingår i Haninge, och kommunreformen berörde lokal förvaltning och planering.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Haninge_kommun</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1973_01" model="gsf.jubileum.handelse">
+      <field name="ar">1973</field>
+      <field name="rubrik">Oljekrisen — långa köer vid bensinstationerna</field>
+      <field name="text">OPEC:s oljeembargo hösten 1973 ledde till kraftigt höjda bensinpriser och bilfria söndagar i Sverige. Resor till sommarstugan påverkades direkt av bensinransonering och körförbud.</field>
+      <field name="kategori">vardag_teknik</field>
+      <field name="narhet">nationell</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Oljekrisen_1973</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1974_01" model="gsf.jubileum.handelse">
+      <field name="ar">1974</field>
+      <field name="rubrik">Sverige får ny grundlag</field>
+      <field name="text">Sverige antog 1974 en ny regeringsform som ersatte den gamla från 1809. Kung Gustaf VI Adolf avled samma år och Carl XVI Gustaf besteg tronen.</field>
+      <field name="kategori">sverige_varlden</field>
+      <field name="narhet">nationell</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Regeringsformen_1974</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1975_01" model="gsf.jubileum.handelse">
+      <field name="ar">1975</field>
+      <field name="rubrik">Vietnamkrigets slut — Saigon faller</field>
+      <field name="text">Den 30 april 1975 föll Saigon och Vietnamkriget tog slut. USA drog sig tillbaka och Vietnam enades under kommunistiskt styre. I Sverige, som hade tagit emot vietnamesiska flyktingar, var engagemanget stort.</field>
+      <field name="kategori">sverige_varlden</field>
+      <field name="narhet">global</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Saigons_fall</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1976_01" model="gsf.jubileum.handelse">
+      <field name="ar">1976</field>
+      <field name="rubrik">Socialdemokraterna förlorar makten för första gången på 44 år</field>
+      <field name="text">Vid riksdagsvalet i september 1976 förlorade Socialdemokraterna regeringsmakten för första gången sedan 1932. Den borgerliga trepartikoalitionen under Thorbjörn Fälldin tillträdde.</field>
+      <field name="kategori">sverige_varlden</field>
+      <field name="narhet">nationell</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Riksdagsvalet_i_Sverige_1976</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1977_01" model="gsf.jubileum.handelse">
+      <field name="ar">1977</field>
+      <field name="period">sommar</field>
+      <field name="rubrik">Extrem sommartorka och skogsbränder i Sverige</field>
+      <field name="text">Sommaren 1977 var ovanligt torr och varm i Sverige med utbredda skogsbränder. Vattenbrist och bevattningsförbud drabbade delar av landet, och skärgårdslivet präglades av hettan och torkan.</field>
+      <field name="kategori">natur_vader</field>
+      <field name="narhet">nationell</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Sommaren_1977_i_Sverige</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         1980-tal
+    ════════════════════════════════════════════════════════════════════ -->
+    <record id="handelse_1980_01" model="gsf.jubileum.handelse">
+      <field name="ar">1980</field>
+      <field name="rubrik">Folkomröstningen om kärnkraft</field>
+      <field name="text">Sverige genomförde den 23 mars 1980 en folkomröstning om kärnkraftens framtid. Resultatet innebar ett beslut om avveckling på lång sikt — en av de mest omdiskuterade energifrågorna i landets historia.</field>
+      <field name="kategori">sverige_varlden</field>
+      <field name="narhet">nationell</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Folkr%C3%B6stningen_om_k%C3%A4rnkraft_1980</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1982_01" model="gsf.jubileum.handelse">
+      <field name="ar">1982</field>
+      <field name="period">host</field>
+      <field name="rubrik">Ubåtsjakten i Hårsfjärden</field>
+      <field name="text">I oktober 1982 genomförde Försvarsmakten en stor ubåtsjakt i Hårsfjärden i Stockholms södra skärgård, nära Muskö. Jakten pågick i veckor och medierapporteringen var intensiv — hela Sverige följde händelserna.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Ub%C3%A5tsjakten_i_H%C3%A5rsfj%C3%A4rden</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1983_01" model="gsf.jubileum.handelse">
+      <field name="ar">1983</field>
+      <field name="rubrik">Neutronbombsdebatten och fredsrörelsen i Sverige</field>
+      <field name="text">Under tidigt 1980-tal var kärnvapenhotet och fredsrörelsen centrala ämnen i det politiska samtalet. Demonstrationer och debatter om nedrustning präglade många familjer och föreningsliv.</field>
+      <field name="kategori">sverige_varlden</field>
+      <field name="narhet">nationell</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Fredsrörelsen</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1984_01" model="gsf.jubileum.handelse">
+      <field name="ar">1984</field>
+      <field name="rubrik">Datorn gör intåg i svenska hem</field>
+      <field name="text">Under 1980-talets mitt spred sig hemdatorn — Commodore 64, ABC 80, Sinclair — i svenska hem. En ny era av teknik nådde successivt även sommarstugor och fritidsliv.</field>
+      <field name="kategori">vardag_teknik</field>
+      <field name="narhet">nationell</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Commodore_64</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1986_01" model="gsf.jubileum.handelse">
+      <field name="ar">1986</field>
+      <field name="rubrik">Olof Palme mördas i Stockholm</field>
+      <field name="text">Statsminister Olof Palme sköts den 28 februari 1986 på öppen gata i Stockholm. Mordet chockade Sverige djupt och mordutredningen pågick i decennier utan att leda till fällande dom.</field>
+      <field name="kategori">sverige_varlden</field>
+      <field name="narhet">nationell</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Mordet_p%C3%A5_Olof_Palme</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1986_02" model="gsf.jubileum.handelse">
+      <field name="ar">1986</field>
+      <field name="period">var</field>
+      <field name="rubrik">Tjernobylolyckan — radioaktivt nedfall över Sverige</field>
+      <field name="text">Kärnkraftsolyckan i Tjernobyl den 26 april 1986 spred radioaktivt nedfall över stora delar av Sverige. Råd gavs om att undvika utomhusaktiviteter och konsumtion av vissa livsmedel — skärgårdslivet påverkades av oro och restriktioner den sommaren.</field>
+      <field name="kategori">natur_vader</field>
+      <field name="narhet">nationell</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Tjernobylolyckan</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1988_01" model="gsf.jubileum.handelse">
+      <field name="ar">1988</field>
+      <field name="rubrik">Algblomning och döda bottnar i Östersjön</field>
+      <field name="text">Slutet av 1980-talet präglades av svåra algblomningar och syrebrist i Östersjön och Stockholms skärgård. Larmet om havsföroreningar och övergödning påverkade synen på skärgårdens framtid.</field>
+      <field name="kategori">natur_vader</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/%C3%96vers%C3%B6dning_i_%C3%96stersj%C3%B6n</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         1989–1991 — stora omvälvningar
+    ════════════════════════════════════════════════════════════════════ -->
+    <record id="handelse_1989_01" model="gsf.jubileum.handelse">
+      <field name="ar">1989</field>
+      <field name="rubrik">Berlinmuren faller</field>
+      <field name="text">Den 9 november 1989 öppnade DDR gränsen och jublade östberliner strömmade över muren. Murens fall innebar det kalla krigets snabba upplösning och Europas återförening.</field>
+      <field name="kategori">sverige_varlden</field>
+      <field name="narhet">global</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Berlinmurens_fall</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1991_01" model="gsf.jubileum.handelse">
+      <field name="ar">1991</field>
+      <field name="rubrik">Sovjetunionens upplösning</field>
+      <field name="text">Den 25 december 1991 upphörde Sovjetunionen att existera och Ryssland och fjorton andra självständiga stater uppstod. Det kalla kriget var definitivt över och världsordningen förändrades i grunden.</field>
+      <field name="kategori">sverige_varlden</field>
+      <field name="narhet">global</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Sovjetunionens_uppl%C3%B6sning</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1991_02" model="gsf.jubileum.handelse">
+      <field name="ar">1991</field>
+      <field name="rubrik">Gulfkriget — Operation Ökenstorm</field>
+      <field name="text">En internationell koalition under USA befriade Kuwait från irakisk ockupation i januari–februari 1991. Kriget var det första som följdes live i tv via CNN och nådde vardagsrum världen över.</field>
+      <field name="kategori">sverige_varlden</field>
+      <field name="narhet">global</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Persiska_viken-kriget</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         1990-tal
+    ════════════════════════════════════════════════════════════════════ -->
+    <record id="handelse_1992_01" model="gsf.jubileum.handelse">
+      <field name="ar">1992</field>
+      <field name="rubrik">Den svenska bankkrisen</field>
+      <field name="text">Sverige drabbades av en djup bank- och fastighetskris 1991–1993 med stigande arbetslöshet och statsfinansiella problem. Fastighetspriser rasade och många drabbades av negativ equity.</field>
+      <field name="kategori">sverige_varlden</field>
+      <field name="narhet">nationell</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Bankkrisen_i_Sverige_1990%E2%80%931994</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1994_01" model="gsf.jubileum.handelse">
+      <field name="ar">1994</field>
+      <field name="period">host</field>
+      <field name="rubrik">Estonia förliser — 852 omkom</field>
+      <field name="text">Färjan Estonia sjönk den 28 september 1994 i Östersjön och 852 människor omkom. Det var en av Europas värsta fredstida maritima katastrofer och drabbade Sverige djupt, med många svenska offer.</field>
+      <field name="kategori">sverige_varlden</field>
+      <field name="narhet">nationell</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/MS_Estonia</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1994_02" model="gsf.jubileum.handelse">
+      <field name="ar">1994</field>
+      <field name="rubrik">Sverige röstar ja till EU-medlemskap</field>
+      <field name="text">I folkomröstningen den 13 november 1994 röstade 52,3 procent av svenskarna ja till EU-medlemskap. Sverige gick med i Europeiska unionen den 1 januari 1995.</field>
+      <field name="kategori">sverige_varlden</field>
+      <field name="narhet">nationell</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Folkr%C3%B6stningen_om_EU-medlemskap_i_Sverige_1994</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1996_01" model="gsf.jubileum.handelse">
+      <field name="ar">1996</field>
+      <field name="rubrik">Internet når svenska hushåll</field>
+      <field name="text">Under mitten av 1990-talet bredde internet ut sig till allt fler svenska hem. Uppringda modem och e-post förändrade successivt kommunikationen, även om bredbandet dröjde till 2000-talet.</field>
+      <field name="kategori">vardag_teknik</field>
+      <field name="narhet">nationell</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Internet_i_Sverige</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1998_01" model="gsf.jubileum.handelse">
+      <field name="ar">1998</field>
+      <field name="period">sommar</field>
+      <field name="rubrik">VM i fotboll — Sverige tar brons</field>
+      <field name="text">Sverige tog en tredjeplats i fotbolls-VM i USA 1994 och deltog i VM i Frankrike 1998. Fotbolls-VM samlade familjer framför teven under somrarna och skapade starka gemensamma minnen.</field>
+      <field name="kategori">kultur_sport</field>
+      <field name="narhet">nationell</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/VM_i_fotboll_1998</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1999_01" model="gsf.jubileum.handelse">
+      <field name="ar">1999</field>
+      <field name="rubrik">Millennieskiftet och datapaniken år 2000</field>
+      <field name="text">Inför millennieskiftet spred sig oro för att datorsystem skulle sluta fungera vid övergången till år 2000 — det s.k. Y2K-problemet. Sverige och omvärlden investerade enorma resurser, och övergången gick lugnt.</field>
+      <field name="kategori">vardag_teknik</field>
+      <field name="narhet">global</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/%C3%85r_2000-problemet</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         2000-tal
+    ════════════════════════════════════════════════════════════════════ -->
+    <record id="handelse_2001_01" model="gsf.jubileum.handelse">
+      <field name="ar">2001</field>
+      <field name="rubrik">Terrorattackerna den 11 september i USA</field>
+      <field name="text">Den 11 september 2001 kapade terrorister fyra flygplan och genomförde attacker mot World Trade Center i New York och Pentagon. Nära 3 000 människor dog och världen förändrades politiskt på ett genomgripande sätt.</field>
+      <field name="kategori">sverige_varlden</field>
+      <field name="narhet">global</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Terrorattackerna_den_11_september_2001</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2002_01" model="gsf.jubileum.handelse">
+      <field name="ar">2002</field>
+      <field name="rubrik">Anna Lindh mördas</field>
+      <field name="text">Utrikesminister Anna Lindh knivhöggs i ett varuhus i Stockholm den 10 september 2003 och avled dagen efter. Sverige chockades djupt av dådet.</field>
+      <field name="kategori">sverige_varlden</field>
+      <field name="narhet">nationell</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Mordet_p%C3%A5_Anna_Lindh</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2004_01" model="gsf.jubileum.handelse">
+      <field name="ar">2004</field>
+      <field name="period">vinter</field>
+      <field name="rubrik">Tsunamikatastrofen på Annandag jul</field>
+      <field name="text">Den 26 december 2004 drabbades Sydostasien av en förödande tsunami. Sverige förlorade 543 medborgare — många semesterfirare — och katastrofen drabbade hundratals svenska familjer direkt.</field>
+      <field name="kategori">sverige_varlden</field>
+      <field name="narhet">global</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Tsunamin_i_Indiska_oceanen_2004</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2005_01" model="gsf.jubileum.handelse">
+      <field name="ar">2005</field>
+      <field name="rubrik">Muskö marinbas avvecklas som aktiv örlogsbas</field>
+      <field name="text">I samband med Försvarsmaktens omstruktureringar under 2000-talets början avvecklades Muskö som aktiv örlogsbas. Beslutet berörde lokalsamhällets arbetsmarknad och markerade slutet på en epok i Muskö historia.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Musk%C3%B6_marinbas</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2007_01" model="gsf.jubileum.handelse">
+      <field name="ar">2007</field>
+      <field name="rubrik">iPhone lanseras — smarttelefonernas era börjar</field>
+      <field name="text">Apple lanserade den första iPhone i januari 2007 och lade grunden för smarttelefonernas era. Inom några år hade mobilen blivit ett ständigt komplement till semestrar och skärgårdsliv.</field>
+      <field name="kategori">vardag_teknik</field>
+      <field name="narhet">global</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/IPhone</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2008_01" model="gsf.jubileum.handelse">
+      <field name="ar">2008</field>
+      <field name="rubrik">Finanskrisen — Lehman Brothers faller</field>
+      <field name="text">Den globala finanskris som kulminerade med Lehman Brothers konkurs i september 2008 ledde till recession i Sverige och världen. Fastighetspriserna föll och osäkerheten om framtiden var stor.</field>
+      <field name="kategori">sverige_varlden</field>
+      <field name="narhet">global</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Finanskrisen_2007%E2%80%932008</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         2010-tal
+    ════════════════════════════════════════════════════════════════════ -->
+    <record id="handelse_2010_01" model="gsf.jubileum.handelse">
+      <field name="ar">2010</field>
+      <field name="period">sommar</field>
+      <field name="rubrik">Rekordvarm sommar i Sverige</field>
+      <field name="text">Sommaren 2010 var en av de varmaste som uppmätts i Sverige. Långa badperioder och högre temperaturer än normalt präglade skärgårdslivet.</field>
+      <field name="kategori">natur_vader</field>
+      <field name="narhet">nationell</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://www.smhi.se</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2014_01" model="gsf.jubileum.handelse">
+      <field name="ar">2014</field>
+      <field name="rubrik">Ryssland annekterar Krim</field>
+      <field name="text">Rysslands annektering av den ukrainska halvön Krim i mars 2014 innebar ett trendbrott i europeisk säkerhetspolitik. I Sverige blossade debatten om Nato-medlemskap och försvarsanslag upp på nytt.</field>
+      <field name="kategori">sverige_varlden</field>
+      <field name="narhet">global</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Annekteringen_av_Krim</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2015_01" model="gsf.jubileum.handelse">
+      <field name="ar">2015</field>
+      <field name="rubrik">Flyktingkrisen i Europa</field>
+      <field name="text">Sverige tog 2015 emot över 160 000 asylsökande, fler per capita än något annat EU-land. Flyktingkrisen dominerade debatten och ledde till kraftigt åtstramad migrationspolitik under åren som följde.</field>
+      <field name="kategori">sverige_varlden</field>
+      <field name="narhet">nationell</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Europ%C3%A4iska_flyktingkrisen_2015</field>
+      <field name="verifiered">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2016_01" model="gsf.jubileum.handelse">
+      <field name="ar">2016</field>
+      <field name="rubrik">Brexit — Storbritannien röstar för att lämna EU</field>
+      <field name="text">I folkomröstningen den 23 juni 2016 röstade en brittisk majoritet för att lämna EU. Beslutet chockade Europa och ledde till år av utträdesförhandlingar.</field>
+      <field name="kategori">sverige_varlden</field>
+      <field name="narhet">global</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Brexit</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2018_01" model="gsf.jubileum.handelse">
+      <field name="ar">2018</field>
+      <field name="period">sommar</field>
+      <field name="rubrik">Exceptionell torka och skogsbränder i Sverige</field>
+      <field name="text">Sommaren 2018 var den torraste på decennier och ledde till stora skogsbränder i Mellansverige. Brandflyg från EU-länder hjälpte till att bekämpa bränderna, och bevattningsförbud och eldningsförbud gällde i stora delar av landet.</field>
+      <field name="kategori">natur_vader</field>
+      <field name="narhet">nationell</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Skogsbränderna_i_Sverige_2018</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2019_01" model="gsf.jubileum.handelse">
+      <field name="ar">2019</field>
+      <field name="rubrik">Greta Thunberg och klimatrörelsen</field>
+      <field name="text">Den svenska tonåringen Greta Thunberg startade en global skolstrejksrörelse för klimatet 2018–2019 och talade inför FN:s generalförsamling 2019. Klimatfrågan dominerade den politiska agendan i Sverige och internationellt.</field>
+      <field name="kategori">sverige_varlden</field>
+      <field name="narhet">global</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Greta_Thunberg</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         2020-tal
+    ════════════════════════════════════════════════════════════════════ -->
+    <record id="handelse_2020_01" model="gsf.jubileum.handelse">
+      <field name="ar">2020</field>
+      <field name="rubrik">Covid-19-pandemin</field>
+      <field name="text">Coronaviruset spreds globalt under våren 2020 och ledde till pandemi. Sverige valde en annan strategi än de flesta länder med öppna skolor och inga nedstängningar, men rekommendationer om distansarbete och begränsad rörlighet påverkade livet starkt under 2020–2021.</field>
+      <field name="kategori">sverige_varlden</field>
+      <field name="narhet">global</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Covid-19-pandemin_i_Sverige</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2020_02" model="gsf.jubileum.handelse">
+      <field name="ar">2020</field>
+      <field name="period">sommar</field>
+      <field name="rubrik">Skärgårdsrekord — fler sökte sig ut under pandemin</field>
+      <field name="text">Under pandemiåren 2020–2021 ökade besöken i Stockholms skärgård markant. Semesterresor utomlands ställdes in och fler stannade i Sverige, vilket ledde till ökad belastning på båttrafik, bryggor och naturnära platser.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://www.skargardsstiftelsen.se</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2022_01" model="gsf.jubileum.handelse">
+      <field name="ar">2022</field>
+      <field name="rubrik">Ryssland invaderar Ukraina — krig i Europa</field>
+      <field name="text">Den 24 februari 2022 inledde Ryssland en fullskalig invasion av Ukraina. Kriget chockade Europa och Sverige, drev upp energipriser kraftigt och ledde till att Sverige ansökte om Nato-medlemskap.</field>
+      <field name="kategori">sverige_varlden</field>
+      <field name="narhet">global</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Rysslands_invasion_av_Ukraina_2022</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2022_02" model="gsf.jubileum.handelse">
+      <field name="ar">2022</field>
+      <field name="rubrik">Sverige ansöker om Nato-medlemskap</field>
+      <field name="text">Sverige ansökte om Nato-medlemskap i maj 2022, tillsammans med Finland, efter decennier av alliansfrihet. Beslutet markerade ett historiskt brott med en mer än 200 år lång tradition av militär neutralitet.</field>
+      <field name="kategori">sverige_varlden</field>
+      <field name="narhet">nationell</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Sverige_och_Nato</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2023_01" model="gsf.jubileum.handelse">
+      <field name="ar">2023</field>
+      <field name="rubrik">Sverige blir Nato-medlem</field>
+      <field name="text">Sverige ratificerades som Nato-medlem den 7 mars 2024, som det 32:a medlemslandet. Det var slutet på en process som inletts med ansökan 2022 och markerade ett nytt kapitel i Sveriges säkerhetspolitik.</field>
+      <field name="kategori">sverige_varlden</field>
+      <field name="narhet">nationell</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Sverige_och_Nato</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2024_01" model="gsf.jubileum.handelse">
+      <field name="ar">2024</field>
+      <field name="period">sommar</field>
+      <field name="rubrik">Säpo varnar för höjt terrorhot i Sverige</field>
+      <field name="text">Under 2023–2024 höjde Säpo hotbilden mot Sverige i samband med händelserna kring Koranbränningar och det höjda säkerhetspolitiska läget. Sverige fick för första gången terroristattacker och ökad vaksamhet.</field>
+      <field name="kategori">sverige_varlden</field>
+      <field name="narhet">nationell</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://www.sapo.se</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         Guldboda-GSF — MALLPOSTER (Fredrik fyller i)
+    ════════════════════════════════════════════════════════════════════ -->
+    <record id="handelse_guldboda_mall_01" model="gsf.jubileum.handelse">
+      <field name="ar">1944</field>
+      <field name="rubrik">[Guldboda — GSF bildas, fylls i av Fredrik]</field>
+      <field name="text">[Beskriv när och hur Guldboda Samfällighetsförening bildades, vilka initiativtagarna var och vad föreningen förvaltade från start.]</field>
+      <field name="kategori">guldboda</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">[Fredrik fyller i källa]</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">False</field>
+    </record>
+
+    <record id="handelse_guldboda_mall_02" model="gsf.jubileum.handelse">
+      <field name="ar">1960</field>
+      <field name="rubrik">[Guldboda — gemensam anläggning/brygga/väg, fylls i av Fredrik]</field>
+      <field name="text">[Beskriv en viktig händelse i GSF:s historia — t.ex. ny gemensam brygga, vägförbättring, vattenledning eller annan infrastruktur.]</field>
+      <field name="kategori">guldboda</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">[Fredrik fyller i källa]</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">False</field>
+    </record>
+
+    <record id="handelse_guldboda_mall_03" model="gsf.jubileum.handelse">
+      <field name="ar">1980</field>
+      <field name="rubrik">[Guldboda — annan historisk händelse, fylls i av Fredrik]</field>
+      <field name="text">[Beskriv ytterligare en händelse i GSF:s eller Guldbodas historia.]</field>
+      <field name="kategori">guldboda</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">[Fredrik fyller i källa]</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">False</field>
+    </record>
+
+  </data>
+</odoo>

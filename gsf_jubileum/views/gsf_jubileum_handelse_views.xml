@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+  <!-- ── List ───────────────────────────────────────────────────────────── -->
+
+  <record id="view_gsf_jubileum_handelse_list" model="ir.ui.view">
+    <field name="name">gsf.jubileum.handelse.list</field>
+    <field name="model">gsf.jubileum.handelse</field>
+    <field name="arch" type="xml">
+      <list string="Händelser"
+            default_order="ar desc"
+            decoration-success="verifierad"
+            decoration-muted="not aktiv">
+        <field name="ar"         string="År"        width="60px"/>
+        <field name="period"     string="Period"    optional="show"/>
+        <field name="narhet"     string="Närhet"    widget="badge"/>
+        <field name="kategori"   string="Kategori"  optional="show"/>
+        <field name="rubrik"     string="Rubrik"/>
+        <field name="paverkan"   string="Påverkan"  optional="show"/>
+        <field name="verifierad" string="Verifierad" widget="boolean_toggle"/>
+        <field name="aktiv"      string="Aktiv"     widget="boolean_toggle"/>
+      </list>
+    </field>
+  </record>
+
+  <!-- ── Form ───────────────────────────────────────────────────────────── -->
+
+  <record id="view_gsf_jubileum_handelse_form" model="ir.ui.view">
+    <field name="name">gsf.jubileum.handelse.form</field>
+    <field name="model">gsf.jubileum.handelse</field>
+    <field name="arch" type="xml">
+      <form string="Historisk händelse">
+        <sheet>
+          <group>
+            <group string="Identitet">
+              <field name="ar"      string="År"/>
+              <field name="period"  string="Period"/>
+              <field name="rubrik"  string="Rubrik"/>
+              <field name="kategori" string="Kategori"/>
+            </group>
+            <group string="Klassificering">
+              <field name="narhet"    string="Närhet"/>
+              <field name="paverkan"  string="Påverkan"/>
+              <field name="verifierad" string="Verifierad av Fredrik"/>
+              <field name="aktiv"     string="Aktiv"/>
+            </group>
+          </group>
+          <group string="Beskrivning">
+            <field name="text"  nolabel="1" widget="text"
+                   style="min-height: 80px; width: 100%;"
+                   placeholder="1–3 meningar neutralt fakta."/>
+          </group>
+          <group string="Källa">
+            <field name="kalla" nolabel="1" widget="url"
+                   placeholder="Wikipedia-URL eller annan källa"/>
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+  <!-- ── Search ─────────────────────────────────────────────────────────── -->
+
+  <record id="view_gsf_jubileum_handelse_search" model="ir.ui.view">
+    <field name="name">gsf.jubileum.handelse.search</field>
+    <field name="model">gsf.jubileum.handelse</field>
+    <field name="arch" type="xml">
+      <search string="Sök händelser">
+        <field name="rubrik" string="Rubrik"/>
+        <field name="ar"     string="År"/>
+        <separator/>
+        <filter name="verifierade"     string="Verifierade"       domain="[('verifierad','=',True)]"/>
+        <filter name="ej_verifierade"  string="Ej verifierade"    domain="[('verifierad','=',False)]"/>
+        <separator/>
+        <filter name="aktiva"          string="Aktiva"            domain="[('aktiv','=',True)]"/>
+        <separator/>
+        <filter name="lokal"           string="Lokal"             domain="[('narhet','=','lokal')]"/>
+        <filter name="nationell"       string="Nationell"         domain="[('narhet','=','nationell')]"/>
+        <filter name="global"          string="Global"            domain="[('narhet','=','global')]"/>
+        <separator/>
+        <filter name="sverige_varlden" string="Sverige/Världen"   domain="[('kategori','=','sverige_varlden')]"/>
+        <filter name="skargard_musko"  string="Skärgård/Muskö"   domain="[('kategori','=','skargard_musko')]"/>
+        <filter name="guldboda"        string="Guldboda"          domain="[('kategori','=','guldboda')]"/>
+        <filter name="natur_vader"     string="Natur/Väder"       domain="[('kategori','=','natur_vader')]"/>
+        <filter name="kultur_sport"    string="Kultur/Sport"      domain="[('kategori','=','kultur_sport')]"/>
+        <filter name="vardag_teknik"   string="Vardag/Teknik"     domain="[('kategori','=','vardag_teknik')]"/>
+        <group>
+          <filter name="group_ar"      string="År"       context="{'group_by': 'ar'}"/>
+          <filter name="group_narhet"  string="Närhet"   context="{'group_by': 'narhet'}"/>
+          <filter name="group_kategori" string="Kategori" context="{'group_by': 'kategori'}"/>
+          <filter name="group_paverkan" string="Påverkan" context="{'group_by': 'paverkan'}"/>
+        </group>
+      </search>
+    </field>
+  </record>
+
+  <!-- ── Action ─────────────────────────────────────────────────────────── -->
+
+  <record id="action_gsf_jubileum_handelser" model="ir.actions.act_window">
+    <field name="name">Händelselista</field>
+    <field name="res_model">gsf.jubileum.handelse</field>
+    <field name="view_mode">list,form</field>
+    <field name="context">{"search_default_aktiva": 1}</field>
+  </record>
+
+</odoo>

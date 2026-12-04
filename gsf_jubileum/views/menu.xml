@@ -11,4 +11,10 @@
             action="action_gsf_jubileum_fastigheter"
             sequence="10"/>
 
+  <menuitem id="menu_gsf_jubileum_handelser"
+            name="Händelselista"
+            parent="menu_gsf_jubileum_root"
+            action="action_gsf_jubileum_handelser"
+            sequence="20"/>
+
 </odoo>

@@ -5,3 +5,5 @@ access_svar_redaktor,gsf.jubileum.svar redaktor,model_gsf_jubileum_svar,gsf_jubi
 access_svar_admin,gsf.jubileum.svar admin,model_gsf_jubileum_svar,gsf_jubileum.group_admin,1,1,1,1
 access_samtycke_redaktor,gsf.jubileum.samtycke redaktor,model_gsf_jubileum_samtycke,gsf_jubileum.group_redaktor,1,1,1,1
 access_samtycke_admin,gsf.jubileum.samtycke admin,model_gsf_jubileum_samtycke,gsf_jubileum.group_admin,1,1,1,1
+access_handelse_redaktor,gsf.jubileum.handelse redaktor,model_gsf_jubileum_handelse,gsf_jubileum.group_redaktor,1,1,1,0
+access_handelse_admin,gsf.jubileum.handelse admin,model_gsf_jubileum_handelse,gsf_jubileum.group_admin,1,1,1,1
