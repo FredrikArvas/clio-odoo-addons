@@ -235,12 +235,38 @@
     <field name="code">records.action_skicka_inbjudan()</field>
   </record>
 
+  <!-- ── Grafvy ───────────────────────────────────────────────────────── -->
+
+  <record id="view_gsf_jubileum_fastighet_graph" model="ir.ui.view">
+    <field name="name">gsf.jubileum.fastighet.graph</field>
+    <field name="model">gsf.jubileum.fastighet</field>
+    <field name="arch" type="xml">
+      <graph string="Fastigheter" type="bar" stacked="0">
+        <field name="status" type="row"/>
+        <field name="kanal"  type="col"/>
+      </graph>
+    </field>
+  </record>
+
+  <!-- ── Pivotvy ───────────────────────────────────────────────────────── -->
+
+  <record id="view_gsf_jubileum_fastighet_pivot" model="ir.ui.view">
+    <field name="name">gsf.jubileum.fastighet.pivot</field>
+    <field name="model">gsf.jubileum.fastighet</field>
+    <field name="arch" type="xml">
+      <pivot string="Fastigheter" display_quantity="1">
+        <field name="status" type="row"/>
+        <field name="kanal"  type="col"/>
+      </pivot>
+    </field>
+  </record>
+
   <!-- ── Action ─────────────────────────────────────────────────────────── -->
 
   <record id="action_gsf_jubileum_fastigheter" model="ir.actions.act_window">
     <field name="name">Fastigheter</field>
     <field name="res_model">gsf.jubileum.fastighet</field>
-    <field name="view_mode">kanban,list,form</field>
+    <field name="view_mode">kanban,list,graph,pivot,form</field>
     <field name="context">{"search_default_group_status": 1}</field>
   </record>
 
