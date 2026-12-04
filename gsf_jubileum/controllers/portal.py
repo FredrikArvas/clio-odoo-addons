@@ -56,7 +56,14 @@ class GsfJubileumPortal(http.Controller):
             if email:
                 request.env["gsf.jubileum.fastighet"].sudo().skicka_lank_for_email(email)
             sent = True
-        return request.render("gsf_jubileum.page_hamta_lank", {"sent": sent})
+        F = request.env["gsf.jubileum.fastighet"].sudo()
+        stats = {
+            "inbjudna":    F.search_count([("status", "=", "inbjuden")]),
+            "paborjade":   F.search_count([("status", "=", "paborjad")]),
+            "pa_korrektur": F.search_count([("status", "in", ["inlamnad", "vantar_godkannande"])]),
+            "godkanda":    F.search_count([("status", "=", "godkand_for_publicering")]),
+        }
+        return request.render("gsf_jubileum.page_hamta_lank", {"sent": sent, "stats": stats})
 
 
     @http.route("/jubileum/<string:token>", type="http", auth="public", website=True)

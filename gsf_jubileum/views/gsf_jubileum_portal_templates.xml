@@ -178,6 +178,26 @@
               <p>
                 Fyll i din e-postadress så skickar vi länken till ditt Clio-samtal.
               </p>
+
+              <!-- Statistikrutor -->
+              <div class="gsf-stats-row">
+                <div class="gsf-stat-box">
+                  <span class="gsf-stat-num"><t t-esc="stats['inbjudna']"/></span>
+                  <span class="gsf-stat-label">Inbjudna</span>
+                </div>
+                <div class="gsf-stat-box">
+                  <span class="gsf-stat-num"><t t-esc="stats['paborjade']"/></span>
+                  <span class="gsf-stat-label">Påbörjade</span>
+                </div>
+                <div class="gsf-stat-box">
+                  <span class="gsf-stat-num"><t t-esc="stats['pa_korrektur']"/></span>
+                  <span class="gsf-stat-label">På korrektur</span>
+                </div>
+                <div class="gsf-stat-box gsf-stat-box--accent">
+                  <span class="gsf-stat-num"><t t-esc="stats['godkanda']"/></span>
+                  <span class="gsf-stat-label">Godkända</span>
+                </div>
+              </div>
               <form action="/jubileum/hamta-lank" method="post"
                     style="max-width: 400px; margin-top: 1.5rem;">
                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>

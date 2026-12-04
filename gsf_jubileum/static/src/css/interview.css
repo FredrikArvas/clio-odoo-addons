@@ -260,3 +260,39 @@
   color: var(--gsf-text);
   line-height: 1.7;
 }
+
+/* ── Statistikrutor ─────────────────────────────────────────────────────── */
+.gsf-stats-row {
+  display: flex;
+  gap: 12px;
+  margin: 20px 0 24px 0;
+  flex-wrap: wrap;
+}
+.gsf-stat-box {
+  flex: 1 1 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px 10px;
+  background: var(--gsf-user-bg);
+  border: 1px solid var(--gsf-border);
+  border-radius: var(--gsf-radius);
+  box-shadow: var(--gsf-shadow);
+}
+.gsf-stat-box--accent {
+  background: var(--gsf-clio-bg);
+  border-color: var(--gsf-green);
+}
+.gsf-stat-num {
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: var(--gsf-green);
+  line-height: 1;
+}
+.gsf-stat-label {
+  font-size: .75rem;
+  color: var(--gsf-muted);
+  margin-top: 4px;
+  text-align: center;
+  letter-spacing: .02em;
+}
