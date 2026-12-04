@@ -51,5 +51,6 @@ class GsfJubileumHandelse(models.Model):
         default="okand",
     )
     kalla = fields.Char(string="Källa/URL")
+    verifierings_url = fields.Char(string="Verifierings-URL")
     verifierad = fields.Boolean(string="Verifierad", default=False)
     aktiv = fields.Boolean(string="Aktiv", default=True)

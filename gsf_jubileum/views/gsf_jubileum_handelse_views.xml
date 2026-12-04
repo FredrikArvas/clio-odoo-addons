@@ -53,6 +53,8 @@
           <group string="Källa">
             <field name="kalla" nolabel="1" widget="url"
                    placeholder="Wikipedia-URL eller annan källa"/>
+            <field name="verifierings_url" nolabel="1" widget="url"
+                   placeholder="Verifierings-URL (sätts automatiskt vid verifiering)"/>
           </group>
         </sheet>
       </form>
