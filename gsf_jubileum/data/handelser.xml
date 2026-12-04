@@ -621,7 +621,7 @@
       <field name="narhet">nationell</field>
       <field name="paverkan">bortom_horisonten</field>
       <field name="kalla">https://sv.wikipedia.org/wiki/Europ%C3%A4iska_flyktingkrisen_2015</field>
-      <field name="verifiered">False</field>
+      <field name="verifierad">False</field>
       <field name="aktiv">True</field>
     </record>
 
