@@ -1,5 +1,6 @@
 import json
 import logging
+import random
 import re
 import uuid
 
@@ -134,6 +135,87 @@ class GsfJubileumFastighet(models.Model):
     saga_onskemal = fields.Text(string="Familjens ändringsönskemål", copy=False, readonly=True)
     saga_godkand_datum = fields.Datetime(string="Saga godkänd", copy=False, readonly=True)
 
+    # ── Sagaparametrar ──────────────────────────────────────────────────────
+    handelse_ids = fields.Many2many(
+        "gsf.jubileum.handelse",
+        string="Historiska händelser",
+        domain="[('verifierad','=',True),('aktiv','=',True)]",
+    )
+    saga_ton = fields.Selection(
+        [
+            ("varm",        "Varm (standard)"),
+            ("torr",        "Torr"),
+            ("humoristisk", "Humoristisk"),
+            ("hogtidlig",   "Högtidlig"),
+        ],
+        string="Ton",
+        default="varm",
+    )
+    saga_langd = fields.Selection(
+        [
+            ("kort",  "Kort (~150 ord)"),
+            ("medel", "Medel (~300 ord, standard)"),
+            ("lang",  "Lång (~500 ord)"),
+        ],
+        string="Längd",
+        default="medel",
+    )
+    saga_rost = fields.Selection(
+        [
+            ("familjen", "Familjens jag/vi (standard)"),
+            ("neutral",  "Neutral berättare"),
+        ],
+        string="Röst",
+        default="familjen",
+    )
+    saga_historik = fields.Selection(
+        [
+            ("av",              "Av (standard)"),
+            ("eget_stycke",     "Eget stycke"),
+            ("plats_i_varlden", "Plats i världen"),
+        ],
+        string="Historikläge",
+        default="av",
+    )
+
+    def action_foresla_handelser(self):
+        self.ensure_one()
+        years = set()
+        if self.property_id and self.property_id.acquired_date:
+            years.add(self.property_id.acquired_date.year)
+        for svar in self.svar_ids:
+            for m in re.findall(r"\b(19|20)\d{2}\b", svar.svar_text or ""):
+                years.add(int(m))
+        if years:
+            low = min(years) - 2
+            high = max(years) + 1
+        else:
+            low, high = 1944, 2024
+
+        Handelse = self.env["gsf.jubileum.handelse"].sudo()
+        candidates = Handelse.search([
+            ("verifierad", "=", True),
+            ("aktiv", "=", True),
+            ("ar", ">=", low),
+            ("ar", "<=", high),
+        ])
+
+        by_narhet = {"lokal": [], "nationell": [], "global": []}
+        for h in candidates:
+            by_narhet.get(h.narhet, by_narhet["global"]).append(h.id)
+
+        valda = []
+        for narhet, quota in [("lokal", 2), ("nationell", 2), ("global", 2)]:
+            pool = by_narhet[narhet]
+            valda.extend(random.sample(pool, min(quota, len(pool))))
+
+        self.handelse_ids = [(6, 0, valda)]
+        return self._notify(
+            "Föreslagna händelser",
+            f"{len(valda)} händelser föreslagna. Granska och justera.",
+            "success",
+        )
+
     def _notify(self, title, message, kind="info"):
         return {
             "type": "ir.actions.client",
@@ -171,7 +253,25 @@ class GsfJubileumFastighet(models.Model):
             "svar": svar_map,
             "fragor": FRAGOR,
             "samtycke_kommentar": samtycke.kommentar or "",
+            "ton": self.saga_ton or "varm",
+            "langd": self.saga_langd or "medel",
+            "rost": self.saga_rost or "familjen",
+            "historik": self.saga_historik or "av",
         }
+        if self.saga_historik != "av":
+            payload["handelser"] = [
+                {
+                    "ar": h.ar,
+                    "period": h.period or "",
+                    "rubrik": h.rubrik,
+                    "text": h.text or "",
+                    "narhet": h.narhet,
+                    "paverkan": h.paverkan,
+                }
+                for h in self.handelse_ids.filtered(lambda h: h.verifierad and h.aktiv)
+            ]
+        else:
+            payload["handelser"] = []
         if self.saga_status == "andring_onskad" and self.saga_onskemal:
             payload["tidigare_saga"] = self.saga_publicerad or self.saga_utkast or ""
             payload["onskemal"] = self.saga_onskemal

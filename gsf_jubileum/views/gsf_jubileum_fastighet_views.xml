@@ -131,12 +131,34 @@
             </page>
             <page string="Saga" name="saga">
               <group>
-                <group>
+                <group string="Status">
                   <field name="saga_status"/>
                   <field name="saga_version"/>
                   <field name="saga_godkand_datum" invisible="not saga_godkand_datum"/>
                 </group>
+                <group string="Parametrar">
+                  <field name="saga_ton"/>
+                  <field name="saga_langd"/>
+                  <field name="saga_rost"/>
+                  <field name="saga_historik"/>
+                </group>
               </group>
+              <separator string="Historiska händelser (väljs av Clio eller läggs till manuellt)"
+                         invisible="saga_historik == 'av'"/>
+              <div invisible="saga_historik == 'av'">
+                <button name="action_foresla_handelser" type="object"
+                        string="Föreslå händelser automatiskt" class="btn-secondary mb-2"
+                        invisible="status not in ('inlamnad','vantar_godkannande','godkand_for_publicering')"
+                        confirm="Ersätter befintliga händelser med ett nytt förslag. Fortsätt?"/>
+                <field name="handelse_ids" nolabel="1">
+                  <list>
+                    <field name="ar"      string="År"      width="60px"/>
+                    <field name="narhet"  string="Närhet"  widget="badge"/>
+                    <field name="rubrik"  string="Händelse"/>
+                    <field name="paverkan" string="Påverkan" optional="show"/>
+                  </list>
+                </field>
+              </div>
               <separator string="Familjens ändringsönskemål"
                          invisible="not saga_onskemal"/>
               <field name="saga_onskemal" nolabel="1" widget="text"

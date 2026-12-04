@@ -243,6 +243,12 @@
             </p>
             <div style="white-space:pre-wrap;line-height:1.6;margin:20px 0;"><t t-esc="saga"/></div>
 
+            <t t-if="fastighet.saga_historik != 'av' and fastighet.handelse_ids">
+              <div class="alert alert-info mt-3 small" role="alert">
+                Texten innehåller historisk bakgrund som vi har lagt till.
+              </div>
+            </t>
+
             <t t-if="saga_status == 'skickad'">
               <div id="gsf-saga-actions" style="text-align:center;">
                 <button type="button" id="gsf-saga-godkann" class="gsf-btn gsf-btn-primary">Godkänn berättelsen</button>
