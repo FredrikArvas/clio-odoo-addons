@@ -182,9 +182,11 @@
                 </list>
               </field>
             </page>
-            <page string="Chatthistorik (rå JSON)" name="chatt" groups="gsf_jubileum.group_admin">
+            <page string="Chatthistorik" name="chatt" groups="gsf_jubileum.group_admin">
+              <field name="coaching_history_html" nolabel="1" widget="html"/>
+              <separator string="Rå JSON"/>
               <field name="coaching_history" nolabel="1" widget="text"
-                     style="font-family: monospace; font-size: 11px; min-height: 200px;"/>
+                     style="font-family: monospace; font-size: 11px; min-height: 100px;"/>
             </page>
           </notebook>
         </sheet>

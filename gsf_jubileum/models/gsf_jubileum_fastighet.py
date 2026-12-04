@@ -90,6 +90,11 @@ class GsfJubileumFastighet(models.Model):
         copy=False,
         help="JSON-array [{role, content}] — sparas löpande under Clio-chatten.",
     )
+    coaching_history_html = fields.Html(
+        string="Konversationsvy",
+        compute="_compute_coaching_history_html",
+        sanitize=False,
+    )
     anteckningar = fields.Text(
         string="Redaktörens anteckningar",
         help="Interna redaktörsnotat, syns ej för familjen.",
@@ -178,6 +183,52 @@ class GsfJubileumFastighet(models.Model):
         default="av",
     )
 
+    @api.depends("coaching_history")
+    def _compute_coaching_history_html(self):
+        _WRAP = (
+            '<div style="max-height:600px;overflow-y:auto;padding:12px;'
+            'background:#f0f4f8;border-radius:8px;font-family:sans-serif;">'
+        )
+        for rec in self:
+            raw = rec.coaching_history
+            if not raw:
+                rec.coaching_history_html = "<p><em>Ingen chatthistorik ännu.</em></p>"
+                continue
+            try:
+                msgs = json.loads(raw)
+            except Exception:
+                rec.coaching_history_html = "<p><em>Ogiltig JSON i chatthistorik.</em></p>"
+                continue
+            parts = [_WRAP]
+            for msg in msgs:
+                role = msg.get("role", "")
+                content = (
+                    msg.get("content", "")
+                    .replace("&", "&amp;")
+                    .replace("<", "&lt;")
+                    .replace(">", "&gt;")
+                    .replace("\n", "<br/>")
+                )
+                if role == "user":
+                    parts.append(
+                        '<div style="display:flex;justify-content:flex-end;margin-bottom:8px;">'
+                        '<div style="max-width:72%;background:#0d6efd;color:white;padding:8px 12px;'
+                        'border-radius:12px 12px 2px 12px;font-size:13px;line-height:1.5;">'
+                        '<div style="font-size:11px;font-weight:bold;margin-bottom:3px;opacity:0.8;">Familjen</div>'
+                        f"{content}</div></div>"
+                    )
+                elif role == "assistant":
+                    parts.append(
+                        '<div style="display:flex;justify-content:flex-start;margin-bottom:8px;">'
+                        '<div style="max-width:72%;background:#ffffff;border:1px solid #dee2e6;'
+                        'color:#333;padding:8px 12px;border-radius:12px 12px 12px 2px;'
+                        'font-size:13px;line-height:1.5;">'
+                        '<div style="font-size:11px;font-weight:bold;margin-bottom:3px;color:#6c757d;">Clio</div>'
+                        f"{content}</div></div>"
+                    )
+            parts.append("</div>")
+            rec.coaching_history_html = "".join(parts)
+
     def action_foresla_handelser(self):
         self.ensure_one()
         years = set()
@@ -246,6 +297,24 @@ class GsfJubileumFastighet(models.Model):
         if not secret:
             raise ValueError("gsf.bridge.secret saknas i Odoo-konfigurationen")
 
+        # Extrahera familjens egna repliker ur råintervjun för autentisk röst i sagan.
+        MAX_EGNA_ORD = 4000
+        egna_ord = ""
+        if self.coaching_history:
+            try:
+                history = json.loads(self.coaching_history)
+                user_msgs = [
+                    m.get("content", "").strip()
+                    for m in history
+                    if m.get("role") == "user" and m.get("content", "").strip()
+                ]
+                joined = "\n---\n".join(user_msgs)
+                if len(joined) > MAX_EGNA_ORD:
+                    joined = joined[:MAX_EGNA_ORD] + "\n...[trunkerat]"
+                egna_ord = joined
+            except Exception:
+                _logger.warning("coaching_history parse failed for %s", self.id)
+
         # Har familjen önskat ändringar skickas förra versionen + önskemålen med.
         payload = {
             "fastighet_token": self.unik_token,
@@ -257,6 +326,7 @@ class GsfJubileumFastighet(models.Model):
             "langd": self.saga_langd or "medel",
             "rost": self.saga_rost or "familjen",
             "historik": self.saga_historik or "av",
+            "egna_ord": egna_ord,
         }
         if self.saga_historik != "av":
             payload["handelser"] = [
