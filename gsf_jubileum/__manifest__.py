@@ -1,6 +1,6 @@
 {
     "name":        "GSF Jubileum",
-    "version":     "19.0.1.2.0",
+    "version":     "19.0.1.3.0",
     "category":    "Extra Tools",
     "summary":     "Insamling av fastighetshistorier till Guldboda 80-årsjubileum.",
     "author":      "Fredrik Arvas / Arvas International AB",
@@ -27,4 +27,5 @@
     "installable": True,
     "auto_install": False,
     "application":  True,
+    "post_init_hook": "post_init_hook",
 }

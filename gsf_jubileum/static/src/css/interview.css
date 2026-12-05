@@ -44,6 +44,34 @@
   opacity: .85;
 }
 
+/* Hero-variant för startsidan */
+.gsf-header--hero {
+  padding: 48px 20px 56px;
+  text-align: center;
+}
+.gsf-header-inner--hero {
+  flex-direction: column;
+  gap: 8px;
+}
+.gsf-hero-supertitle {
+  font-size: .85rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  opacity: .8;
+  margin: 0;
+}
+.gsf-hero-title {
+  font-size: 2.6rem;
+  font-weight: 700;
+  margin: 4px 0;
+  line-height: 1.1;
+}
+.gsf-hero-subtitle {
+  font-size: 1.05rem;
+  opacity: .88;
+  margin: 0;
+}
+
 /* Main */
 .gsf-main {
   flex: 1;

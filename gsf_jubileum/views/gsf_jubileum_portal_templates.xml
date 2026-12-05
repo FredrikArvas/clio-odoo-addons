@@ -1,6 +1,104 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
+  <!-- ── Startsida: statistik + länkbegäran ───────────────────────────── -->
+  <template id="page_jubileum_start" name="GSF Jubileum — Startsida">
+    <t t-call="website.layout">
+      <t t-set="head">
+        <meta name="robots" content="noindex, nofollow"/>
+      </t>
+      <div class="gsf-interview-root">
+
+        <header class="gsf-header gsf-header--hero">
+          <div class="gsf-header-inner gsf-header-inner--hero">
+            <p class="gsf-hero-supertitle">Guldboda Samfällighetsförening</p>
+            <h1 class="gsf-hero-title">Guldboda 80 år</h1>
+            <p class="gsf-hero-subtitle">Dela din familjs berättelse om livet vid Muskö</p>
+          </div>
+        </header>
+
+        <main class="gsf-main">
+
+          <!-- Statistikwidget -->
+          <div class="gsf-stats-row">
+            <div class="gsf-stat-box">
+              <span class="gsf-stat-num"><t t-esc="stats['inbjudna']"/></span>
+              <span class="gsf-stat-label">Inbjudna</span>
+            </div>
+            <div class="gsf-stat-box">
+              <span class="gsf-stat-num"><t t-esc="stats['paborjade']"/></span>
+              <span class="gsf-stat-label">Påbörjade</span>
+            </div>
+            <div class="gsf-stat-box">
+              <span class="gsf-stat-num"><t t-esc="stats['pa_korrektur']"/></span>
+              <span class="gsf-stat-label">På korrektur</span>
+            </div>
+            <div class="gsf-stat-box gsf-stat-box--accent">
+              <span class="gsf-stat-num"><t t-esc="stats['godkanda']"/></span>
+              <span class="gsf-stat-label">Godkända</span>
+            </div>
+          </div>
+
+          <!-- Beskrivning -->
+          <div class="gsf-submitted-box" style="text-align:left;margin-bottom:20px;">
+            <h2>Dela din berättelse</h2>
+            <p>
+              Guldboda Samfällighetsförening fyller 80 år. Vi samlar in berättelser
+              från fastighetsägare om livet vid Muskö — minnen, traditioner och det
+              som gjort platsen till något alldeles eget. Berättelserna samlas i en
+              jubileumsskrift som Roland Berndt och Fredrik Arvas redigerar tillsammans.
+            </p>
+            <p>
+              Alla fastighetsägare bjuds in via e-post med en personlig länk till ett
+              samtal med Clio, vår AI-assistent. Det tar bara några minuter och du kan
+              pausa och fortsätta när du vill.
+            </p>
+          </div>
+
+          <!-- Länkbegäran -->
+          <div class="gsf-submitted-box">
+            <t t-if="sent">
+              <h2>Tack!</h2>
+              <p>
+                Om din e-postadress finns i systemet skickar vi din personliga länk inom kort.
+                Kolla gärna skräpposten om du inte ser mejlet inom några minuter.
+              </p>
+              <p class="text-muted small">
+                Frågor? Hör av dig till
+                <a href="mailto:fredrik@arvas.se">fredrik@arvas.se</a>.
+              </p>
+            </t>
+            <t t-else="">
+              <h2>Har du tappat bort din inbjudan?</h2>
+              <p>Fyll i din e-postadress så skickar vi länken till ditt Clio-samtal.</p>
+              <form action="/jubileum" method="post" style="max-width:400px;margin:0 auto;">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <div class="mb-3">
+                  <label for="email" class="form-label fw-bold">E-postadress</label>
+                  <input type="email" name="email" id="email" class="form-control"
+                         placeholder="din@epost.se" required="1"/>
+                </div>
+                <button type="submit" class="btn btn-primary px-4"
+                        style="background:#1559ED;border:none;font-weight:600;">
+                  Skicka min länk
+                </button>
+              </form>
+            </t>
+          </div>
+
+        </main>
+
+        <footer class="gsf-footer">
+          <p>
+            Guldboda Samfällighetsförening ·
+            <a href="mailto:fredrik@arvas.se">Kontakta Fredrik</a>
+          </p>
+        </footer>
+
+      </div>
+    </t>
+  </template>
+
   <!-- ── Intervju-sida (token-baserad, ingen inloggning) ───────────────── -->
   <template id="page_interview" name="GSF Jubileum — Intervju">
     <t t-call="website.layout">

@@ -47,9 +47,9 @@ def _bridge_call(path, payload):
 
 class GsfJubileumPortal(http.Controller):
 
-    @http.route("/jubileum/hamta-lank", type="http", auth="public", website=True,
+    @http.route("/jubileum", type="http", auth="public", website=True,
                 methods=["GET", "POST"])
-    def hamta_lank(self, **post):
+    def jubileum_start(self, **post):
         sent = False
         if request.httprequest.method == "POST":
             email = (post.get("email") or "").strip()
@@ -58,12 +58,17 @@ class GsfJubileumPortal(http.Controller):
             sent = True
         F = request.env["gsf.jubileum.fastighet"].sudo()
         stats = {
-            "inbjudna":    F.search_count([("status", "=", "inbjuden")]),
-            "paborjade":   F.search_count([("status", "=", "paborjad")]),
+            "inbjudna":     F.search_count([("status", "=", "inbjuden")]),
+            "paborjade":    F.search_count([("status", "=", "paborjad")]),
             "pa_korrektur": F.search_count([("status", "in", ["inlamnad", "vantar_godkannande"])]),
-            "godkanda":    F.search_count([("status", "=", "godkand_for_publicering")]),
+            "godkanda":     F.search_count([("status", "=", "godkand_for_publicering")]),
         }
-        return request.render("gsf_jubileum.page_hamta_lank", {"sent": sent, "stats": stats})
+        return request.render("gsf_jubileum.page_jubileum_start", {"sent": sent, "stats": stats})
+
+    @http.route("/jubileum/hamta-lank", type="http", auth="public", website=True,
+                methods=["GET", "POST"])
+    def hamta_lank(self, **post):
+        return request.redirect("/jubileum", code=301)
 
 
     @http.route("/jubileum/<string:token>", type="http", auth="public", website=True)
