@@ -86,7 +86,7 @@ class GsfJubileumPortal(http.Controller):
             if acquired:
                 opener = (
                     f"Hej och välkommen! Jag heter Clio och hjälper er att berätta om "
-                    f"{fastighet.namn} till Guldboda Samfällighetsförenings 80-årsjubileum. "
+                    f"{fastighet.namn} till GTFFs 80-årsjubileum. "
                     f"Vi kan se att fastigheten förvärvades {acquired.year} — berätta gärna "
                     f"hur familjen hittade till Guldboda! "
                     f"Vi tar det lugnt, en fråga i taget, och du kan alltid komma tillbaka "
@@ -95,7 +95,7 @@ class GsfJubileumPortal(http.Controller):
             else:
                 opener = (
                     f"Hej och välkommen! Jag heter Clio och hjälper er att berätta om "
-                    f"{fastighet.namn} till Guldboda Samfällighetsförenings 80-årsjubileum. "
+                    f"{fastighet.namn} till GTFFs 80-årsjubileum. "
                     f"Vi tar det lugnt, en fråga i taget — och du kan alltid komma tillbaka "
                     f"via samma länk om du vill pausa. "
                     f"Vi börjar från början: {FRAGOR[0][2]}"

@@ -67,7 +67,7 @@
     <p>Hej <strong><t t-out="object.partner_id.name or 'fastighetsägare'"/></strong>,</p>
     <p>
       Din berättelse om <strong><t t-out="object.namn"/></strong> är nu mottagen och sparad.
-      Fredrik Arvas tar del av den inför Guldboda Samfällighetsförenings 80-årsjubileumsskrift.
+      Fredrik Arvas tar del av den inför GTFFs 80-årsjubileumsskrift.
     </p>
     <p style="font-size: 13px; color: #6B7F99;">
       Nedan ser du vad vi fångade upp — det är råmaterialet från ert samtal med Clio.
