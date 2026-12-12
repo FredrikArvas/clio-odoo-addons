@@ -172,6 +172,19 @@
               <field name="saga_publicerad" nolabel="1" widget="text"
                      invisible="not saga_publicerad"/>
             </page>
+            <page string="Bilder" name="bilder">
+              <field name="bild_ids" nolabel="1">
+                <list editable="bottom">
+                  <field name="sequence"  string="Ord." width="60px"/>
+                  <field name="bildtyp"   string="Typ"  widget="badge"/>
+                  <field name="bild"      string="Bild" widget="image" width="80px" height="60px"/>
+                  <field name="filnamn"   string="Filnamn" optional="show"/>
+                  <field name="bildtext"  string="Bildtext"/>
+                  <field name="kommentar" string="Intern kommentar" optional="show"/>
+                  <field name="godkand"   string="Godkänd" widget="boolean_toggle"/>
+                </list>
+              </field>
+            </page>
             <page string="Samtycke" name="samtycke">
               <field name="samtycke_ids" nolabel="1">
                 <list>

@@ -109,6 +109,7 @@ class GsfJubileumFastighet(models.Model):
     )
     svar_ids = fields.One2many("gsf.jubileum.svar", "fastighet_id", string="Svar")
     samtycke_ids = fields.One2many("gsf.jubileum.samtycke", "fastighet_id", string="Samtycke")
+    bild_ids = fields.One2many("gsf.jubileum.bild", "fastighet_id", string="Bilder")
 
     # ── Saga (publiceringsversion) ──────────────────────────────────────────
     saga_status = fields.Selection(
