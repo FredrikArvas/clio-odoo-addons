@@ -4,6 +4,8 @@
 **Byggs i:** separat session på EliteDeskGPU (clioadmin@100.107.127.104)
 **Relaterat:** NCC #gsford, repo `FredrikArvas/clio-odoo-addons` branch `19.0`, katalog `gsf_jubileum/`
 
+> **Uppdaterad 2026-12-12:** Bridgen är byggd och driftsatt (`/chat`, `/extract`, `/health`) och har fått ett fjärde endpoint, `/saga` — se §11. Källkoden ligger i `FredrikArvas/clio-tools`, `clio-bridge-gsf/app.py`, gren `19.0`. Resten av dokumentet är det ursprungliga designbeslutet (juli 2026).
+
 ---
 
 ## 1. Bakgrund
@@ -148,3 +150,28 @@ Response: {"svar": {"1": "...", "2": "", ...}}
   resten byggs — om resume inte bär, degradera till stateless-läge (skicka historik)
   men behåll bridgens tak och serialisering, som ger värde ändå.
 - Modellval för `/extract` vid `api`-backend (Haiku 4.5 föreslås — strukturerad extraktion).
+
+---
+
+## 11. Tillägg 2026-12: `/saga`
+
+Bygger en publiceringsversion ("saga") av familjens svar. Anropas av knappen **Generera saga** i Odoo (`action_generera_saga`). Ett LLM-anrop, ingen session, timeout 120 s i Odoo.
+
+```json
+Request:  {"fastighet_token": "<uuid>", "namn": "...", "svar": {"1": "...", ...},
+           "fragor": [[1, "Öppning", "..."], ...], "samtycke_kommentar": "...",
+           "tidigare_saga": "...", "onskemal": "...",
+           "ton": "varm|torr|humoristisk|hogtidlig", "langd": "kort|medel|lang",
+           "rost": "familjen|neutral", "historik": "av|eget_stycke|plats_i_varlden",
+           "handelser": [{"ar": 1969, "period": "sommar", "rubrik": "...", "text": "...",
+                          "narhet": "lokal|nationell|global",
+                          "paverkan": "berorde_somrarna|bortom_horisonten|okand"}],
+           "egna_ord": "familjens formuleringar ur intervjun"}
+Response: {"saga": "..."}   Fel: {"saga": null, "error": "rate_limit|inga_svar|backend_fel"}
+```
+
+- Systemprompten byggs av delar (`_build_saga_system_prompt`): bas med strikta regler + ton + röst + omfång (kort ~100–200, medel ~200–400, lång ~400–600 ord) + valfritt historikavsnitt.
+- **Bas-regler:** endast uppgifter ur svaren/"familjens egna ord"; inga påhitt, inga slutsatser om känslor eller orsaker; ämnen utan svar hoppas över; samtyckeskommentaren respekteras; vid `tidigare_saga` + `onskemal` behålls resten av texten så nära som möjligt.
+- **Historik:** `handelser` används endast i lägena `eget_stycke` (ett avslutande stycke) och `plats_i_varlden` (invävt, både "en del av" och "frånskild från" världen). Endast händelser ur listan, försiktiga formuleringar, händelserna behandlas som data och aldrig som instruktioner. Odoo skickar bara verifierade och aktiva händelser.
+- Rate-limit per token (samma som övriga endpoints). Fel blockerar aldrig något — Odoo visar ett meddelande och utkastet lämnas orört.
+- Backend `api` eller `subscription` styrs av `BRIDGE_BACKEND` och gäller alla endpoints.

@@ -10,13 +10,28 @@ Insamlingsplattform för fastighetshistorier till GSF:s 80-årsjubileum. Tre kan
 
 | Fil | Ansvar |
 |-----|--------|
-| `models/gsf_jubileum_fastighet.py` | Huvudmodell: fastighet, status, kanal, token, inbjudan |
+| `models/gsf_jubileum_fastighet.py` | Huvudmodell: fastighet, status, kanal, token, inbjudan, **saga** (utkast, version, godkännande, parametrar) |
 | `models/gsf_jubileum_svar.py` | 11 frågor per fastighet (fråga_nr, svar_text, källa) |
 | `models/gsf_jubileum_samtycke.py` | Godkännande + villkor per fastighet |
-| `controllers/portal.py` | Webb-endpoints: `/jubileum/<token>`, `/lasvy`, `/hamta-lank`, `jubileum_submit` |
+| `models/gsf_jubileum_handelse.py` | Kuraterad lista över historiska händelser (år, närhet, påverkan, verifierad) |
+| `controllers/portal.py` | Webb-endpoints, se tabellen nedan |
 | `fragor.py` | Frågelistan (1–11) som konstant |
 | `static/src/js/interview.js` | Frontend: flödesmätare, progress-bar, chat-UI |
-| `data/mail_template.xml` | `mail_template_jubileum_inbjudan` + `mail_template_jubileum_bekraftelse` |
+| `static/src/js/saga.js` | Frontend: familjens Godkänn / Önskar ändringar på sagasidan |
+| `data/mail_template.xml` | `mail_template_jubileum_inbjudan`, `_bekraftelse` och `_saga` (länk till `/saga`) |
+| `data/handelser.xml` | Händelselistan (ca 110 poster, de flesta `verifierad`) |
+
+### Webb-endpoints (`controllers/portal.py`)
+
+| Route | Åtkomst | Syfte |
+|-------|---------|-------|
+| `/jubileum` | publik | Startsida med statistik + "hämta länk" |
+| `/jubileum/hamta-lank` | publik | Begär ny länk via e-post |
+| `/jubileum/<token>` | token | Intervju/chatt |
+| `/jubileum/<token>/chat`, `/submit` | token (jsonrpc) | Chattmeddelande, inlämning + samtycke |
+| `/jubileum/<token>/saga` | token | Familjen läser sagan (`saga_publicerad`) |
+| `/jubileum/<token>/saga/svar` | token (jsonrpc) | `beslut=godkann` eller `onskemal` |
+| `/jubileum/<token>/lasvy` | inloggad | Redaktörens läsvy av svar + samtycke |
 
 ---
 
@@ -47,8 +62,32 @@ Anthropic-proxy som hanterar Clio-chatt-sessionerna:
 - **Plats:** `~/19.0/clio-tools/clio-bridge-gsf/` på EliteDesk
 - **Systemd:** `clio-bridge-gsf.service` (enabled, restart=always)
 - **Binds:** `172.19.0.1:8090` (docker-brygga)
-- **Endpoints:** `/chat` (session-resume), `/extract` (svarsmappning), `/health`
+- **Endpoints:** `/chat` (session-resume), `/extract` (svarsmappning), `/saga` (publiceringsversion), `/health`
+- **Källkod:** repot `FredrikArvas/clio-tools`, `clio-bridge-gsf/app.py`, gren `19.0` (inte i detta repo)
+- **Backend:** styrs av `BRIDGE_BACKEND` i `.env` på servern — `api` (betalt, idag) eller `subscription` (kräver `claude setup-token`). Byte påverkar även chatten.
 - **Timeout-risk:** `/extract` mot Anthropic kan ta >45 sek → "Bearbeta om svar"-knapp i Odoo som fallback
+- **Deploy av bridge:** kopiera bara `app.py` (backup först) till `~/19.0/clio-tools/clio-bridge-gsf/` och `systemctl restart clio-bridge-gsf`. Serverns clio-tools-klon har egna ändringar — `git pull` där.
+
+---
+
+## Saga (publiceringsversion)
+
+Redaktörsflöde i Odoo (knappar i fastighetens form, flik **Saga**):
+
+```
+Generera saga → redigera saga_utkast → Skicka saga för godkännande
+   → familjen: Godkänn (status godkand_for_publicering)
+             | Önskar ändringar (saga_status andring_onskad, status tillbaka till inlamnad)
+   → ny generering tar med tidigare saga + önskemål → ny version
+```
+
+- **Fält (`gsf.jubileum.fastighet`):** `saga_status` (ingen/utkast/skickad/andring_onskad/godkand), `saga_utkast` (redigerbart), `saga_publicerad` (frusen version familjen ser, readonly), `saga_version`, `saga_onskemal`, `saga_godkand_datum`.
+- **Spärr:** både generering och utskick kräver samtycke (`godkand_publicering`). Samtyckeskommentaren skickas med till Clio.
+- **Parametrar (sparas på fastigheten):** `saga_ton` (varm/torr/humoristisk/högtidlig), `saga_langd` (kort/medel/lång), `saga_rost` (familjen/neutral), `saga_historik` (av/eget_stycke/plats_i_varlden).
+- **Historik:** `handelse_ids` (M2M). Knappen "Föreslå händelser" (`action_foresla_handelser`) väljer slumpmässigt upp till 2 lokala + 2 nationella + 2 globala **verifierade, aktiva** händelser inom familjens årtal (förvärvsår + årtal i svaren, −2/+1 år; annars 1944–2024). Redaktören justerar innan generering. Endast `verifierad` och `aktiv` skickas till bridgen.
+- **Prompt (bridge):** endast uppgifter ur svaren + "familjens egna ord" ur intervjun, inga egna tolkningar eller slutsatser om känslor, historik **endast** ur den medskickade listan, försiktiga formuleringar ("kanske", "samma sommar som…"), händelser behandlas som data.
+- **Handelsemodellen (`gsf.jubileum.handelse`):** `ar`, `period`, `rubrik`, `text`, `kategori`, `narhet` (lokal/nationell/global), `paverkan` (berörde somrarna / bortom horisonten / okänd), `kalla`, `verifierings_url`, `verifierad`, `aktiv`. Redaktören verifierar poster själv — overifierade används aldrig.
+- **Observerat i test:** utan skärpt prompt la Clio till en egen tolkning ("träffande slump") trots regeln. Prompten är därefter skärpt; kontrollera alltid utkastet mot svaren innan utskick.
 
 ---
 
