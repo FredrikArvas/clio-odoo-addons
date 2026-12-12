@@ -65,6 +65,9 @@ Anthropic-proxy som hanterar Clio-chatt-sessionerna:
 - **Endpoints:** `/chat` (session-resume), `/extract` (svarsmappning), `/saga` (publiceringsversion), `/health`
 - **Källkod:** repot `FredrikArvas/clio-tools`, `clio-bridge-gsf/app.py`, gren `19.0` (inte i detta repo)
 - **Backend:** styrs av `BRIDGE_BACKEND` i `.env` på servern — `api` (betalt, idag) eller `subscription` (kräver `claude setup-token`). Byte påverkar även chatten.
+- **Modeller (2026-12-12):** chatt och saga = `claude-sonnet-5-5` (Sonnet 4.6 går i end-of-life), extraktion = `claude-haiku-4-5-20251001`. Styrs av `MODEL_CHAT_API` / `MODEL_SAGA_API` / `MODEL_EXTRACT_API` i `.env`.
+- **Effort:** `EFFORT_CHAT` och `EFFORT_SAGA` (default `low`) — lägre tänkande = billigare och snabbare på Sonnet 5.5. Mätt på bridge-prompter: chatt ca −60 % kostnad mot 4.6, saga ca −60 % med `low`. Gäller inte `/extract` (Haiku 4.5 stöder inte effort).
+- **Entusiasm i chatten:** `ENTUSIASM` (0–100, default 80) översätts till konkreta regler (utropstecken, emojis, superlativ) i `_entusiasm_text()`. Odoo kan skriva över per anrop via systemparametern **`gsf.chat.entusiasm`** (Inställningar → Teknisk → Systemparametrar) — verkar direkt, även i pågående intervjuer. ≥90 = oförändrat, 75–89 = lite lugnare, 50–74 = dämpad, 30–49 = saklig, <30 = mycket återhållen. Modellen följer inte en glidande skala: i test gav varje dämpning 0 utropstecken per svar (mot 1,0 vid 100), så välj nivå efter hur svaren *läses*.
 - **Timeout-risk:** `/extract` mot Anthropic kan ta >45 sek → "Bearbeta om svar"-knapp i Odoo som fallback
 - **Deploy av bridge:** kopiera bara `app.py` (backup först) till `~/19.0/clio-tools/clio-bridge-gsf/` och `systemctl restart clio-bridge-gsf`. Serverns clio-tools-klon har egna ändringar — `git pull` där.
 
