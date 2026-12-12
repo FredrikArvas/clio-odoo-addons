@@ -129,15 +129,21 @@ class GsfJubileumPortal(http.Controller):
 
         acquired = fastighet.property_id.acquired_date if fastighet.property_id else None
         forvarvsdatum = str(acquired.year) if acquired else ""
+        payload = {
+            "fastighet_token": token,
+            "namn": fastighet.namn,
+            "forvarvsdatum": forvarvsdatum,
+            "message": message,
+            "fragor": FRAGOR,
+            "history": history,
+        }
+        # Entusiasmnivå 0-100 för Clios svar (systemparameter gsf.chat.entusiasm).
+        # Ej satt eller ogiltig -> bridgens standardvärde (ENTUSIASM i .env).
+        entusiasm = request.env["ir.config_parameter"].sudo().get_param("gsf.chat.entusiasm")
+        if entusiasm and entusiasm.strip().lstrip("-").isdigit():
+            payload["entusiasm"] = max(0, min(100, int(entusiasm.strip())))
         try:
-            result = _bridge_call("/chat", {
-                "fastighet_token": token,
-                "namn": fastighet.namn,
-                "forvarvsdatum": forvarvsdatum,
-                "message": message,
-                "fragor": FRAGOR,
-                "history": history,
-            })
+            result = _bridge_call("/chat", payload)
         except Exception as e:
             _logger.error("gsf_jubileum bridge /chat error for token %s: %s", token, e)
             return {"error": GENERISKT_FEL}
