@@ -1478,6 +1478,1192 @@
     </record>
 
     <!-- ═══════════════════════════════════════════════════════════════════
+         Lokala händelser omgång 2 — Muskö, Nynäshamn, skärgård (dec 2026)
+    ════════════════════════════════════════════════════════════════════ -->
+
+    <!-- ── Förhistoria och medeltid ── -->
+    <record id="handelse_1250_01" model="gsf.jubileum.handelse">
+      <field name="ar">1250</field>
+      <field name="rubrik">Mälsten nämns i Kung Valdemars segelled</field>
+      <field name="text">Ön Mälsten i Danziger gatt kallas "Mæthelstein" i det medeltida danska navigationsverket Kung Valdemars jordebok. Ön är sedan medeltiden en av kronans ursprungliga hamnfiskeplatser i det södra farvatten som skyddar inloppet mot Stockholm.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/M%C3%A4lsten</field>
+      <field name="verifierings_url">https://sv.wikipedia.org/wiki/M%C3%A4lsten</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1719_01" model="gsf.jubileum.handelse">
+      <field name="ar">1719</field>
+      <field name="rubrik">Rysshärjningarna — ortnamnet Slaktberget på Muskö</field>
+      <field name="text">Under det ryska kustanfallet sommaren 1719 härjades delar av Stockholms södra skärgård. En bergsplatå vid Torsnäsudd på Muskö fick troligen sitt namn "Slaktberget" som ett minne av dessa händelser. Platsnamnet vittnar om hur historiska trauman lever kvar i öarnas geografi.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://muskobladet.se/ortnamn-pa-musko-slaktberget/</field>
+      <field name="verifierings_url">https://muskobladet.se/ortnamn-pa-musko-slaktberget/</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1870_01" model="gsf.jubileum.handelse">
+      <field name="ar">1870</field>
+      <field name="rubrik">Staten köper Mälsten som lotsplats</field>
+      <field name="text">Staten förvärvar Mälsten som förrådsplats för Måsknuvs lotslykta under 1870-talet. De röda träbyggnaderna på ön härrör från denna period. Mälsten etableras som en nod i det statliga sjösäkerhetssystemet för södra skärgårdens farleder.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/M%C3%A4lsten</field>
+      <field name="verifierings_url">https://sv.wikipedia.org/wiki/M%C3%A4lsten</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <!-- ── 1888–1920 ── -->
+    <record id="handelse_1888_01" model="gsf.jubileum.handelse">
+      <field name="ar">1888</field>
+      <field name="rubrik">Muskö Missionshus grundades 1888</field>
+      <field name="text">Missionsmöten hölls på Muskö redan på 1880-talet och missionshuset stod klart 1888. I 127 år var huset en mötesplats för öns andliga och sociala liv. År 2016 överlämnade Muskö missions- och stödförening huset till hembygdsföreningen för en symbolisk krona.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://muskobladet.se/musko-missionshus-2019-04/</field>
+      <field name="verifierings_url">https://muskobladet.se/musko-missionshus-2019-04/</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1898_01" model="gsf.jubileum.handelse">
+      <field name="ar">1898</field>
+      <field name="rubrik">Nynäsbanan börjar byggas</field>
+      <field name="text">Stockholm-Nynäs Järnvägs AB påbörjar byggandet av järnvägen hösten 1898. Banan kallades ursprungligen "Södertörns jernveg" och band samman Stockholm med södra skärgården. Projektet var avgörande för att Nynäshamn — och skärgården söder om staden — skulle bli tillgänglig för stockholmare.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://en.wikipedia.org/wiki/Nyn%C3%A4s_Line</field>
+      <field name="verifierings_url">https://en.wikipedia.org/wiki/Nyn%C3%A4s_Line</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1901_01" model="gsf.jubileum.handelse">
+      <field name="ar">1901</field>
+      <field name="rubrik">Nynäsbanan öppnar 28 december</field>
+      <field name="text">Den 28 december 1901 invigdes järnvägen mellan Stockholm och Nynäshamn. Nynäshamn förvandlades snabbt från fiskeläge till ett expanderande stationssamhälle med hamn. Banan öppnade södra skärgården för sommargäster från Stockholm och lade grunden för hela regionens utveckling under 1900-talet.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://en.wikipedia.org/wiki/Nyn%C3%A4s_Line</field>
+      <field name="verifierings_url">https://en.wikipedia.org/wiki/Nyn%C3%A4s_Line</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1902_01" model="gsf.jubileum.handelse">
+      <field name="ar">1902</field>
+      <field name="rubrik">Julstormen 1902 — extremväder i södra Östersjön</field>
+      <field name="text">En våldsam storm drog in över Östersjön och södra skärgården julen 1902 med orkanstyrka. Stormen orsakade stora skador på båtar och bryggor längs Muskös kuster och i Nynäshamn. Det var en av de kraftigaste stormarna i regionen på decennier.</field>
+      <field name="kategori">natur_vader</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Stockholms_sk%C3%A4rg%C3%A5rd</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1904_01" model="gsf.jubileum.handelse">
+      <field name="ar">1904</field>
+      <field name="rubrik">Hårsfjärden — marinens permanenta övningsplats</field>
+      <field name="text">Från 1904 börjar Hårsfjärden fungera som permanent bas för kustflottans strids- och signalskolor samt min- och ubåtsutbildning. Staten köper gradvis mark i området 1911–1921. Närvaron av marinen sätter sin prägel på hela det södra skärgårdslandskapet kring Muskö och Berga.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://en.wikipedia.org/wiki/Berga_Naval_Base</field>
+      <field name="verifierings_url">https://en.wikipedia.org/wiki/Berga_Naval_Base</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1907_01" model="gsf.jubileum.handelse">
+      <field name="ar">1907</field>
+      <field name="rubrik">Nynäs Havsbad invigs</field>
+      <field name="text">Nynäs Havsbad invigdes 1907 och blev snabbt en populär destination för stockholmare som sökte havsbad och frisk luft. Det var ett av de tidiga tecknen på hur Nynäshamnsområdet utvecklades till ett rekreationscentrum för Stockholms befolkning.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Nyn%C3%A4shamn</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1911_01" model="gsf.jubileum.handelse">
+      <field name="ar">1911</field>
+      <field name="rubrik">Nynäshamn utbrytes ur Ösmo som köping</field>
+      <field name="text">Nynäshamn separerades från Ösmo och erhöll köpingsstatus 1911 — ett formellt erkännande av stadens uppgång kring järnväg och hamn. Det var startskottet för Nynäshamns egen identitet som knutpunkt mellan fastlandet och Stockholms södra skärgård.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://en.wikipedia.org/wiki/Nyn%C3%A4shamn_Municipality</field>
+      <field name="verifierings_url">https://en.wikipedia.org/wiki/Nyn%C3%A4shamn_Municipality</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1912_01" model="gsf.jubileum.handelse">
+      <field name="ar">1912</field>
+      <field name="period">sommar</field>
+      <field name="rubrik">Olympiska segeltävlingar i Nynäshamn</field>
+      <field name="text">Under Stockholms-OS 1912 hölls segeltävlingarna i Nynäshamn — ett internationellt erkännande av hamnen och farvatten som segelmiljö. Tävlingarna satte södra Stockholms skärgård på världskartan och lockte besökare och entusiaster till regionen.</field>
+      <field name="kategori">kultur_sport</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Olympiska_sommarspelen_1912</field>
+      <field name="verifierings_url">https://sv.wikipedia.org/wiki/Olympiska_sommarspelen_1912</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1919_01" model="gsf.jubileum.handelse">
+      <field name="ar">1919</field>
+      <field name="rubrik">Gullboda gård — foto från 1919</field>
+      <field name="text">Ett bevarat fotografi från 1919 visar Gullboda gård sedd från Gullbodaviken. Gårdens mark ingår nu i Muskö marinbas och viken har idag kajer och varvsanläggningar. Fotografiet är ett av de äldsta bevarade bilderna som visar hur Guldbodatrakten såg ut före militäriseringen.</field>
+      <field name="kategori">guldboda</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://muskobladet.se/ett-gammalt-fotografi-gullboda-gard-2018-03/</field>
+      <field name="verifierings_url">https://muskobladet.se/ett-gammalt-fotografi-gullboda-gard-2018-03/</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <!-- ── 1920–1938 ── -->
+    <record id="handelse_1920_01" model="gsf.jubileum.handelse">
+      <field name="ar">1920</field>
+      <field name="rubrik">Torplivets vardag på Muskö — 1920-30-talen</field>
+      <field name="text">Livet på Muskös torp under 1920- och 30-talen präglades av självhushållning, yrkesfiske och handel med Stockholm. Kor betade på ön, vinterfisket gav gädda som såldes i staden och varje höst tog man in skörden. Musköbladets artikelserie "Livet på ett Muskötorp" dokumenterar denna vardag i 27 delar.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://muskobladet.se/livet-pa-ett-muskotorp-del-8/</field>
+      <field name="verifierings_url">https://muskobladet.se/livet-pa-ett-muskotorp-del-8/</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1927_01" model="gsf.jubileum.handelse">
+      <field name="ar">1927</field>
+      <field name="rubrik">Eremiten på Salholmen bosätter sig permanent</field>
+      <field name="text">Karl Gustav Hansson bosätter sig permanent på den lilla ön Salholmen i Muskös ytterskärgård 1927. Hans ensliga tillvaro var ett välkänt inslag i det lokala livet och blev en legend i södra skärgården. Historien om honom visar hur ytterskärgården länge var en plats för de som sökte ensamhet och frihet.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://muskobladet.se/eremiten-pa-salholmen/</field>
+      <field name="verifierings_url">https://muskobladet.se/eremiten-pa-salholmen/</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1928_01" model="gsf.jubileum.handelse">
+      <field name="ar">1928</field>
+      <field name="rubrik">Nynas raffinaderiet öppnar i Nynäshamn</field>
+      <field name="text">I oktober 1928 anlände det första råoljefartyget till det nybyggda raffinaderiet i Nynäshamn. Det var Sveriges första storskaliga industriraffinaderi med bitumen och bensin som första produkter. Raffinaderiet, som fortfarande är i drift, förändrade Nynäshamns karaktär från fiskesamhälle till industristad.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://nynas.com/en/about/history/</field>
+      <field name="verifierings_url">https://nynas.com/en/about/history/</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1930_01" model="gsf.jubileum.handelse">
+      <field name="ar">1930</field>
+      <field name="rubrik">Nynäshamns kyrka invigs</field>
+      <field name="text">Nynäshamns kyrka invigdes 1930 som en ny samlingsplats för det växande stadssamhällets invånare. Kyrkan är belägen centralt i Nynäshamn och har sedan dess utgjort ett viktigt nav i det lokala andliga och sociala livet.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Nyn%C3%A4shamns_kyrka</field>
+      <field name="verifierings_url">https://sv.wikipedia.org/wiki/Nyn%C3%A4shamns_kyrka</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1933_01" model="gsf.jubileum.handelse">
+      <field name="ar">1933</field>
+      <field name="rubrik">Busslinje Nynäshamn–Torö startar</field>
+      <field name="text">1933 öppnade busslinjer i Nynäshamnsområdet, bland annat mot Torö och Spångbro–Lisön. Det var de första reguljära bussförbindelserna för öbor och sommargäster i södra Muskö-regionen och föregångare till de busslinjer som fortfarande trafikerar området.</field>
+      <field name="kategori">vardag_teknik</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://www.haninge.org/wp-content/uploads/2015/07/Backspegeln-4-busstrafik.pdf</field>
+      <field name="verifierings_url">https://www.haninge.org/wp-content/uploads/2015/07/Backspegeln-4-busstrafik.pdf</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1934_01" model="gsf.jubileum.handelse">
+      <field name="ar">1934</field>
+      <field name="rubrik">Muskö kanal grävs 1934</field>
+      <field name="text">Kanalen på Muskö planerades 1933 och grävdes 1934 av ca 50 arbetslösa, till stor del för hand. Den öppnades 2 september 1934 för 128 000 kr med en klaffbro byggd över kanalen. Kanalen delar ön i en norra och södra del och är en central geografisk markering för alla Musköbor.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://muskobladet.se/ett-gammalt-fotografi-bygget-av-musko-kanal/</field>
+      <field name="verifierings_url">https://muskobladet.se/ett-gammalt-fotografi-bygget-av-musko-kanal/</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1935_01" model="gsf.jubileum.handelse">
+      <field name="ar">1935</field>
+      <field name="rubrik">Havsbandslinjen — kustbefästningar i ytterskärgården</field>
+      <field name="text">Under 1930- och 40-talen anlades en kedja av kustbefästningar längs ytterskärgårdens öar som "Havsbandslinjen" för att skydda Stockholms sjöfarleder. Mälsten i södra inloppet ingår i systemet. Byggarbetena syntes och hördes på öarna under beredskapstiden.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://www.wikiwand.com/en/Stockholm%27s_permanent_defence</field>
+      <field name="verifierings_url">https://www.wikiwand.com/en/Stockholm%27s_permanent_defence</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1936_01" model="gsf.jubileum.handelse">
+      <field name="ar">1936</field>
+      <field name="rubrik">Batteri Mellsten börjar byggas på Mälsten</field>
+      <field name="text">Sprängning inleds 1936 för Batteri Mellsten på ön Mälsten med tre batterier (M1–M3) och en spärrbarriär. Soldaterna kallade ön "Melkatraz" och "Taggtråds-Hawaii". Batteriet var en del av försvaret av södra farleden mot Stockholm och syntes tydligt för båtfarare i Danziger gatt.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/M%C3%A4lsten</field>
+      <field name="verifierings_url">https://sv.wikipedia.org/wiki/M%C3%A4lsten</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1938_01" model="gsf.jubileum.handelse">
+      <field name="ar">1938</field>
+      <field name="rubrik">Semesterlagen — två veckors lagstadgad semester</field>
+      <field name="text">Sverige fick sin första semesterstadga 1938 med rätt till två veckors betald semester. Det var starten på den semesterkultur som gav allt fler familjer möjlighet att spendera sommaren i stugan och skärgården — en direkt förutsättning för det liv som växte fram på Guldboda under 1940-50-talen.</field>
+      <field name="kategori">vardag_teknik</field>
+      <field name="narhet">nationell</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Semesterlagen</field>
+      <field name="verifierings_url">https://sv.wikipedia.org/wiki/Semesterlagen</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1938_02" model="gsf.jubileum.handelse">
+      <field name="ar">1938</field>
+      <field name="rubrik">Guldboda 2:1 styckas — sommarstugetomterna bildas</field>
+      <field name="text">Fastigheten Guldboda 2:1 styckades av år 1938 och lade grunden för det som idag är Guldboda sommarstugeområde. Styckningen innebar att mark gjordes tillgänglig för stockholmare att köpa egna sommartomter i södra Muskös vackra skärgårdsmiljö.</field>
+      <field name="kategori">guldboda</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">[Fredrik fyller i källa]</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <!-- ── 1941–1944 ── -->
+    <record id="handelse_1941_01" model="gsf.jubileum.handelse">
+      <field name="ar">1941</field>
+      <field name="period">host</field>
+      <field name="rubrik">Hårsfjärdens katastrof — jagarna Göteborg, Klas Horn och Klas Uggla sjunker</field>
+      <field name="text">Den 17 september 1941 exploderade och sjönk tre svenska jagare — Göteborg, Klas Horn och Klas Uggla — förtöjda i Hårsfjärden. 33 sjömän omkom. Orsaken fastställdes aldrig officiellt och sabotage utreddes. Katastrofen ägde rum mitt i det södra skärgårdslandskap som omger Muskö.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://en.wikipedia.org/wiki/H%C3%A5rsfj%C3%A4rden_disaster</field>
+      <field name="verifierings_url">https://en.wikipedia.org/wiki/H%C3%A5rsfj%C3%A4rden_disaster</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1941_02" model="gsf.jubileum.handelse">
+      <field name="ar">1941</field>
+      <field name="period">vinter</field>
+      <field name="rubrik">Krigsvintern 1941/42 — havet fryser</field>
+      <field name="text">Vintern 1941/42 var exceptionellt kall och Östersjön frös till ovanligt långt söderut. Skärgårdsisarna i Stockholms södra skärgård låg länge och färjetrafiken lamslogs. Det var en av de hårdaste vintrarna under krigsåren och påminde om hur beroende öborna var av sina förbindelser med fastlandet.</field>
+      <field name="kategori">natur_vader</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Stockholms_sk%C3%A4rg%C3%A5rd</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1942_01" model="gsf.jubileum.handelse">
+      <field name="ar">1942</field>
+      <field name="period">var</field>
+      <field name="rubrik">Notfiske vid Lugnet — 3 000 kg strömming på tre dagar</field>
+      <field name="text">Ett bevarat fotografi från våren 1942 visar notfiske vid Lugnet på Muskö som gav hela 3 000 kg strömming på tre dagar. Yrkesfisket var en grundläggande del av öbornas försörjning och Muskös identitet långt in på 1900-talet.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://muskobladet.se/ett-gammalt-fotografi-notfiske-vid-lugnet-2016-03/</field>
+      <field name="verifierings_url">https://muskobladet.se/ett-gammalt-fotografi-notfiske-vid-lugnet-2016-03/</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1944_02" model="gsf.jubileum.handelse">
+      <field name="ar">1944</field>
+      <field name="rubrik">Riksdagen köper Berga för marinbas</field>
+      <field name="text">Riksdagen beslutar 1944 att köpa Berga slott och ca 1 025 hektar mark för flottans räkning för 2,6 miljoner kronor. Det markerar det formella beslutet att etablera Berga som marinbas och inleder decennier av militär närvaro i Hårsfjärdens omgivningar — grannlandskapet till Muskö och Guldboda.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://en.wikipedia.org/wiki/Berga_Naval_Base</field>
+      <field name="verifierings_url">https://en.wikipedia.org/wiki/Berga_Naval_Base</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <!-- ── 1945–1964 ── -->
+    <record id="handelse_1946_02" model="gsf.jubileum.handelse">
+      <field name="ar">1946</field>
+      <field name="rubrik">Nynäshamn erhåller stadsrättigheter</field>
+      <field name="text">1946 upphöjdes Nynäshamn formellt till stad — ett erkännande av stadens utveckling kring järnväg, hamn och raffinaderi under de föregående decennierna. 1974 upplöstes stadskommunen och uppgick i nuvarande Nynäshamns kommun tillsammans med Ösmo och Sorunda.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://en.wikipedia.org/wiki/Nyn%C3%A4shamn</field>
+      <field name="verifierings_url">https://en.wikipedia.org/wiki/Nyn%C3%A4shamn</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1946_03" model="gsf.jubileum.handelse">
+      <field name="ar">1946</field>
+      <field name="rubrik">Berga örlogsskolor invigs av kronprinsen</field>
+      <field name="text">Den 21 oktober 1946 inviger kronprins Gustaf Adolf Marinens underofficersskola i Berga. Utbildningen som tidigare bedrivits på Skeppsholmen i Stockholm flyttas ut till Hårsfjärdens stränder. Berga marinbas etableras därmed som ett nav i det svenska kustförsvaret i södra skärgården.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://en.wikipedia.org/wiki/Berga_Naval_Training_Schools</field>
+      <field name="verifierings_url">https://en.wikipedia.org/wiki/Berga_Naval_Training_Schools</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1946_04" model="gsf.jubileum.handelse">
+      <field name="ar">1946</field>
+      <field name="rubrik">Gullboda Tomtägareförening bildas</field>
+      <field name="text">Gullboda Tomtägareförening bildades ca 1946 för att förvalta de gemensamma intressena för de nyetablerade sommarstugeägarna i Guldbodatrakten. Några år senare slogs den ihop med Södra Muskös Fiskevårdsförening och blev Gullboda Tomtägar- och Fiskevårdsförening (GTFF).</field>
+      <field name="kategori">guldboda</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">[Fredrik fyller i källa — verifiera bildandeår mot föreningsregistret]</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1947_02" model="gsf.jubileum.handelse">
+      <field name="ar">1947</field>
+      <field name="rubrik">GTFF — Gullboda Tomtägar- och Fiskevårdsförening bildas</field>
+      <field name="text">Gullboda Tomtägar- och Fiskevårdsförening (GTFF) grundades ca 1947 när tomtägareföreningen slogs ihop med Södra Muskös Fiskevårdsförening. GTFF företräder sedan dess Guldbodas fastighetsägare i gemensamma frågor och arrangerar det lokala föreningslivet på södra Muskö.</field>
+      <field name="kategori">guldboda</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">[Fredrik fyller i källa — verifiera mot GTFF:s egna protokoll]</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1947_03" model="gsf.jubileum.handelse">
+      <field name="ar">1947</field>
+      <field name="period">vinter</field>
+      <field name="rubrik">Isvintern 1947 — skärgården fryser igen</field>
+      <field name="text">Vintern 1947 var exceptionellt kall i Sverige med tjock is i Stockholms skärgård. Fartyg fastnade i isen och förbindelserna med fastlandet bröts under långa perioder. Det var den sista riktigt hårda isvintern i flera decennier och påminde öborna om naturkrafternas makt.</field>
+      <field name="kategori">natur_vader</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Stockholms_sk%C3%A4rg%C3%A5rd</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1957_02" model="gsf.jubileum.handelse">
+      <field name="ar">1957</field>
+      <field name="rubrik">Nynäsbanan nationaliseras, SJ tar över</field>
+      <field name="text">Nynäsbanan nationaliserades 1957 och driften övertogs av Statens Järnvägar. Privatbolaget Stockholm-Nynäs Järnvägs AB hade drivit banan sedan 1901. Med statens övertagande säkrades Nynäshamns järnvägsförbindelse med Stockholm långsiktigt.</field>
+      <field name="kategori">vardag_teknik</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://en.wikipedia.org/wiki/Nyn%C3%A4s_Line</field>
+      <field name="verifierings_url">https://en.wikipedia.org/wiki/Nyn%C3%A4s_Line</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1957_03" model="gsf.jubileum.handelse">
+      <field name="ar">1957</field>
+      <field name="rubrik">Bilfärjan Rune — Muskös första bilfärja</field>
+      <field name="text">Rune, byggd 1924, blev 1957 Muskös första bilfärja och gick sträckan Mickrum–Söderby brygga i fem år. Innan tunneln öppnade 1964 var bilfärjan det enda sättet att ta bilen till ön. Färjans tillkomst markerade att bilismens era nått även södra Muskö.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://muskobladet.se/ett-gammalt-fotografi-bilfarjan-rune-vid-mickrums-brygga-2021-02/</field>
+      <field name="verifierings_url">https://muskobladet.se/ett-gammalt-fotografi-bilfarjan-rune-vid-mickrums-brygga-2021-02/</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1959_02" model="gsf.jubileum.handelse">
+      <field name="ar">1959</field>
+      <field name="rubrik">Skärgårdsstiftelsen grundas för att bevara skärgårdsnaturen</field>
+      <field name="text">Skärgårdsstiftelsen grundades 1959 för att bevara Stockholms skärgårds natur och kulturlandskap. Stiftelsen förvaltar idag ca 12 % av skärgårdens mark i ett 40-tal naturreservat och är länets tredje största markägare. Dess tillkomst speglar en ny medvetenhet om att sommargästernas och industrins tryck hotade den orörda skärgården.</field>
+      <field name="kategori">natur_vader</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://norden.org/en/nominee/archipelago-foundation-county-stockholm-sweden</field>
+      <field name="verifierings_url">https://norden.org/en/nominee/archipelago-foundation-county-stockholm-sweden</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1959_03" model="gsf.jubileum.handelse">
+      <field name="ar">1959</field>
+      <field name="rubrik">Muskötunneln — sprängningarna startar december 1959</field>
+      <field name="text">I december 1959 avlossades det första sprängskottet i tunneln mot Muskö, som byggdes av Fortifikationsförvaltningen. Arbetet bedrevs från båda håll i det planerade 2 895 meter långa berget under fjärden. Tunneln skulle ge Muskö marinbas en säker landförbindelse utan att vara synlig från havet.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Musk%C3%B6tunneln</field>
+      <field name="verifierings_url">https://sv.wikipedia.org/wiki/Musk%C3%B6tunneln</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1962_02" model="gsf.jubileum.handelse">
+      <field name="ar">1962</field>
+      <field name="rubrik">Nynäsbanan elektrifieras</field>
+      <field name="text">1962 elektrifierades Nynäsbanan med 15 kV 16⅔ Hz växelström. Elektrifieringen var förutsättningen för att linjen tio år senare skulle kunna anslutas till Stockholms pendeltågsnät och bli en snabb daglig förbindelse för invånare och pendlare längs hela sträckan.</field>
+      <field name="kategori">vardag_teknik</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://en.wikipedia.org/wiki/Nyn%C3%A4s_Line</field>
+      <field name="verifierings_url">https://en.wikipedia.org/wiki/Nyn%C3%A4s_Line</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1963_03" model="gsf.jubileum.handelse">
+      <field name="ar">1963</field>
+      <field name="rubrik">Muskötunneln genombruten 8 februari</field>
+      <field name="text">Den 8 februari 1963 möttes de borrande lagen från Muskö-sidan och Yxlö-sidan ca 2 500 m in från Muskö. Det sista sprängarbetet avslutades i slutet av 1963. Genombrytningen markerade att den hemliga militära tunneln snart skulle bli verklighet.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Musk%C3%B6tunneln</field>
+      <field name="verifierings_url">https://sv.wikipedia.org/wiki/Musk%C3%B6tunneln</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1963_04" model="gsf.jubileum.handelse">
+      <field name="ar">1963</field>
+      <field name="rubrik">Fjordling 17 — skärgårdsklassikern lanseras</field>
+      <field name="text">Fjordling 17 lanserades 1963 och blev snabbt en av de mest sålda fritidsbåtarna i Sverige. Den glasfiberbyggda dagseglaren var prisvärd, stabil och perfekt för skärgårdsbruk. Fjordling kom att synas i hamnar längs hela Stockholms skärgård och var ett tidstypiskt inslag även vid Guldbodas bryggor.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Fjordling</field>
+      <field name="verifierings_url">https://sv.wikipedia.org/wiki/Fjordling</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1964_02" model="gsf.jubileum.handelse">
+      <field name="ar">1964</field>
+      <field name="rubrik">Muskötunneln öppnar för allmänheten 15 mars</field>
+      <field name="text">Den 15 mars 1964 öppnades Muskötunneln — 2 895 m lång, 70 m under havet — för allmän biltrafik. Muskö fick därmed sin första landförbindelsen och bilfärjorna lades ned. En busslinje mot Ösmo startade och öborna fick äntligen en permanent förbindelse som inte var väderberoende.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Musk%C3%B6tunneln</field>
+      <field name="verifierings_url">https://sv.wikipedia.org/wiki/Musk%C3%B6tunneln</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <!-- ── 1965–1979 ── -->
+    <record id="handelse_1965_02" model="gsf.jubileum.handelse">
+      <field name="ar">1965</field>
+      <field name="rubrik">Vattentäkten Uddsjön anläggs för Guldboda</field>
+      <field name="text">Ca 1965 anlades Uddsjön som gemensam vattentäkt för Guldboda sommarstugeområde, en nödvändig infrastrukturlösning när allt fler fastigheter behövde dricksvatten. Vattentäkten förvaltades gemensamt av fastighetsägarna och är fortfarande en central del av GSF:s anläggningar.</field>
+      <field name="kategori">guldboda</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">[Fredrik fyller i källa]</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1965_03" model="gsf.jubileum.handelse">
+      <field name="ar">1965</field>
+      <field name="rubrik">Havsörnen nära utrotning i Sverige</field>
+      <field name="text">Under 1960- och 70-talen decimerades havsörnsbeståndet i Sverige dramatiskt på grund av DDT och PCB i Östersjön. Vid sin lägsta punkt på 1970-talet fanns knappt 100 häckande par kvar. Utan havsörnen som ringklocka hade ekosystemet i södra skärgården rubbats fundamentalt.</field>
+      <field name="kategori">natur_vader</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Havsörn</field>
+      <field name="verifierings_url">https://sv.wikipedia.org/wiki/Havsörn</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1966_02" model="gsf.jubileum.handelse">
+      <field name="ar">1966</field>
+      <field name="period">vinter</field>
+      <field name="rubrik">Isvintern 1965/66 — ovanlig is i södra skärgården</field>
+      <field name="text">Vintern 1965/66 var ovanligt kall och isen lade sig i Stockholms södra skärgård under längre perioder. Isvintern påverkade båttrafiken och kommunikationerna till öarna. Det var ett påminnelse om att skärgårdslivet fortfarande var beroende av vädrets nycker.</field>
+      <field name="kategori">natur_vader</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Stockholms_sk%C3%A4rg%C3%A5rd</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1970_01" model="gsf.jubileum.handelse">
+      <field name="ar">1970</field>
+      <field name="rubrik">GTK — Guldboda Tomtägar- och Kulturförening bildas</field>
+      <field name="text">Ca 1970 bildades GTK, Guldboda Tomtägar- och Kulturförening, som ett komplement till de administrativa föreningarna. GTK tog ansvar för det kulturella och sociala livet i sommarstugeområdet — fester, utflykter och gemenskap som binds samman generationerna på Guldboda.</field>
+      <field name="kategori">guldboda</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">[Fredrik fyller i källa]</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1970_02" model="gsf.jubileum.handelse">
+      <field name="ar">1970</field>
+      <field name="rubrik">DDT förbjuds i Sverige — Östersjöns räddning inleds</field>
+      <field name="text">Sverige var bland de första länderna att förbjuda det skadliga bekämpningsmedlet DDT 1970–71. Beslutet var avgörande för Östersjöns miljö och lade grunden för havsörnens och gråsälens långsamma återhämtning under de följande decennierna. Skärgårdsnaturen kring Muskö var direkt beroende av denna politiska åtgärd.</field>
+      <field name="kategori">natur_vader</field>
+      <field name="narhet">nationell</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Diklordifenyltrikloretan</field>
+      <field name="verifierings_url">https://sv.wikipedia.org/wiki/Diklordifenyltrikloretan</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1973_02" model="gsf.jubileum.handelse">
+      <field name="ar">1973</field>
+      <field name="rubrik">Nynäsbanan ansluts till Stockholms pendeltåg</field>
+      <field name="text">1973 anslöts Nynäsbanan officiellt till Stockholms pendeltågsnät och X1-tåg sattes in i trafik. Resenärer kunde nu resa direkt med pendeltåg från Nynäshamn till Stockholms innerstad på ca 60 minuter — en ny era för sommarresor och pendling längs hela linjen.</field>
+      <field name="kategori">vardag_teknik</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://en.wikipedia.org/wiki/Nyn%C3%A4s_Line</field>
+      <field name="verifierings_url">https://en.wikipedia.org/wiki/Nyn%C3%A4s_Line</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1974_02" model="gsf.jubileum.handelse">
+      <field name="ar">1974</field>
+      <field name="rubrik">Utö naturreservat bildas</field>
+      <field name="text">Utö naturreservat, ca 4 183 hektar varav 653 ha land, bildades 1974 och förvaltas av Skärgårdsstiftelsen. Ön har en lång gruvhistoria med järnmalmsbrytning och utvecklades tidigt till ett populärt sommarmål. Naturreservatet skyddar ett av södra skärgårdens mest karaktäristiska landskap.</field>
+      <field name="kategori">natur_vader</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://naturkartan.se/sv/stockholmslan/uto</field>
+      <field name="verifierings_url">https://naturkartan.se/sv/stockholmslan/uto</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1974_03" model="gsf.jubileum.handelse">
+      <field name="ar">1974</field>
+      <field name="rubrik">Nynäshamns nuvarande kommun bildas</field>
+      <field name="text">1974 upplöstes den gamla Nynäshamns stad och slogs samman med Ösmo och Sorunda till den nuvarande Nynäshamns kommun. Det var en del av den stora svenska kommunreformen. Kommunen fick sitt nuvarande utseende och administrerar sedan dess den södra skärgård som omger Muskö.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://en.wikipedia.org/wiki/Nyn%C3%A4shamn_Municipality</field>
+      <field name="verifierings_url">https://en.wikipedia.org/wiki/Nyn%C3%A4shamn_Municipality</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1975_02" model="gsf.jubileum.handelse">
+      <field name="ar">1975</field>
+      <field name="rubrik">Guldbådans båtklubb grundas vid Tunnemynningen</field>
+      <field name="text">Ca 1975 grundades Guldbådans båtklubb vid Tunnemynningen på södra Muskö — en naturlig samlingsplats för de allt fler båtägande sommargästerna i Guldbodatrakten. Båtklubben har sedan dess bedrivit segling och båtliv och bidragit till gemenskapen i sommarstugeområdet.</field>
+      <field name="kategori">guldboda</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">[Fredrik fyller i källa]</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1975_03" model="gsf.jubileum.handelse">
+      <field name="ar">1975</field>
+      <field name="rubrik">Gråsälens lägsta punkt — 2 500 individer kvar</field>
+      <field name="text">Vid mitten av 1970-talet hade gråsälsbeståndet i Östersjön kollapsat till ca 2 500 individer på grund av jakt och miljögifter — en drastisk nedgång från uppskattningsvis 100 000 individer i slutet av 1800-talet. Jakten upphörde och långsam återhämtning inleddes, en process som fortfarande pågår.</field>
+      <field name="kategori">natur_vader</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Gr%C3%A5s%C3%A4l</field>
+      <field name="verifierings_url">https://sv.wikipedia.org/wiki/Gr%C3%A5s%C3%A4l</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1976_02" model="gsf.jubileum.handelse">
+      <field name="ar">1976</field>
+      <field name="rubrik">Muskö klassas som militärt skyddsområde</field>
+      <field name="text">Förordning 1976:935 listar Muskö bland skyddsområdena under Stockholms kustartilleriförsvar. Utlänningar fick vistas i området högst 72 timmar utan tillstånd. Skyddsklassningen påverkade alla som bodde på eller besökte ön och markerade att Muskö formellt sett var ett känsligt militärt område.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/forordning-1976935om-skyddsomraden-och_sfs-1976-935/</field>
+      <field name="verifierings_url">https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/forordning-1976935om-skyddsomraden-och_sfs-1976-935/</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1979_02" model="gsf.jubileum.handelse">
+      <field name="ar">1979</field>
+      <field name="rubrik">Stig Bergling dömd för spioneri — Muskö i blickfånget</field>
+      <field name="text">Den 7 december 1979 dömdes polismannen Stig Bergling till livstids fängelse för att ha sålt svenska försvarshemligheter till Sovjet. Uppgifter om Muskö marinbas ska ha ingått i det röjda materialet. Affären visade hur kalla krigets hotbild var påtagligt nära — inte bara i Hårsfjärden utan i hela det militariserade södra skärgårdslandskapet.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://en.wikipedia.org/wiki/Stig_Bergling</field>
+      <field name="verifierings_url">https://en.wikipedia.org/wiki/Stig_Bergling</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <!-- ── 1980–1989 ── -->
+    <record id="handelse_1980_02" model="gsf.jubileum.handelse">
+      <field name="ar">1980</field>
+      <field name="period">host</field>
+      <field name="rubrik">Ubåt spåras vid Utö — lång jakt inleds</field>
+      <field name="text">Den 18 september 1980 observerar bogserbåten Ajax ett ubåtstorn vid Utö i Stockholms sydöstra skärgård. En jakt på flera veckor inleds med fartyg och helikoptrar — ubåten ses upprepade gånger men undkommer. Det var ett av de första tecknen på att okända ubåtar rörde sig i den södra skärgårdens känsliga militärvatten.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://en.wikipedia.org/wiki/Swedish_submarine_incidents</field>
+      <field name="verifierings_url">https://en.wikipedia.org/wiki/Swedish_submarine_incidents</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1981_02" model="gsf.jubileum.handelse">
+      <field name="ar">1981</field>
+      <field name="period">host</field>
+      <field name="rubrik">S-363 på grund — "Whiskey on the Rocks"</field>
+      <field name="text">Den 27–28 oktober 1981 grundstötte den sovjetiska ubåten S-363 (Whiskey-klass) vid Torhamnaskär utanför Karlskrona. En fiskare på Sturkö hittar den. Incidenten, som döptes till "Whiskey on the rocks", chockade Sverige och bekräftade att Sovjet opererade militärt i svenska farvatten — med direkta konsekvenser för Muskö och Hårsfjärdens säkerhetsstatus.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">nationell</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://en.wikipedia.org/wiki/Soviet_submarine_S-363</field>
+      <field name="verifierings_url">https://en.wikipedia.org/wiki/Soviet_submarine_S-363</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1982_02" model="gsf.jubileum.handelse">
+      <field name="ar">1982</field>
+      <field name="period">host</field>
+      <field name="rubrik">Mälstens minstation registrerar ljud 12 oktober</field>
+      <field name="text">Den 12 oktober 1982, mitt under ubåtsjakten i Hårsfjärden, registrerar minstyrningsstationen på Mälsten ett undervattensfordon som lämnar Mysingen. FOI-analyser publicerade 2008 pekar på att det 3 minuter 47 sekunder långa inspelade ljudet sannolikt kom från skolskeppet Amalia — inte en ubåt. Men i det spända klimatet 1982 tolkades det som ett direktbevis för ubåtsverksamhet just utanför Guldbodas kust.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/M%C3%A4lsten</field>
+      <field name="verifierings_url">https://sv.wikipedia.org/wiki/M%C3%A4lsten</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1983_03" model="gsf.jubileum.handelse">
+      <field name="ar">1983</field>
+      <field name="period">vinter</field>
+      <field name="rubrik">Stormflod i januari 1983 — Östersjöns sydkust drabbas</field>
+      <field name="text">En kraftig stormflod drog in i Östersjön i januari 1983 med exceptionellt högt vattenstånd längs kusterna. Bryggor och strandnära bebyggelse i södra skärgården skadades. Händelsen påminde skärgårdsägare om havets makt och behovet av robusta brygganläggningar.</field>
+      <field name="kategori">natur_vader</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Stockholms_sk%C3%A4rg%C3%A5rd</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1983_04" model="gsf.jubileum.handelse">
+      <field name="ar">1983</field>
+      <field name="rubrik">Ubåtsskyddskommissionen (SOU 1983:13)</field>
+      <field name="text">Riksdagens parlamentariska ubåtsskyddskommission konstaterar i SOU 1983:13 att troligen sex ubåtar (varav tre miniubåtar av dittills okänd typ) uppehållit sig i Stockholms skärgård under hösten 1982. Rapporten pekar på Sovjet som ansvarig. Muskö och Hårsfjärden är centrum för hela utredningen.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://lagen.nu/sou/1983:13</field>
+      <field name="verifierings_url">https://lagen.nu/sou/1983:13</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1986_03" model="gsf.jubileum.handelse">
+      <field name="ar">1986</field>
+      <field name="rubrik">Fyra saknade minor i Mysingen 1986</field>
+      <field name="text">Fyra minor lossnade vid Muskö marinbas 1986 och eftersöktes länge i Mysingen. Artikeln belyser hur militärverksamheten ibland spred oro i omgivningarna — minorna drev fritt i det vatten som sommargästerna annars seglade i.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://muskobladet.se/en-historia-om-fyra-saknade-minor-i-mysingen-2021-01/</field>
+      <field name="verifierings_url">https://muskobladet.se/en-historia-om-fyra-saknade-minor-i-mysingen-2021-01/</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1987_02" model="gsf.jubileum.handelse">
+      <field name="ar">1987</field>
+      <field name="period">vinter</field>
+      <field name="rubrik">Isvintern 1986/87 — ovanlig is i södra skärgården</field>
+      <field name="text">Vintern 1986/87 var exceptionellt kall och isen lade sig i Stockholms södra skärgård med ovanlig tjocklek. Isvintern påminde om att det skärgårdsliv som blomstrat sedan 1950-talets slut fortfarande var sårbart för naturkrafterna, trots motorvägar och tunnlar.</field>
+      <field name="kategori">natur_vader</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://www.smhi.se/klimat/klimatdata/isdata</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1987_03" model="gsf.jubileum.handelse">
+      <field name="ar">1987</field>
+      <field name="rubrik">Stig Bergling rymmer till Sovjet</field>
+      <field name="text">I oktober 1987 rymmer Stig Bergling under permission via Finland till Sovjet tillsammans med sin hustru. Justitieminister Sten Wickbom tvingas avgå. Bergling återvänder frivilligt 1994. Rymningen väckte ny debatt om Muskö marinbas säkerhetsstatus och Sovjet-spionaget mot det svenska försvaret.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">nationell</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://en.wikipedia.org/wiki/Stig_Bergling</field>
+      <field name="verifierings_url">https://en.wikipedia.org/wiki/Stig_Bergling</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1988_02" model="gsf.jubileum.handelse">
+      <field name="ar">1988</field>
+      <field name="rubrik">Sälpest drabbar tusentals gråsälar i Östersjön</field>
+      <field name="text">1988 drabbades gråsälsbeståndet i Östersjön av en förödande virusepidemi (PDV — phocine distemper virus) som dödade tusentals individer. Sälpesten synliggjorde hur sårbart beståndet var trots att jakten upphört 1975. Döda sälar längs Muskös stränder var ett dramatiskt syn för öborna.</field>
+      <field name="kategori">natur_vader</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Gr%C3%A5s%C3%A4l</field>
+      <field name="verifierings_url">https://sv.wikipedia.org/wiki/Gr%C3%A5s%C3%A4l</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <!-- ── 1990–2009 ── -->
+    <record id="handelse_1993_02" model="gsf.jubileum.handelse">
+      <field name="ar">1993</field>
+      <field name="rubrik">Dubbelspår på Nynäsbanan Älvsjö–Västerhaninge</field>
+      <field name="text">Mellan 1993 och 1996 byggdes Nynäsbanan om med dubbelspår på sträckan Älvsjö–Västerhaninge, 22 km. Kapaciteten för pendeltågen ökade påtagligt och restiden minskade. Söder om Västerhaninge är banan fortfarande enkelspårig, men förbättringen var avgörande för hela regionens tillgänglighet.</field>
+      <field name="kategori">vardag_teknik</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://en.wikipedia.org/wiki/Nyn%C3%A4s_Line</field>
+      <field name="verifierings_url">https://en.wikipedia.org/wiki/Nyn%C3%A4s_Line</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1998_03" model="gsf.jubileum.handelse">
+      <field name="ar">1998</field>
+      <field name="rubrik">Destination Gotland bildas — ny operatör Nynäshamn–Visby</field>
+      <field name="text">1998 bildades Destination Gotland som ny operatör för färjelinjen Nynäshamn–Visby. Bolaget efterträdde Nordström &amp; Thulins Gotlandslinjen och har sedan dess drivit den viktigaste förbindelsen för både gotlänningar och turister. Nynäshamns hamn befäster sin roll som porten till Gotland.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://en.wikipedia.org/wiki/Destination_Gotland</field>
+      <field name="verifierings_url">https://en.wikipedia.org/wiki/Destination_Gotland</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_1999_02" model="gsf.jubileum.handelse">
+      <field name="ar">1999</field>
+      <field name="period">vinter</field>
+      <field name="rubrik">Stormen Anatol drar in över Östersjön</field>
+      <field name="text">Stormen Anatol drog över södra Skandinavien och Östersjön i december 1999 med orkanstyrka. Bryggor, båtar och strandnära fastigheter skadades längs hela östkusten. I södra skärgården uppmättes vindbyar på stormstyrka och många ön-ägare fick se frukterna av sommarens arbete förstöras.</field>
+      <field name="kategori">natur_vader</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Stormen_Anatol</field>
+      <field name="verifierings_url">https://sv.wikipedia.org/wiki/Stormen_Anatol</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2000_02" model="gsf.jubileum.handelse">
+      <field name="ar">2000</field>
+      <field name="rubrik">PCB och tungmetaller påvisas vid Muskö marinbas</field>
+      <field name="text">Undersökning påvisar att sedimenten i tunnlarna till dockarna vid Muskö marinbas innehåller PCB, organotenn samt tungmetaller som kvicksilver och koppar. Dockarna klassas i högsta riskklass för miljöpåverkan. Fyndet väcker frågor om det militär-industriella arvet i det vatten som omger Muskö och Guldboda.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://en.wikipedia.org/wiki/Musk%C3%B6_Naval_Base</field>
+      <field name="verifierings_url">https://en.wikipedia.org/wiki/Musk%C3%B6_Naval_Base</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2005_03" model="gsf.jubileum.handelse">
+      <field name="ar">2005</field>
+      <field name="rubrik">Motorvägsbygge väg 73 söderut påbörjas</field>
+      <field name="text">Den 1 september 2005 togs det första spadtaget för motorvägsuppgraderingen av väg 73 (Nynäsvägen) mellan Fors och Nynäshamn — 23 km krokig och olycksdrabbad riksväg. Bygget slutfördes ca 2009 och förkortade restiden till södra skärgården avsevärt. Muskö och Guldboda blev mer lättillgängliga från Stockholm.</field>
+      <field name="kategori">vardag_teknik</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://www.riksdagen.se/sv/dokument-och-lagar/dokument/skriftlig-fraga/vag-73-till-nynashamn_gt111025/</field>
+      <field name="verifierings_url">https://www.riksdagen.se/sv/dokument-och-lagar/dokument/skriftlig-fraga/vag-73-till-nynashamn_gt111025/</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2007_02" model="gsf.jubileum.handelse">
+      <field name="ar">2007</field>
+      <field name="rubrik">Ålfisket förbjuds i Östersjön</field>
+      <field name="text">EU:s fiskerikommission beslutade 2007 om kraftiga begränsningar av ålfisket i Östersjön efter att beståndet kollapsat dramatiskt sedan 1960-talet. Ålen, som länge var en viktig fångst för yrkesfiskare längs Muskös kuster, hade minskat till en bråkdel av sina historiska nivåer.</field>
+      <field name="kategori">natur_vader</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Europeisk_%C3%A5l</field>
+      <field name="verifierings_url">https://sv.wikipedia.org/wiki/Europeisk_%C3%A5l</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2008_02" model="gsf.jubileum.handelse">
+      <field name="ar">2008</field>
+      <field name="rubrik">FOI: Hårsfjärden-ljuden 1982 kan vara segelfartyget Amalia</field>
+      <field name="text">FOI presenterar i februari 2008 en ny analys av inspelningarna från ubåtsjakten i Hårsfjärden 1982. Institutet pekar på att det 3 minuter 47 sekunder långa inspelade ljudet från Mälstens minstation sannolikt kom från skolskeppet Amalia — inte en ubåt. Analysen skapar ny debatt om 1982 års jakt och vad som faktiskt hände i Mysingen utanför Guldboda.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://www.forsvarsmakten.se/en/news/2008/02/new-analysis-of-sounds-from-submarine-hunt</field>
+      <field name="verifierings_url">https://www.forsvarsmakten.se/en/news/2008/02/new-analysis-of-sounds-from-submarine-hunt</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2009_02" model="gsf.jubileum.handelse">
+      <field name="ar">2009</field>
+      <field name="period">sommar</field>
+      <field name="rubrik">Hemester — nyord när Sverige stannar hemma</field>
+      <field name="text">Finanskrisen 2008–09 och svininfluensans pandemivarning fick fler svenskar att välja semester i hemlandet. Ordet "hemester" etablerades i det svenska ordförrådet. Stockholms skärgård fick fler besökare än på länge — Muskö och Guldboda märkte av den ökade efterfrågan på sommarboplats nära hemmet.</field>
+      <field name="kategori">vardag_teknik</field>
+      <field name="narhet">nationell</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Hemester</field>
+      <field name="verifierings_url">https://sv.wikipedia.org/wiki/Hemester</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <!-- ── 2010–2026 ── -->
+    <record id="handelse_2013_02" model="gsf.jubileum.handelse">
+      <field name="ar">2013</field>
+      <field name="rubrik">Batteri Landsort museum öppnar</field>
+      <field name="text">Batteri Ersta på Landsort — en av de välbevarade kustbefästningarna från 1942 i södra ytterskärgården — öppnar som museum 2013. Besökare kan se det bevarade artilleriet och lära sig om det kustförsvar som skyddade inloppet mot Stockholm under kalla kriget.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://sv.wikipedia.org/wiki/Landsort</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2013_03" model="gsf.jubileum.handelse">
+      <field name="ar">2013</field>
+      <field name="rubrik">Tätare busstrafik Ösmo–Muskö</field>
+      <field name="text">Fr.o.m. 16 december 2013 gick bussar varje timme Ösmo–Muskö på vardagseftermiddagar och kvällar. Förbättringen var viktig för de bofasta och pendlare utan bil och ökade öns tillgänglighet avsevärt under veckodagarna.</field>
+      <field name="kategori">vardag_teknik</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://muskobladet.se/tatare-busstrafik-pa-vardagar/</field>
+      <field name="verifierings_url">https://muskobladet.se/tatare-busstrafik-pa-vardagar/</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2014_03" model="gsf.jubileum.handelse">
+      <field name="ar">2014</field>
+      <field name="rubrik">Ejderdöden fortsätter i Östersjön</field>
+      <field name="text">Ejderantalet i Östersjön har halverats på 20 år och nedgången är kraftigast i ytterskärgården. Ejderpopulationen längs Muskös yttersta kuster har minskat dramatiskt och hotar den biologiska balansen i kustekosystemet. Orsakerna är komplexa — parasitering, brist på blåmussla och klimatförändringar.</field>
+      <field name="kategori">natur_vader</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://muskobladet.se/ejderdoden-fortsattar/</field>
+      <field name="verifierings_url">https://muskobladet.se/ejderdoden-fortsattar/</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2014_04" model="gsf.jubileum.handelse">
+      <field name="ar">2014</field>
+      <field name="rubrik">Svartmunnad smörbult etableras i Mysingen</field>
+      <field name="text">Den invasiva svartmunnade smörbulten, ursprungligen från Kaspiska havet, har setts i Mysingen utanför Muskö. Arten, som spred sig via barlastvatten till Östersjön, är ett allvarligt hot mot inhemska bottenlevande arter. Provfisken de följande åren bekräftar fortsatt ökning.</field>
+      <field name="kategori">natur_vader</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://muskobladet.se/frammande-fiskart-utanfor-musko/</field>
+      <field name="verifierings_url">https://muskobladet.se/frammande-fiskart-utanfor-musko/</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2014_05" model="gsf.jubileum.handelse">
+      <field name="ar">2014</field>
+      <field name="period">host</field>
+      <field name="rubrik">Ubåtsjakt i Kanholmsfjärden — stor operation</field>
+      <field name="text">17–24 oktober 2014 genomförde Försvarsmakten en stor ubåtsoperation i Kanholmsfjärden norr om Muskö. Krypterade ryska nödsändningar uppfångades och internationell press bevakar operationen intensivt. En konteramiral medger senare att minst en kontakt gällde en civil arbetsbåt. Händelsen väckte nytt liv i den kalla krigets ubåtsdebatt.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://en.wikipedia.org/wiki/Swedish_submarine_incidents</field>
+      <field name="verifierings_url">https://en.wikipedia.org/wiki/Swedish_submarine_incidents</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2016_02" model="gsf.jubileum.handelse">
+      <field name="ar">2016</field>
+      <field name="period">sommar</field>
+      <field name="rubrik">Midsommarfirande på Grytholmen</field>
+      <field name="text">Muskö Hembygdsförening arrangerar midsommarfirande på Grytholmen med majstångresning och sånglekar kl. 12. Eventet är höjdpunkten i sommargästernas och öbornas kalender och lockar besökare från hela ön och fartygsbesättningar som ankrar upp i närheten.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://muskobladet.se/midsommarfirande-pa-grytholmen-2016-03/</field>
+      <field name="verifierings_url">https://muskobladet.se/midsommarfirande-pa-grytholmen-2016-03/</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2016_03" model="gsf.jubileum.handelse">
+      <field name="ar">2016</field>
+      <field name="rubrik">Tumlare observerade i Mysingen</field>
+      <field name="text">Tre tumlare siktades vid Norrhäll i Mysingen i april 2016 — ett sällsynt besök i detta farvatten. Tumlaren är Östersjöns enda val och ett tydligt tecken på ett friskare hav. Observationen väckte glädje hos Muskös naturintresserade och påminde om att skärgårdens ekosystem långsamt återhämtar sig.</field>
+      <field name="kategori">natur_vader</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://muskobladet.se/tumlare-i-mysingen-2016-03/</field>
+      <field name="verifierings_url">https://muskobladet.se/tumlare-i-mysingen-2016-03/</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2016_04" model="gsf.jubileum.handelse">
+      <field name="ar">2016</field>
+      <field name="rubrik">Sälskador ger yrkesfiskare ersättning</field>
+      <field name="text">Länsstyrelsen betalar ut ersättning till licensierade fiskare för sälskadade nät och redskap 2016. Konflikten speglar hur den snabbt växande gråsälspopulationen i Östersjön alltmer påverkar yrkesfisket längs Muskös kuster. Sälen äter och förstör fisk i ryssjor och nät — en konflikt utan enkel lösning.</field>
+      <field name="kategori">natur_vader</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://muskobladet.se/salskador-ger-fiskare-ersattning-2016-03/</field>
+      <field name="verifierings_url">https://muskobladet.se/salskador-ger-fiskare-ersattning-2016-03/</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2017_03" model="gsf.jubileum.handelse">
+      <field name="ar">2017</field>
+      <field name="rubrik">Marinens ledningsstab kan flytta till Muskö</field>
+      <field name="text">En utredning föreslår 2017 att marinens ledningscentral (MTS och PROD Marin) flyttas från Stockholm till Musköbasen. Nyheten väckte stor uppmärksamhet bland Muskös bofasta och sommarboende — fler militära anställda på ön skulle påverka allt från bussturer till servicesituationen.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://muskobladet.se/marinens-ledningsstab-kan-flytta-till-musko-2017-01/</field>
+      <field name="verifierings_url">https://muskobladet.se/marinens-ledningsstab-kan-flytta-till-musko-2017-01/</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2018_02" model="gsf.jubileum.handelse">
+      <field name="ar">2018</field>
+      <field name="rubrik">Marinstaben flyttar till Musköbasen</field>
+      <field name="text">MTS och PROD Marin slogs samman och flytten till Musköbasen påbörjades under 2018. Det var en av de störst förändringarna för marinbasen på decennier och innebar att Muskö åter fick ett levande marinliv. Öns karaktär som militärö stärktes återigen efter 15 år av delvis nedläggning.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://muskobladet.se/marinstaben-flyttar-till-muskobasen/</field>
+      <field name="verifierings_url">https://muskobladet.se/marinstaben-flyttar-till-muskobasen/</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2018_03" model="gsf.jubileum.handelse">
+      <field name="ar">2018</field>
+      <field name="period">sommar</field>
+      <field name="rubrik">Sommaren 2018 — torraste på 260 år på Muskö</field>
+      <field name="text">Sommaren 2018 var den torraste på Muskö i mannaminne — beskriven av Musköbladet som "torraste på 260 år". Eldningsförbud gällde länge och grundvattnet sjönk. Vattentäkter och enskilda brunnar var hotade. Den extrema torkan förstärkte skärgårdsbornas medvetenhet om klimatförändringarnas lokala konsekvenser.</field>
+      <field name="kategori">natur_vader</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://muskobladet.se/sommaren-2018/</field>
+      <field name="verifierings_url">https://muskobladet.se/sommaren-2018/</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2019_02" model="gsf.jubileum.handelse">
+      <field name="ar">2019</field>
+      <field name="rubrik">Muskö marinbas återinvigs — 50 år efter 1969</field>
+      <field name="text">Den 30 september 2019 återöppnas Muskö som marinens huvudkvarter — exakt 50 år efter originalinvigningen 1969. Försvarsminister Peter Hultqvist betecknar återinvigningen som en säkerhetspolitisk signal. Ceremonin samlar representanter från Muskö, Haninge och det svenska försvaret.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://muskobladet.se/marinstaben-invigdes-2019-04/</field>
+      <field name="verifierings_url">https://muskobladet.se/marinstaben-invigdes-2019-04/</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2019_03" model="gsf.jubileum.handelse">
+      <field name="ar">2019</field>
+      <field name="rubrik">Vildsvin skadar trädgårdar och vägar på Muskö</field>
+      <field name="text">Vildsvinen skadar alltmer gräsmattor, odlingar och skogsvägar på Muskö. Fler trafikolyckor med vildsvin rapporteras och öborna anpassar sina trädgårdar. Den snabbt växande vildsvins-populationen är en ny utmaning för hela södra skärgårdsregionen som saknar effektiva motåtgärder.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://muskobladet.se/vildsvin-2019-04/</field>
+      <field name="verifierings_url">https://muskobladet.se/vildsvin-2019-04/</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2019_04" model="gsf.jubileum.handelse">
+      <field name="ar">2019</field>
+      <field name="period">sommar</field>
+      <field name="rubrik">Lappuggla sedd vid Grytholmen</field>
+      <field name="text">En lappuggla siktades en julkvällskväll i juli vid vägen ner till Grytholmen på Muskö — en sällsynt art att se i södra skärgården. Naturobservationen engagerade fågelintresserade på ön och bekräftade att Muskös skogar erbjuder ovanliga naturupplevelser för de uppmärksamma.</field>
+      <field name="kategori">natur_vader</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://muskobladet.se/lappuggla-2019-04/</field>
+      <field name="verifierings_url">https://muskobladet.se/lappuggla-2019-04/</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2020_03" model="gsf.jubileum.handelse">
+      <field name="ar">2020</field>
+      <field name="rubrik">Muskös tomtområden — Torpa skog styckades av på 1940-talet</field>
+      <field name="text">Tomtägarföreningen i Torpa skog på Muskö bildades i slutet av 1940-talet när skogen styckades av. Musköbladets dokumentation av de historiska tomtområdena visar hur systematisk avstyckning av skog och mark formade hela det södra Muskö som vi känner idag — Guldboda ingår i detta mönster.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://muskobladet.se/muskos-tomtomraden-torpa-skog-2020-04/</field>
+      <field name="verifierings_url">https://muskobladet.se/muskos-tomtomraden-torpa-skog-2020-04/</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2020_04" model="gsf.jubileum.handelse">
+      <field name="ar">2020</field>
+      <field name="rubrik">Lägsta isutbredningen i Östersjöns historia</field>
+      <field name="text">Vintern 2020 registrerades den lägsta isutbredningen i Östersjön sedan mätningarna påbörjades. Isutbredningen var ca 45 000 km² — jämfört med ett normalvärde om ca 218 000 km². Klimatförändringarna gör vinterskärgårdens villkor fundamentalt annorlunda för varje generation.</field>
+      <field name="kategori">natur_vader</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://www.smhi.se/klimat/klimatdata/isdata</field>
+      <field name="verifierings_url">https://www.smhi.se/klimat/klimatdata/isdata</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2021_02" model="gsf.jubileum.handelse">
+      <field name="ar">2021</field>
+      <field name="rubrik">PostNord: varannandagsutdelning på Muskö</field>
+      <field name="text">Från höst 2021 distribueras brev bara varannan dag på Muskö. Försämringen drabbar bofasta och beskriver öns ökande servicegleshet — en trend där tjänster som post, bank och daglighandel successivt dras tillbaka från glesbygd och skärgård.</field>
+      <field name="kategori">vardag_teknik</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://muskobladet.se/postnord-andrar-till-varannandagsutdelning-2021-04/</field>
+      <field name="verifierings_url">https://muskobladet.se/postnord-andrar-till-varannandagsutdelning-2021-04/</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2021_03" model="gsf.jubileum.handelse">
+      <field name="ar">2021</field>
+      <field name="rubrik">Svall från marinfartyg skadar privata båtar</field>
+      <field name="text">Ett militärt fartyg orsakade kraftigt svall som skadade en privat båt och brygga vid Muskö 2021. Händelsen belyser spänningen mellan marinverksamheten och det civila boendet på ön — en latent konflikt som pågår länge och sällan når medierna.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://muskobladet.se/tva-skadade-av-svall-fran-marinens-fartyg-2021-02/</field>
+      <field name="verifierings_url">https://muskobladet.se/tva-skadade-av-svall-fran-marinens-fartyg-2021-02/</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2021_04" model="gsf.jubileum.handelse">
+      <field name="ar">2021</field>
+      <field name="rubrik">Rekordvildsvin 170 kg skjutet nära Muskö kyrka</field>
+      <field name="text">Ett vildsvin på ca 170 kg sköts nära Muskö kyrka 2021 — ett lokalt rekord som bekräftar att vildsvinsexplosionen nått ön till fullo. Jaktrekord och allt fler viltolyckor på vägarna vittnar om en ny realitet för öbor och sommargäster som aldrig tidigare behövt tänka på vildsvin.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://muskobladet.se/rekordgris-pa-musko-skjuten-2021-04/</field>
+      <field name="verifierings_url">https://muskobladet.se/rekordgris-pa-musko-skjuten-2021-04/</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2021_05" model="gsf.jubileum.handelse">
+      <field name="ar">2021</field>
+      <field name="rubrik">Hansa Destinations Nynäshamn–Rostock startar</field>
+      <field name="text">Den 30 augusti 2021 avgick det första fartyget från Nynäshamn till Rostock i norra Tyskland — en ny Östersjöled driven av Gotland Company. Nynäshamns hamn befäster sin roll som internationell färjehamn med förbindelser till Gotland och nu även kontinenten.</field>
+      <field name="kategori">skargard_musko</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">bortom_horisonten</field>
+      <field name="kalla">https://rostock-port.de/en/press-news/aktuelle-meldungen/news-detail/premiere-for-hansa-destinations-the-new-ferryline-between-rostock-and-nynaeshamn</field>
+      <field name="verifierings_url">https://rostock-port.de/en/press-news/aktuelle-meldungen/news-detail/premiere-for-hansa-destinations-the-new-ferryline-between-rostock-and-nynaeshamn</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2021_06" model="gsf.jubileum.handelse">
+      <field name="ar">2021</field>
+      <field name="rubrik">Protest mot industriellt strömmingsfiske i Östersjön</field>
+      <field name="text">Föreningar och fiskare längs Östersjöns kuster protesterar 2021 mot det industriella pelagiska fisket efter strömming som utarmar kustbestånden. Strömmingen är Östersjöns viktigaste rovfisk och nyckelart — utan strömming rasar hela det marina ekosystemet, inklusive det som omger Muskö.</field>
+      <field name="kategori">natur_vader</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">https://muskobladet.se/protest-mot-rovfisket-pa-stromming-2021-02/</field>
+      <field name="verifierings_url">https://muskobladet.se/protest-mot-rovfisket-pa-stromming-2021-02/</field>
+      <field name="verifierad">True</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <record id="handelse_2026_02" model="gsf.jubileum.handelse">
+      <field name="ar">2026</field>
+      <field name="period">sommar</field>
+      <field name="rubrik">Midsommardansen på Västerudd</field>
+      <field name="text">Midsommarfirande på Västerudd på södra Muskö arrangeras med tradition och stämning inför GSF:s 80-årsjubileum. Dansen kring midsommarstången vid vattnet är en av de samlande sommarritualer som knutit generationer av Guldbodafamiljer till platsen.</field>
+      <field name="kategori">guldboda</field>
+      <field name="narhet">lokal</field>
+      <field name="paverkan">berorde_somrarna</field>
+      <field name="kalla">[Fredrik fyller i källa]</field>
+      <field name="verifierad">False</field>
+      <field name="aktiv">True</field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
          Guldboda-GSF — MALLPOSTER (Fredrik fyller i)
     ════════════════════════════════════════════════════════════════════ -->
     <record id="handelse_guldboda_mall_01" model="gsf.jubileum.handelse">
