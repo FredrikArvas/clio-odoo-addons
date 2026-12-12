@@ -212,6 +212,9 @@
         <filter name="inlamnad"      string="Inlämnad"      domain="[('status','=','inlamnad')]"/>
         <filter name="godkand"       string="Godkänd"       domain="[('status','=','godkand_for_publicering')]"/>
         <separator/>
+        <filter name="har_saga"      string="Har saga"     domain="[('saga_utkast','!=',False),('saga_utkast','!=','')]"/>
+        <filter name="saknar_saga"   string="Saknar saga"  domain="['|',('saga_utkast','=',False),('saga_utkast','=','')]"/>
+        <separator/>
         <filter name="kanal_chatt"   string="Clio-chatt"   domain="[('kanal','=','clio_chatt')]"/>
         <filter name="kanal_mejl"    string="Mejl"         domain="[('kanal','=','skriftligt')]"/>
         <filter name="kanal_samtal"  string="Samtal"       domain="[('kanal','=','samtal')]"/>
@@ -225,6 +228,15 @@
   </record>
 
   <!-- ── Server Actions ───────────────────────────────────────────────── -->
+
+  <record id="action_server_batch_generera_saga" model="ir.actions.server">
+    <field name="name">Generera saga (batch)</field>
+    <field name="model_id" ref="gsf_jubileum.model_gsf_jubileum_fastighet"/>
+    <field name="binding_model_id" ref="gsf_jubileum.model_gsf_jubileum_fastighet"/>
+    <field name="binding_view_types">list</field>
+    <field name="state">code</field>
+    <field name="code">action = records.action_batch_generera_saga()</field>
+  </record>
 
   <record id="action_server_skicka_inbjudan" model="ir.actions.server">
     <field name="name">Skicka inbjudan</field>

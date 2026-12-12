@@ -370,6 +370,40 @@ class GsfJubileumFastighet(models.Model):
         )
         return self._notify("Klart", "Sagautkast genererat — läs igenom och redigera.", "success")
 
+    def action_batch_generera_saga(self):
+        """Batch-körning: sätt längd=medel + historik=plats_i_varlden,
+        föreslå händelser, generera saga. Hoppar över poster utan svar
+        eller utan publiceringssamtycke."""
+        success = 0
+        skipped = 0
+        for rec in self:
+            rec.write({"saga_langd": "medel", "saga_historik": "plats_i_varlden"})
+            try:
+                rec.action_foresla_handelser()
+            except Exception as e:
+                _logger.warning("batch: foresla_handelser misslyckades för %s: %s", rec.id, e)
+
+            svar_map = {s.fraga_nr: (s.svar_text or "").strip() for s in rec.svar_ids}
+            if not any(svar_map.values()):
+                skipped += 1
+                continue
+            samtycke = rec.samtycke_ids[:1]
+            if not samtycke or not samtycke.godkand_publicering:
+                skipped += 1
+                continue
+            try:
+                rec.action_generera_saga()
+                success += 1
+            except Exception as e:
+                _logger.error("batch: generera_saga misslyckades för %s: %s", rec.id, e)
+                skipped += 1
+
+        return self._notify(
+            "Batch klar",
+            f"{success} sagor genererade, {skipped} hoppades över (inga svar / ej samtycke).",
+            "success" if success else "warning",
+        )
+
     def action_skicka_saga(self):
         self.ensure_one()
         if not (self.saga_utkast or "").strip():
