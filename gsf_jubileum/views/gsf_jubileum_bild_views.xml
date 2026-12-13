@@ -98,10 +98,9 @@
         <filter string="Kartor" name="kartor" domain="[('bildtyp_id.name','=','Fastighetskarta')]"/>
         <filter string="Ej LMV-konverterade kartor" name="ej_lmv"
                 domain="[('bildtyp_id.name','=','Fastighetskarta'),('lmv_konverterad','=',False)]"/>
-        <group string="Gruppera efter">
-          <filter string="Fastighet" name="by_fastighet" context="{'group_by':'fastighet_id'}"/>
-          <filter string="Bildtyp"   name="by_typ"       context="{'group_by':'bildtyp_id'}"/>
-        </group>
+        <separator/>
+        <filter string="Gruppera: Fastighet" name="by_fastighet" context="{'group_by':'fastighet_id'}"/>
+        <filter string="Gruppera: Bildtyp"   name="by_typ"       context="{'group_by':'bildtyp_id'}"/>
       </search>
     </field>
   </record>
