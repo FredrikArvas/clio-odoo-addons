@@ -1,0 +1,87 @@
+<odoo>
+    <record id="property_stakeholder_tree_history" model="ir.ui.view">
+        <field name="name">property.stakeholder.tree.history</field>
+        <field name="model">property.stakeholder</field>
+        <field name="inherit_id" ref="property_mgmt.property_stakeholder_tree_view"/>
+        <field name="arch" type="xml">
+            <field name="partner_status" position="after">
+                <field name="percentage"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="date_from_precision" optional="show"/>
+                <field name="date_to_precision" optional="show"/>
+                <field name="source" optional="show"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="property_stakeholder_form_history" model="ir.ui.view">
+        <field name="name">property.stakeholder.form.history</field>
+        <field name="model">property.stakeholder</field>
+        <field name="inherit_id" ref="property_mgmt.property_stakeholder_form_view"/>
+        <field name="arch" type="xml">
+            <field name="partner_status" position="after">
+                <field name="percentage"/>
+            </field>
+            <xpath expr="//sheet" position="inside">
+                <group string="Förvärv och försäljning">
+                    <group>
+                        <field name="date_from"/>
+                        <field name="date_from_precision"/>
+                        <field name="date_from_earliest"/>
+                    </group>
+                    <group>
+                        <field name="date_to"/>
+                        <field name="date_to_precision"/>
+                        <field name="date_to_latest"/>
+                    </group>
+                    <group>
+                        <field name="source"/>
+                        <field name="source_ref"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="property_stakeholder_pivot_history" model="ir.ui.view">
+        <field name="name">property.stakeholder.pivot.history</field>
+        <field name="model">property.stakeholder</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="partner_status" type="col"/>
+                <field name="property_id" type="row"/>
+                <field name="percentage" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="property_stakeholder_graph_history" model="ir.ui.view">
+        <field name="name">property.stakeholder.graph.history</field>
+        <field name="model">property.stakeholder</field>
+        <field name="arch" type="xml">
+            <graph>
+                <field name="partner_status"/>
+                <field name="percentage" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="property_mgmt.action_property_stakeholder" model="ir.actions.act_window">
+        <field name="view_mode">list,form,pivot,graph</field>
+    </record>
+
+    <record id="property_property_form_history" model="ir.ui.view">
+        <field name="name">property.property.form.history</field>
+        <field name="model">property.property</field>
+        <field name="inherit_id" ref="property_mgmt.property_property_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='stakeholder_ids']/list/field[@name='percentage']" position="after">
+                <field name="date_from"/>
+                <field name="date_from_precision" optional="show"/>
+                <field name="date_to"/>
+                <field name="date_to_precision" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
