@@ -69,8 +69,10 @@ class GsfJubileumBild(models.Model):
         string="Bildtyp",
         ondelete="set null",
     )
-    bild = fields.Binary(string="Bild", attachment=True)
+    bild = fields.Binary(string="Bild (original)", attachment=True)
     filnamn = fields.Char(string="Filnamn")
+    bild_lmv = fields.Binary(string="Bild (LMV)", attachment=True)
+    filnamn_lmv = fields.Char(string="Filnamn LMV")
     bildtext = fields.Char(
         string="Bildtext",
         help="Bildtext som används i jubileumsskriften.",
@@ -102,8 +104,8 @@ class GsfJubileumBild(models.Model):
                 buf = io.BytesIO()
                 result.save(buf, format="PNG")
                 rec.write({
-                    "bild": base64.b64encode(buf.getvalue()),
-                    "filnamn": (rec.filnamn or "bild").rsplit(".", 1)[0] + "-lmv.png",
+                    "bild_lmv": base64.b64encode(buf.getvalue()),
+                    "filnamn_lmv": (rec.filnamn or "bild").rsplit(".", 1)[0] + "-lmv.png",
                     "lmv_konverterad": True,
                 })
             except Exception as exc:
