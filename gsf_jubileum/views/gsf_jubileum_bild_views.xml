@@ -28,20 +28,22 @@
     <field name="model">gsf.jubileum.bild</field>
     <field name="arch" type="xml">
       <list string="Bildgalleri"
+            editable="bottom"
             decoration-success="godkand == True"
-            decoration-muted="lmv_konverterad == False and bildtyp_id.name == 'Fastighetskarta'">
-        <field name="sequence"       string="Ord." width="50px"/>
-        <field name="fastighet_id"   string="Fastighet"/>
-        <field name="bildtyp_id"     string="Typ" widget="badge"/>
-        <field name="bild"           string="Bild" widget="image" width="80px" height="60px" optional="show"/>
-        <field name="filnamn"        string="Filnamn"/>
-        <field name="bildtext"       string="Bildtext"/>
+            decoration-muted="lmv_konverterad == False and is_fastighetskarta == True">
+        <field name="sequence"        string="Ord." width="50px"/>
+        <field name="fastighet_id"    string="Fastighet"/>
+        <field name="bildtyp_id"      string="Typ" widget="badge"/>
+        <field name="bild"            string="Bild" widget="image" width="80px" height="60px" optional="show"/>
+        <field name="filnamn"         string="Filnamn"/>
+        <field name="bildtext"        string="Bildtext"/>
         <field name="lmv_konverterad" string="LMV" widget="boolean_toggle" optional="show"/>
-        <field name="godkand"        string="Godkänd" widget="boolean_toggle"/>
+        <field name="godkand"         string="Godkänd" widget="boolean_toggle"/>
+        <field name="is_fastighetskarta" column_invisible="1"/>
         <button name="action_konvertera_lmv" type="object"
                 string="Konvertera LMV"
                 icon="fa-magic"
-                invisible="lmv_konverterad or bildtyp_id.name != 'Fastighetskarta'"
+                invisible="lmv_konverterad or not is_fastighetskarta"
                 confirm="Ersätter bilden med LMV-filtrerad version. Fortsätt?"/>
       </list>
     </field>
@@ -53,31 +55,39 @@
     <field name="name">gsf.jubileum.bild.kanban</field>
     <field name="model">gsf.jubileum.bild</field>
     <field name="arch" type="xml">
-      <kanban class="o_kanban_small_column">
+      <kanban class="o_kanban_small_column" default_group_by="bildtyp_id">
         <field name="bild"/>
         <field name="fastighet_id"/>
         <field name="bildtyp_id"/>
         <field name="bildtext"/>
         <field name="godkand"/>
         <field name="lmv_konverterad"/>
+        <field name="is_fastighetskarta"/>
         <templates>
           <t t-name="card">
-            <div class="text-center mb-1">
-              <img t-att-src="'/web/image/gsf.jubileum.bild/' + record.id.raw_value + '/bild/160x120'"
-                   alt=""
-                   style="max-width:160px;max-height:120px;object-fit:cover;border-radius:4px;"/>
+            <div class="oe_kanban_global_click">
+              <div class="text-center mb-1">
+                <img t-att-src="'/web/image/gsf.jubileum.bild/' + record.id.raw_value + '/bild/160x120'"
+                     alt=""
+                     style="max-width:160px;max-height:120px;object-fit:cover;border-radius:4px;"/>
+              </div>
+              <strong><field name="fastighet_id"/></strong>
+              <div class="text-muted small">
+                <field name="bildtyp_id"/>
+              </div>
+              <div t-if="record.bildtext.value" class="small mt-1">
+                <field name="bildtext"/>
+              </div>
+              <div class="mt-1">
+                <field name="godkand" widget="boolean_toggle"/>
+                <span class="ms-2 text-muted small" t-if="record.lmv_konverterad.raw_value">LMV ✓</span>
+              </div>
             </div>
-            <strong><field name="fastighet_id"/></strong>
-            <div class="text-muted small">
-              <field name="bildtyp_id"/>
-            </div>
-            <div t-if="record.bildtext.value" class="small mt-1">
-              <field name="bildtext"/>
-            </div>
-            <div class="mt-1">
-              <field name="godkand" widget="boolean_toggle"/>
-              <span class="ms-2 text-muted small" t-if="record.lmv_konverterad.raw_value">LMV ✓</span>
-            </div>
+            <button name="action_konvertera_lmv" type="object"
+                    string="Konvertera LMV" icon="fa-magic"
+                    class="btn btn-sm btn-secondary w-100 mt-2"
+                    invisible="lmv_konverterad or not is_fastighetskarta"
+                    confirm="Ersätter bilden med LMV-filtrerad version. Fortsätt?"/>
           </t>
         </templates>
       </kanban>
@@ -110,6 +120,18 @@
     <field name="res_model">gsf.jubileum.bild</field>
     <field name="view_mode">kanban,list</field>
     <field name="search_view_id" ref="view_gsf_jubileum_bild_search"/>
+    <field name="context">{"default_group_by": "bildtyp_id"}</field>
+  </record>
+
+  <!-- ── Server Actions ───────────────────────────────────────────────── -->
+
+  <record id="action_server_batch_lmv_konvertering" model="ir.actions.server">
+    <field name="name">Konvertera LMV (batch)</field>
+    <field name="model_id" ref="gsf_jubileum.model_gsf_jubileum_bild"/>
+    <field name="binding_model_id" ref="gsf_jubileum.model_gsf_jubileum_bild"/>
+    <field name="binding_view_types">list</field>
+    <field name="state">code</field>
+    <field name="code">records.action_konvertera_lmv()</field>
   </record>
 
 </odoo>

@@ -5,7 +5,7 @@ import logging
 import numpy as np
 from PIL import Image, ImageFilter
 
-from odoo import _, fields, models
+from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 _logger = logging.getLogger(__name__)
@@ -81,6 +81,16 @@ class GsfJubileumBild(models.Model):
     )
     godkand = fields.Boolean(string="Godkänd för publicering", default=False)
     lmv_konverterad = fields.Boolean(string="LMV-konverterad", default=False, readonly=True)
+    is_fastighetskarta = fields.Boolean(
+        string="Är fastighetskarta",
+        compute="_compute_is_fastighetskarta",
+        store=True,
+    )
+
+    @api.depends("bildtyp_id", "bildtyp_id.name")
+    def _compute_is_fastighetskarta(self):
+        for rec in self:
+            rec.is_fastighetskarta = bool(rec.bildtyp_id and rec.bildtyp_id.name == "Fastighetskarta")
 
     def action_konvertera_lmv(self):
         for rec in self:
