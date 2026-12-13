@@ -84,7 +84,6 @@ class GsfJubileumBild(models.Model):
     is_fastighetskarta = fields.Boolean(
         string="Är fastighetskarta",
         compute="_compute_is_fastighetskarta",
-        store=True,
     )
 
     @api.depends("bildtyp_id", "bildtyp_id.name")
