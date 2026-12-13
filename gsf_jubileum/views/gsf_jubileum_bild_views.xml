@@ -64,6 +64,7 @@
           <t t-name="card">
             <div class="text-center mb-1">
               <img t-att-src="'/web/image/gsf.jubileum.bild/' + record.id.raw_value + '/bild/160x120'"
+                   alt=""
                    style="max-width:160px;max-height:120px;object-fit:cover;border-radius:4px;"/>
             </div>
             <strong><field name="fastighet_id"/></strong>
@@ -97,7 +98,7 @@
         <filter string="Kartor" name="kartor" domain="[('bildtyp_id.name','=','Fastighetskarta')]"/>
         <filter string="Ej LMV-konverterade kartor" name="ej_lmv"
                 domain="[('bildtyp_id.name','=','Fastighetskarta'),('lmv_konverterad','=',False)]"/>
-        <group expand="0" string="Gruppera efter">
+        <group string="Gruppera efter">
           <filter string="Fastighet" name="by_fastighet" context="{'group_by':'fastighet_id'}"/>
           <filter string="Bildtyp"   name="by_typ"       context="{'group_by':'bildtyp_id'}"/>
         </group>
