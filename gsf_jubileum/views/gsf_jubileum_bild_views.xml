@@ -116,10 +116,58 @@
     </field>
   </record>
 
+  <!-- ── Bildgalleri — form ───────────────────────────────────────────────── -->
+
+  <record id="view_gsf_jubileum_bild_form" model="ir.ui.view">
+    <field name="name">gsf.jubileum.bild.form</field>
+    <field name="model">gsf.jubileum.bild</field>
+    <field name="arch" type="xml">
+      <form string="Bild">
+        <header>
+          <button name="action_konvertera_lmv" type="object"
+                  string="Konvertera LMV" class="btn-primary"
+                  invisible="lmv_konverterad or not is_fastighetskarta"
+                  confirm="Ersätter LMV-bilden med ett nytt LMV-filter. Fortsätt?"/>
+          <field name="godkand" widget="boolean_toggle" class="ms-auto"/>
+        </header>
+        <sheet>
+          <group>
+            <group string="Koppling">
+              <field name="fastighet_id"/>
+              <field name="bildtyp_id"/>
+              <field name="sequence" string="Sorteringsordning"/>
+            </group>
+            <group string="Metadata">
+              <field name="bildtext" string="Bildtext (publiceras)"/>
+              <field name="kommentar" string="Intern kommentar"/>
+              <field name="lmv_konverterad" widget="boolean_toggle"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Originalbild" name="original">
+              <field name="bild" widget="image"
+                     style="max-height:500px;"
+                     string="Bild (original)"
+                     filename="filnamn"/>
+              <field name="filnamn" string="Filnamn"/>
+            </page>
+            <page string="LMV-bild" name="lmv" invisible="not lmv_konverterad">
+              <field name="bild_lmv" widget="image"
+                     style="max-height:500px;"
+                     string="Bild (LMV)"
+                     filename="filnamn_lmv"/>
+              <field name="filnamn_lmv" string="Filnamn LMV"/>
+            </page>
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
   <record id="action_gsf_jubileum_bilder" model="ir.actions.act_window">
     <field name="name">Bildgalleri</field>
     <field name="res_model">gsf.jubileum.bild</field>
-    <field name="view_mode">kanban,list</field>
+    <field name="view_mode">kanban,list,form</field>
     <field name="search_view_id" ref="view_gsf_jubileum_bild_search"/>
     <field name="context">{"default_group_by": "bildtyp_id"}</field>
   </record>
