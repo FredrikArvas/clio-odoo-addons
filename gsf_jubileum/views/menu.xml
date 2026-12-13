@@ -17,4 +17,21 @@
             action="action_gsf_jubileum_handelser"
             sequence="20"/>
 
+  <menuitem id="menu_gsf_jubileum_bilder"
+            name="Bildgalleri"
+            parent="menu_gsf_jubileum_root"
+            action="action_gsf_jubileum_bilder"
+            sequence="30"/>
+
+  <menuitem id="menu_gsf_jubileum_installningar"
+            name="Inställningar"
+            parent="menu_gsf_jubileum_root"
+            sequence="90"/>
+
+  <menuitem id="menu_gsf_jubileum_bildtyper"
+            name="Bildtyper"
+            parent="menu_gsf_jubileum_installningar"
+            action="action_gsf_jubileum_bildtyper"
+            sequence="10"/>
+
 </odoo>

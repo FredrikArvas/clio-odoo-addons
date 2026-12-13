@@ -9,3 +9,5 @@ access_handelse_redaktor,gsf.jubileum.handelse redaktor,model_gsf_jubileum_hande
 access_handelse_admin,gsf.jubileum.handelse admin,model_gsf_jubileum_handelse,gsf_jubileum.group_admin,1,1,1,1
 access_bild_redaktor,gsf.jubileum.bild redaktor,model_gsf_jubileum_bild,gsf_jubileum.group_redaktor,1,1,1,1
 access_bild_admin,gsf.jubileum.bild admin,model_gsf_jubileum_bild,gsf_jubileum.group_admin,1,1,1,1
+access_bildtyp_redaktor,gsf.jubileum.bildtyp redaktor,model_gsf_jubileum_bildtyp,gsf_jubileum.group_redaktor,1,0,0,0
+access_bildtyp_admin,gsf.jubileum.bildtyp admin,model_gsf_jubileum_bildtyp,gsf_jubileum.group_admin,1,1,1,1

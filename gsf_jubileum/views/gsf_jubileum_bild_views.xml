@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+  <!-- ── Bildtyp — list ───────────────────────────────────────────────────── -->
+
+  <record id="view_gsf_jubileum_bildtyp_list" model="ir.ui.view">
+    <field name="name">gsf.jubileum.bildtyp.list</field>
+    <field name="model">gsf.jubileum.bildtyp</field>
+    <field name="arch" type="xml">
+      <list string="Bildtyper" editable="top">
+        <field name="sequence" widget="handle"/>
+        <field name="name"/>
+        <field name="active" widget="boolean_toggle"/>
+      </list>
+    </field>
+  </record>
+
+  <record id="action_gsf_jubileum_bildtyper" model="ir.actions.act_window">
+    <field name="name">Bildtyper</field>
+    <field name="res_model">gsf.jubileum.bildtyp</field>
+    <field name="view_mode">list</field>
+  </record>
+
+  <!-- ── Bildgalleri — list ───────────────────────────────────────────────── -->
+
+  <record id="view_gsf_jubileum_bild_list" model="ir.ui.view">
+    <field name="name">gsf.jubileum.bild.list</field>
+    <field name="model">gsf.jubileum.bild</field>
+    <field name="arch" type="xml">
+      <list string="Bildgalleri"
+            decoration-success="godkand == True"
+            decoration-muted="lmv_konverterad == False and bildtyp_id.name == 'Fastighetskarta'">
+        <field name="sequence"       string="Ord." width="50px"/>
+        <field name="fastighet_id"   string="Fastighet"/>
+        <field name="bildtyp_id"     string="Typ" widget="badge"/>
+        <field name="bild"           string="Bild" widget="image" width="80px" height="60px" optional="show"/>
+        <field name="filnamn"        string="Filnamn"/>
+        <field name="bildtext"       string="Bildtext"/>
+        <field name="lmv_konverterad" string="LMV" widget="boolean_toggle" optional="show"/>
+        <field name="godkand"        string="Godkänd" widget="boolean_toggle"/>
+        <button name="action_konvertera_lmv" type="object"
+                string="Konvertera LMV"
+                icon="fa-magic"
+                invisible="lmv_konverterad or bildtyp_id.name != 'Fastighetskarta'"
+                confirm="Ersätter bilden med LMV-filtrerad version. Fortsätt?"/>
+      </list>
+    </field>
+  </record>
+
+  <!-- ── Bildgalleri — kanban ─────────────────────────────────────────────── -->
+
+  <record id="view_gsf_jubileum_bild_kanban" model="ir.ui.view">
+    <field name="name">gsf.jubileum.bild.kanban</field>
+    <field name="model">gsf.jubileum.bild</field>
+    <field name="arch" type="xml">
+      <kanban class="o_kanban_small_column">
+        <field name="bild"/>
+        <field name="fastighet_id"/>
+        <field name="bildtyp_id"/>
+        <field name="bildtext"/>
+        <field name="godkand"/>
+        <field name="lmv_konverterad"/>
+        <templates>
+          <t t-name="card">
+            <div class="text-center mb-1">
+              <img t-att-src="'/web/image/gsf.jubileum.bild/' + record.id.raw_value + '/bild/160x120'"
+                   style="max-width:160px;max-height:120px;object-fit:cover;border-radius:4px;"/>
+            </div>
+            <strong><field name="fastighet_id"/></strong>
+            <div class="text-muted small">
+              <field name="bildtyp_id"/>
+            </div>
+            <div t-if="record.bildtext.value" class="small mt-1">
+              <field name="bildtext"/>
+            </div>
+            <div class="mt-1">
+              <field name="godkand" widget="boolean_toggle"/>
+              <span class="ms-2 text-muted small" t-if="record.lmv_konverterad.raw_value">LMV ✓</span>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+
+  <!-- ── Bildgalleri — search ─────────────────────────────────────────────── -->
+
+  <record id="view_gsf_jubileum_bild_search" model="ir.ui.view">
+    <field name="name">gsf.jubileum.bild.search</field>
+    <field name="model">gsf.jubileum.bild</field>
+    <field name="arch" type="xml">
+      <search string="Sök bilder">
+        <field name="fastighet_id"/>
+        <field name="bildtyp_id"/>
+        <field name="bildtext"/>
+        <filter string="Godkända" name="godkanda" domain="[('godkand','=',True)]"/>
+        <filter string="Kartor" name="kartor" domain="[('bildtyp_id.name','=','Fastighetskarta')]"/>
+        <filter string="Ej LMV-konverterade kartor" name="ej_lmv"
+                domain="[('bildtyp_id.name','=','Fastighetskarta'),('lmv_konverterad','=',False)]"/>
+        <group expand="0" string="Gruppera efter">
+          <filter string="Fastighet" name="by_fastighet" context="{'group_by':'fastighet_id'}"/>
+          <filter string="Bildtyp"   name="by_typ"       context="{'group_by':'bildtyp_id'}"/>
+        </group>
+      </search>
+    </field>
+  </record>
+
+  <record id="action_gsf_jubileum_bilder" model="ir.actions.act_window">
+    <field name="name">Bildgalleri</field>
+    <field name="res_model">gsf.jubileum.bild</field>
+    <field name="view_mode">kanban,list</field>
+    <field name="search_view_id" ref="view_gsf_jubileum_bild_search"/>
+  </record>
+
+</odoo>

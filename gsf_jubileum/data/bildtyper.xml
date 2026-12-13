@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+  <record id="bildtyp_karta"           model="gsf.jubileum.bildtyp"><field name="name">Fastighetskarta</field><field name="sequence">1</field></record>
+  <record id="bildtyp_foto_ext"        model="gsf.jubileum.bildtyp"><field name="name">Foto — exteriör</field><field name="sequence">2</field></record>
+  <record id="bildtyp_foto_int"        model="gsf.jubileum.bildtyp"><field name="name">Foto — interiör</field><field name="sequence">3</field></record>
+  <record id="bildtyp_foto_historiskt" model="gsf.jubileum.bildtyp"><field name="name">Foto — historiskt</field><field name="sequence">4</field></record>
+  <record id="bildtyp_ovrigt"          model="gsf.jubileum.bildtyp"><field name="name">Övrigt</field><field name="sequence">9</field></record>
+
+</odoo>
