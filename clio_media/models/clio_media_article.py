@@ -116,6 +116,7 @@ class ClioMediaArticle(models.Model):
             ("afu_reports_uk",     "AFU — UFO-rapporter UK"),
             ("afu_topics",         "AFU — Topics"),
             ("afu_search",         "AFU — Search releases"),
+            ("afu_www",            "AFU — Webbplats (www.afu.se)"),
         ],
         string = "Datakälla",
         help   = "Vilken connector som hämtade artikeln.",

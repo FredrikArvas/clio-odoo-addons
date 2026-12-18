@@ -19,8 +19,9 @@ Redigera lokalt → scp till servern → backup på servern → uppdatera modul 
 scp -r clio-modulnamn/ clioadmin@100.107.127.104:~/clio-odoo-addons/
 
 # 2. På servern: backup + moduluppdatering
+# OBS: backup MÅSTE ligga i /tmp/ — aldrig i ~/clio-odoo-addons/ (Odoo scannar den mappen och kraschar på .bak-mappar)
 ssh clioadmin@100.107.127.104
-cp -r ~/clio-odoo-addons/clio-modulnamn ~/clio-odoo-addons/clio-modulnamn.bak-$(date +%Y%m%d%H%M)
+cp -r ~/clio-odoo-addons/clio-modulnamn /tmp/clio-modulnamn.bak-$(date +%Y%m%d%H%M)
 docker exec odoo19-odoo-1 odoo --database aiab --update clio_modulnamn --stop-after-init --no-http
 
 # 3. Starta om container

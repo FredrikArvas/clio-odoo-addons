@@ -1,7 +1,7 @@
 # clio_media — CLAUDE.md
 
-Delad artikelbank för Clio-agenter. Samlar alla nyhetsartiklar som analyseras av
-`clio-agent-job` oavsett vilken modul (clio_recruit, clio_job, clio_vigil) som konsumerar dem.
+Centralt nav för alla mediaobjekt i Clio-plattformen. Ett `clio.media.article` per
+original-mediaobjekt (artikel, video, podd, PDF, webbsida) — oavsett källa.
 
 ---
 
