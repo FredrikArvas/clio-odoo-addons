@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Servicekonto-mönster: en egen grupp per modul med exakt det servicekontot behöver (minsta rättighet).
+         Gruppen ger läsning (via base.group_user) och skapande av incidenter, rapporter och databasposter
+         för harvest-jobbet (clio-tools/clio-uap, konto svc-uap-harvest). Ingen ändring, ingen radering,
+         ingen admin. Lägg ny behörighet här i git, inte som handklick i Odoo. -->
+    <record id="group_uap_harvest" model="res.groups">
+        <field name="name">UAP Harvest (servicekonto, skapa data)</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Endast för servicekontot svc-uap-harvest. Får läsa (via Intern användare) och skapa uap.encounter, uap.report och uap.database. Får inte ändra eller radera.</field>
+    </record>
+</odoo>

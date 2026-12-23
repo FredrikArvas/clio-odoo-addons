@@ -1,6 +1,6 @@
 {
     "name":        "Clio UAP Tracking",
-    "version": "19.0.1.8.0",
+    "version": "19.0.1.8.1",
     "category":    "Research",
     "summary":     "UAP encounter tracking, multi-classification, anomaly index and transmorf taxonomy.",
     "author":      "Fredrik Arvas / Arvas International AB",
@@ -8,6 +8,7 @@
     "website": "https://github.com/FredrikArvas/clio-odoo-addons/tree/19.0/clio_uap",
     "depends":     ["base", "mail", "contacts", "clio_media"],
     "data": [
+        "security/uap_security.xml",
         "security/ir.model.access.csv",
         "views/uap_source_views.xml",
         "views/uap_witness_views.xml",

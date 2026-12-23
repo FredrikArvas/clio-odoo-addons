@@ -25,3 +25,6 @@ access_uap_transmorf_entity_user,uap.transmorf.entity user,model_uap_transmorf_e
 access_uap_transmorf_entity_admin,uap.transmorf.entity admin,model_uap_transmorf_entity,base.group_system,1,1,1,1
 access_uap_encounter_passage_user,uap.encounter.passage user,model_uap_encounter_passage,base.group_user,1,0,0,0
 access_uap_encounter_passage_admin,uap.encounter.passage admin,model_uap_encounter_passage,base.group_system,1,1,1,1
+access_uap_encounter_harvest,uap.encounter harvest,model_uap_encounter,group_uap_harvest,1,0,1,0
+access_uap_report_harvest,uap.report harvest,model_uap_report,group_uap_harvest,1,0,1,0
+access_uap_database_harvest,uap.database harvest,model_uap_database,group_uap_harvest,1,0,1,0
