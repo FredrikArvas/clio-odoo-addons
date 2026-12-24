@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Motorparametrar. Ändras under Inställningar → Tekniskt → Systemparametrar. -->
+    <record id="param_min_overlap" model="ir.config_parameter">
+        <field name="key">clio_reco.min_overlap</field>
+        <field name="value">5</field>
+    </record>
+    <record id="param_shrinkage" model="ir.config_parameter">
+        <field name="key">clio_reco.shrinkage</field>
+        <field name="value">10</field>
+    </record>
+    <record id="param_pearson_weight" model="ir.config_parameter">
+        <field name="key">clio_reco.pearson_weight</field>
+        <field name="value">0.6</field>
+    </record>
+    <record id="param_min_twin_likes" model="ir.config_parameter">
+        <field name="key">clio_reco.min_twin_likes</field>
+        <field name="value">2</field>
+    </record>
+    <record id="param_genre_penalty" model="ir.config_parameter">
+        <field name="key">clio_reco.genre_penalty</field>
+        <field name="value">0.5</field>
+    </record>
+    <record id="param_genre_boost" model="ir.config_parameter">
+        <field name="key">clio_reco.genre_boost</field>
+        <field name="value">0.3</field>
+    </record>
+    <record id="param_damping" model="ir.config_parameter">
+        <field name="key">clio_reco.damping</field>
+        <field name="value">0.05</field>
+    </record>
+    <record id="param_wished_boost" model="ir.config_parameter">
+        <field name="key">clio_reco.wished_boost</field>
+        <field name="value">0.1</field>
+    </record>
+    <record id="param_implicit_score" model="ir.config_parameter">
+        <field name="key">clio_reco.implicit_score</field>
+        <field name="value">4</field>
+    </record>
+    <record id="param_implicit_weight" model="ir.config_parameter">
+        <field name="key">clio_reco.implicit_weight</field>
+        <field name="value">0.4</field>
+    </record>
+    <!-- LLM: modell-id i konfig, nyckeln läses ur miljövariabeln som anges här. -->
+    <record id="param_llm_enabled" model="ir.config_parameter">
+        <field name="key">clio_reco.llm_enabled</field>
+        <field name="value">True</field>
+    </record>
+    <record id="param_llm_model" model="ir.config_parameter">
+        <field name="key">clio_reco.llm_model</field>
+        <field name="value">claude-haiku-5-5</field>
+    </record>
+    <record id="param_llm_api_key_env" model="ir.config_parameter">
+        <field name="key">clio_reco.llm_api_key_env</field>
+        <field name="value">ANTHROPIC_API_KEY</field>
+    </record>
+</odoo>

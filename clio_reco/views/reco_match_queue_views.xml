@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_clio_reco_match_queue_list" model="ir.ui.view">
+        <field name="name">clio.reco.match.queue.list</field>
+        <field name="model">clio.reco.match.queue</field>
+        <field name="arch" type="xml">
+            <list decoration-warning="state == 'pending'" decoration-success="state in ('accepted', 'created')"
+                  decoration-muted="state == 'ignored'">
+                <field name="user_id"/>
+                <field name="source"/>
+                <field name="raw_title"/>
+                <field name="raw_author"/>
+                <field name="suggested_work_id"/>
+                <field name="similarity"/>
+                <field name="reason"/>
+                <field name="rating" optional="show"/>
+                <field name="state"/>
+                <button name="action_accept" type="object" icon="fa-check" title="Koppla till förslaget"
+                        invisible="state != 'pending' or not suggested_work_id"/>
+                <button name="action_create_work" type="object" icon="fa-plus" title="Skapa nytt verk"
+                        invisible="state != 'pending'"/>
+                <button name="action_ignore" type="object" icon="fa-ban" title="Ignorera"
+                        invisible="state != 'pending'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_clio_reco_match_queue_form" model="ir.ui.view">
+        <field name="name">clio.reco.match.queue.form</field>
+        <field name="model">clio.reco.match.queue</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_accept" type="object" string="Koppla till förslaget" class="btn-primary"
+                            invisible="state != 'pending' or not suggested_work_id"/>
+                    <button name="action_create_work" type="object" string="Skapa nytt verk"
+                            invisible="state != 'pending'"/>
+                    <button name="action_ignore" type="object" string="Ignorera"
+                            invisible="state != 'pending'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="I källan">
+                            <field name="user_id"/>
+                            <field name="source"/>
+                            <field name="raw_title"/>
+                            <field name="raw_author"/>
+                            <field name="rating"/>
+                            <field name="status"/>
+                            <field name="date_read"/>
+                            <field name="date_added"/>
+                            <field name="work_type_id"/>
+                        </group>
+                        <group string="Matchning">
+                            <field name="suggested_work_id"/>
+                            <field name="similarity"/>
+                            <field name="reason"/>
+                            <field name="resolved_work_id"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_clio_reco_match_queue_kanban" model="ir.ui.view">
+        <field name="name">clio.reco.match.queue.kanban</field>
+        <field name="model">clio.reco.match.queue</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state">
+                <templates>
+                    <t t-name="card">
+                        <field name="raw_title" class="fw-bold"/>
+                        <field name="raw_author"/>
+                        <div>→ <field name="suggested_work_id"/></div>
+                        <field name="similarity"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_clio_reco_match_queue_pivot" model="ir.ui.view">
+        <field name="name">clio.reco.match.queue.pivot</field>
+        <field name="model">clio.reco.match.queue</field>
+        <field name="arch" type="xml">
+            <pivot string="Oklara träffar">
+                <field name="user_id" type="row"/>
+                <field name="state" type="col"/>
+                <field name="similarity" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_clio_reco_match_queue_graph" model="ir.ui.view">
+        <field name="name">clio.reco.match.queue.graph</field>
+        <field name="model">clio.reco.match.queue</field>
+        <field name="arch" type="xml">
+            <graph string="Oklara träffar" type="bar">
+                <field name="state"/>
+                <field name="source"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_clio_reco_match_queue_search" model="ir.ui.view">
+        <field name="name">clio.reco.match.queue.search</field>
+        <field name="model">clio.reco.match.queue</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="raw_title"/>
+                <field name="raw_author"/>
+                <field name="user_id"/>
+                <filter name="pending" string="Att granska" domain="[('state', '=', 'pending')]"/>
+                <filter name="resolved" string="Lösta" domain="[('state', '!=', 'pending')]"/>
+                <separator/>
+                <filter name="group_user" string="Person" context="{'group_by': 'user_id'}"/>
+                <filter name="group_source" string="Källa" context="{'group_by': 'source'}"/>
+                <filter name="group_reason" string="Skäl" context="{'group_by': 'reason'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_clio_reco_match_queue" model="ir.actions.act_window">
+        <field name="name">Oklara träffar</field>
+        <field name="res_model">clio.reco.match.queue</field>
+        <field name="view_mode">list,kanban,form,pivot,graph</field>
+        <field name="context">{'search_default_pending': 1}</field>
+    </record>
+
+</odoo>

@@ -2,3 +2,12 @@ from . import reco_context
 from . import reco_rating
 from . import reco_rating_stat
 from . import clio_media_work_reco
+from . import res_users
+from . import clio_media_work_identifier
+from . import clio_media_work_reading
+from . import reco_group
+from . import reco_person_map
+from . import reco_reading
+from . import reco_match_queue
+from . import reco_engine
+from . import reco_import

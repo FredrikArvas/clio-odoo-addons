@@ -55,9 +55,11 @@ class RecoRating(models.Model):
                     f'Verkstypen "{rec.work_id.work_type_id.name}" '
                     f'är inte tillåten i sammanhanget "{ctx.name}".'
                 )
-            if ctx.rater_group_ids and not self.env.su:
+            # Odoo 19 kör constraints som sudo (env.su alltid sant här), så vi
+            # kontrollerar den faktiska användaren. Superuser (skript) undantas.
+            if ctx.rater_group_ids and not self.env.user._is_superuser():
                 if not self.env.user.has_group('clio_reco.group_clio_reco_manager'):
-                    if not (ctx.rater_group_ids & self.env.user.groups_id):
+                    if not (ctx.rater_group_ids & self.env.user.group_ids):
                         raise ValidationError(
                             f'Du saknar behörighet att betygsätta i sammanhanget "{ctx.name}".'
                         )

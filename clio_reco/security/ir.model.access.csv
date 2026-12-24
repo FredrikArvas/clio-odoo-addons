@@ -7,3 +7,12 @@ access_clio_reco_rating_portal,clio.reco.rating portal,model_clio_reco_rating,ba
 access_clio_reco_rating_stat_curator,clio.reco.rating.stat kurator,model_clio_reco_rating_stat,group_clio_reco_curator,1,0,0,0
 access_clio_reco_rating_stat_manager,clio.reco.rating.stat manager,model_clio_reco_rating_stat,group_clio_reco_manager,1,0,0,0
 access_clio_reco_rating_stat_portal,clio.reco.rating.stat portal,model_clio_reco_rating_stat,base.group_portal,1,0,0,0
+access_clio_reco_reading_curator,clio.reco.reading kurator,model_clio_reco_reading,group_clio_reco_curator,1,1,1,1
+access_clio_reco_reading_manager,clio.reco.reading manager,model_clio_reco_reading,group_clio_reco_manager,1,1,1,1
+access_clio_reco_reading_portal,clio.reco.reading portal,model_clio_reco_reading,base.group_portal,1,1,1,1
+access_clio_reco_group_curator,clio.reco.group kurator,model_clio_reco_group,group_clio_reco_curator,1,0,0,0
+access_clio_reco_group_manager,clio.reco.group manager,model_clio_reco_group,group_clio_reco_manager,1,1,1,1
+access_clio_reco_person_map_manager,clio.reco.person.map manager,model_clio_reco_person_map,group_clio_reco_manager,1,1,1,1
+access_clio_reco_match_queue_manager,clio.reco.match.queue manager,model_clio_reco_match_queue,group_clio_reco_manager,1,1,1,1
+access_clio_reco_advisor_curator,clio.reco.advisor kurator,model_clio_reco_advisor,group_clio_reco_curator,1,1,1,1
+access_clio_reco_advisor_line_curator,clio.reco.advisor.line kurator,model_clio_reco_advisor_line,group_clio_reco_curator,1,1,1,1

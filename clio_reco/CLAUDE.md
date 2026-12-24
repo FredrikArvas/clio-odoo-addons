@@ -1,0 +1,84 @@
+# clio_reco — CLAUDE.md
+
+Betyg, läsningar och smakrådgivare för böcker och film (Odoo 19). Bygger på
+`clio_media` (verk, verkstyp, genre, identifierare). Plan: `PLAN_clio_reco_v3.md`
+(Dropbox, Examensbyrån/Clio-Reco). NCC: #reco, #media.
+
+## Struktur
+
+| Del | Fil | Innehåll |
+|---|---|---|
+| R1 | `models/reco_context.py`, `reco_rating.py`, `reco_rating_stat.py` | Sammanhang, betyg (unikt per verk+sammanhang+person), statistikvy |
+| R6a | `models/reco_reading.py` | Läsning/tittning: status, datum, format, källa, andel. Unik per (person, verk, läsdatum) → omläsning stöds |
+| R6a | `models/reco_group.py`, `res_users.py` | Smakgrupp (familj/bokklubb) styr vem som får jämföras; `reco_is_machine`, `reco_show_as_twin` |
+| R6a | `models/reco_person_map.py` | Användare ↔ etikett i källfiler, Netflix-profil, FM-Pers-ID (+ verifierad-flagga) |
+| R6a | `models/reco_match_queue.py`, `reco_import.py` | Importtjänst + kö för oklara träffar (inget betyg skrivs förrän raden lösts) |
+| R4 | `models/reco_engine.py` + `lib/engine_core.py` | Motor: Odoo-lagret hämtar signaler (sudo), kärnan rankar deterministiskt |
+| R4 | `wizard/reco_advisor.py` + `lib/motivation.py` | Backend-wizard, AI-motivering (bara titel/genre/siffror) eller mall |
+| — | `lib/matching.py`, `lib/parsers.py` | Titel/författare-matchning, Goodreads/Notion/Bokregister-parsers (ren Python) |
+| — | `scripts/` | `normalize_sources.py` (lokalt), `setup_people.py` + `run_import.py` (odoo shell) |
+
+## Tester
+
+```powershell
+python -m pytest clio_reco/tests_lib          # ren Python, ingen Odoo (lib/)
+```
+Odoo-tester (`tests/`) körs i en **engångsdatabas** så att delade addons och
+prod inte påverkas:
+```bash
+# kopiera clio_reco till containerns /tmp/reco_ci och lägg den först i addons-path
+odoo -c /etc/odoo/odoo.conf --addons-path=/tmp/reco_ci,<ordinarie path> -d reco_ci_x \
+     -i clio_reco --test-enable --test-tags /clio_reco --stop-after-init \
+     --http-port=18069 --gevent-port=18072      # --no-http räcker inte i 19.0
+```
+
+## Import (persondata stannar utanför repo)
+
+1. Lokalt: `python clio_reco/scripts/normalize_sources.py --people <reco_people.json> --out <fil>`
+   (`reco_people.json` ligger i Dropbox `Clio-Reco/`, innehåller namn/e-post/filnamn).
+2. Kopiera JSON till containern, kör `setup_people.py` och sedan `run_import.py` i `odoo shell`
+   med `RECO_DRY_RUN=1` först (torrkörning = riktig körning som rullas tillbaka → exakta siffror).
+3. Ta backup av databasen före `RECO_DRY_RUN=0`. Ta bort JSON-filerna från servern efteråt.
+
+Netflix-exporten: läs **endast** `ViewingActivity.csv` och `Ratings.csv` (R6b).
+FileMaker-betyg importeras inte förrän Pers-ID-mappningen är verifierad.
+
+## Konfiguration (Systemparametrar, prefix `clio_reco.`)
+
+`min_overlap`, `shrinkage`, `pearson_weight`, `min_twin_likes`, `genre_penalty`,
+`genre_boost`, `damping`, `wished_boost`, `implicit_score`, `implicit_weight`,
+`llm_enabled`, `llm_model` (modell-id, aldrig i kod), `llm_api_key_env`
+(namnet på miljövariabeln som håller API-nyckeln).
+
+## Odoo 19-fallgropar (verifierade)
+
+- `@api.constrains` körs som **sudo** → `self.env.su` är alltid sant i en constraint.
+  Kontrollera `self.env.user` i stället (rättat i `reco_rating._check_rating` 2026-12-24).
+- `res.users.group_ids` (inte `groups_id`).
+- `models.UniqueIndex("(a, b, COALESCE(c, ...))")` för unikhet med NULL.
+
+## ADR-001 (2026-12-24): Smakrådgivaren byggs i clio_reco, inte i separat modul
+
+**Problem:** R6a/R4 behöver nya modeller och fält på `res.users`/`clio.media.work`.
+`clio_reco` är installerad i både `examensbyran_t3` och produktionsdatabasen
+`examensbyran`, och alla databaser delar addons-katalogen i `odoo19-odoo-1`.
+
+**Valt:** bygga ut `clio_reco` (version 19.0.3.0.0). Fredrik vill inte ha parallella
+moduler som princip.
+
+**Förkastat:** separat modul `clio_reco_advisor` (skulle isolera prod, men ge två
+moduler för samma domän).
+
+**Påverkan:** vid deploy till den delade katalogen måste **alla** databaser med
+`clio_reco` uppgraderas samtidigt (`-u clio_reco` i `examensbyran_t3` och
+`examensbyran`), annars saknas tabeller/kolumner i den databas som inte uppgraderats.
+Ändringen är additiv (nya tabeller/kolumner, nya sammanhang och parametrar);
+befintliga betyg och verk ändras inte. Backup av båda databaserna före uppgradering.
+
+## ADR-002 (2026-12-24): Rankning lokalt och deterministiskt, LLM bara för text
+
+Likhet = 0,6·Pearson (normaliserade betyg) + 0,4·Jaccard (gillade, ≥ 4), krympt
+med n/(n+10), minst 5 gemensamma. Gruppen jämförs som en samlad profil.
+Implicit läsning = 4 med vikt 0,4 (× andel/avsnitt). Explicit betyg skriver över.
+Till LLM skickas titel, upphov, genre och siffror — aldrig namn. Saknas nyckel,
+modell eller svar används mall.

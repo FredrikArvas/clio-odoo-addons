@@ -25,17 +25,17 @@ class TestRecoRating(TransactionCase):
         cls.user_curator = env['res.users'].create({
             'name': 'Kurator Test',
             'login': 'curator_test@test.local',
-            'groups_id': [(6, 0, [cls.group_curator.id])],
+            'group_ids': [(6, 0, [cls.group_curator.id])],
         })
         cls.user_curator2 = env['res.users'].create({
             'name': 'Kurator2 Test',
             'login': 'curator2_test@test.local',
-            'groups_id': [(6, 0, [cls.group_curator.id])],
+            'group_ids': [(6, 0, [cls.group_curator.id])],
         })
         cls.user_portal = env['res.users'].create({
             'name': 'Portal Test',
             'login': 'portal_test@test.local',
-            'groups_id': [(6, 0, [env.ref('base.group_portal').id])],
+            'group_ids': [(6, 0, [env.ref('base.group_portal').id])],
         })
 
         # Verk
@@ -138,7 +138,7 @@ class TestRecoRating(TransactionCase):
         user_manager = self.env['res.users'].create({
             'name': 'Manager Test',
             'login': 'manager_test@test.local',
-            'groups_id': [(6, 0, [self.group_manager.id])],
+            'group_ids': [(6, 0, [self.group_manager.id])],
         })
         rating = self.env['clio.reco.rating'].with_user(user_manager).create({
             'work_id': self.work_book.id,

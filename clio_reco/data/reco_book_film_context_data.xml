@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <record id="context_bokbetyg" model="clio.reco.context">
+        <field name="name">Bokbetyg</field>
+        <field name="question">Hur mycket tyckte du om boken?</field>
+        <field name="scale_min">1</field>
+        <field name="scale_max">5</field>
+        <field name="scale_label_min">Inte alls</field>
+        <field name="scale_label_max">Fantastisk</field>
+        <field name="is_sensitive">False</field>
+        <field name="state">approved</field>
+        <field name="work_type_ids" eval="[Command.link(ref('clio_media.work_type_book'))]"/>
+    </record>
+
+    <record id="context_filmbetyg" model="clio.reco.context">
+        <field name="name">Filmbetyg</field>
+        <field name="question">Hur mycket tyckte du om filmen/serien?</field>
+        <field name="scale_min">1</field>
+        <field name="scale_max">5</field>
+        <field name="scale_label_min">Inte alls</field>
+        <field name="scale_label_max">Fantastisk</field>
+        <field name="is_sensitive">False</field>
+        <field name="state">approved</field>
+        <field name="work_type_ids" eval="[Command.link(ref('clio_media.work_type_film')), Command.link(ref('clio_media.work_type_series'))]"/>
+    </record>
+
+</odoo>
