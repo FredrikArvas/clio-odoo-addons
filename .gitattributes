@@ -1,0 +1,13 @@
+# Alltid LF i arbetskopian, även på Windows, så att scp till servern
+# inte för med sig CRLF.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.xlsx binary
+*.docx binary
+*.zip binary

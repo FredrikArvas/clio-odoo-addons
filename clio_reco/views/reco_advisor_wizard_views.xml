@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_clio_reco_advisor_form" model="ir.ui.view">
+        <field name="name">clio.reco.advisor.form</field>
+        <field name="model">clio.reco.advisor</field>
+        <field name="arch" type="xml">
+            <form string="Smakrådgivare">
+                <field name="state" invisible="1"/>
+                <group invisible="state != 'draft'">
+                    <group string="Vilka och vad">
+                        <field name="person_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        <field name="kind" widget="radio"/>
+                        <field name="genre_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    </group>
+                    <group string="Inställningar">
+                        <field name="unread_mode" widget="radio"/>
+                        <field name="max_readers" invisible="unread_mode != 'few'"/>
+                        <field name="context_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        <field name="limit"/>
+                        <field name="use_llm"/>
+                    </group>
+                </group>
+                <div invisible="state != 'done'">
+                    <group>
+                        <field name="summary" widget="text" nolabel="1" colspan="2"/>
+                        <field name="motivation_source"/>
+                    </group>
+                    <field name="line_ids" readonly="1">
+                        <list>
+                            <field name="sequence"/>
+                            <field name="work_id"/>
+                            <field name="author"/>
+                            <field name="motivation"/>
+                            <field name="liker_count"/>
+                            <field name="twin_avg"/>
+                            <field name="mean_overlap" optional="hide"/>
+                            <field name="confidence" widget="badge"
+                                   decoration-success="confidence == 'high'"
+                                   decoration-warning="confidence == 'medium'"
+                                   decoration-danger="confidence == 'low'"/>
+                            <field name="read_in_group" optional="hide"/>
+                            <field name="is_wished" optional="show"/>
+                            <field name="twin_names" optional="hide"/>
+                        </list>
+                    </field>
+                </div>
+                <footer>
+                    <button name="action_run" type="object" string="Ge förslag" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_back" type="object" string="Ändra val" class="btn-primary"
+                            invisible="state != 'done'"/>
+                    <button name="action_export_html" type="object" string="Exportera HTML"
+                            invisible="state != 'done'"/>
+                    <button special="cancel" string="Stäng"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_clio_reco_advisor" model="ir.actions.act_window">
+        <field name="name">Smakrådgivare</field>
+        <field name="res_model">clio.reco.advisor</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

@@ -25,4 +25,37 @@
         sequence="30"
         groups="clio_reco.group_clio_reco_curator"/>
 
+    <menuitem id="menu_clio_reco_advisor"
+        name="Smakrådgivare"
+        parent="menu_clio_reco_root"
+        action="action_clio_reco_advisor"
+        sequence="1"/>
+
+    <menuitem id="menu_clio_reco_reading"
+        name="Läsningar"
+        parent="menu_clio_reco_root"
+        action="action_clio_reco_reading"
+        sequence="15"/>
+
+    <menuitem id="menu_clio_reco_group"
+        name="Smakgrupper"
+        parent="menu_clio_reco_root"
+        action="action_clio_reco_group"
+        sequence="40"
+        groups="clio_reco.group_clio_reco_manager"/>
+
+    <menuitem id="menu_clio_reco_person_map"
+        name="Personmappning"
+        parent="menu_clio_reco_root"
+        action="action_clio_reco_person_map"
+        sequence="41"
+        groups="clio_reco.group_clio_reco_manager"/>
+
+    <menuitem id="menu_clio_reco_match_queue"
+        name="Oklara träffar"
+        parent="menu_clio_reco_root"
+        action="action_clio_reco_match_queue"
+        sequence="42"
+        groups="clio_reco.group_clio_reco_manager"/>
+
 </odoo>

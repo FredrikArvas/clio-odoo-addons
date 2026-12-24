@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_clio_reco_person_map_list" model="ir.ui.view">
+        <field name="name">clio.reco.person.map.list</field>
+        <field name="model">clio.reco.person.map</field>
+        <field name="arch" type="xml">
+            <list decoration-warning="filemaker_pers_id and not is_filemaker_verified">
+                <field name="label"/>
+                <field name="user_id"/>
+                <field name="goodreads_source"/>
+                <field name="netflix_profile"/>
+                <field name="storytel_account" optional="hide"/>
+                <field name="filemaker_pers_id"/>
+                <field name="is_filemaker_verified"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_clio_reco_person_map_form" model="ir.ui.view">
+        <field name="name">clio.reco.person.map.form</field>
+        <field name="model">clio.reco.person.map</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group string="Person">
+                            <field name="label"/>
+                            <field name="user_id"/>
+                        </group>
+                        <group string="Källor">
+                            <field name="goodreads_source"/>
+                            <field name="netflix_profile"/>
+                            <field name="storytel_account"/>
+                            <field name="filemaker_pers_id"/>
+                            <field name="is_filemaker_verified"/>
+                        </group>
+                    </group>
+                    <group string="Anteckning">
+                        <field name="note" widget="text" nolabel="1" colspan="2"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_clio_reco_person_map_kanban" model="ir.ui.view">
+        <field name="name">clio.reco.person.map.kanban</field>
+        <field name="model">clio.reco.person.map</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <templates>
+                    <t t-name="card">
+                        <field name="label" class="fw-bold"/>
+                        <field name="user_id"/>
+                        <field name="is_filemaker_verified" widget="boolean"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_clio_reco_person_map_pivot" model="ir.ui.view">
+        <field name="name">clio.reco.person.map.pivot</field>
+        <field name="model">clio.reco.person.map</field>
+        <field name="arch" type="xml">
+            <pivot string="Personmappning">
+                <field name="is_filemaker_verified" type="row"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_clio_reco_person_map_graph" model="ir.ui.view">
+        <field name="name">clio.reco.person.map.graph</field>
+        <field name="model">clio.reco.person.map</field>
+        <field name="arch" type="xml">
+            <graph string="Personmappning" type="pie">
+                <field name="is_filemaker_verified"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_clio_reco_person_map_search" model="ir.ui.view">
+        <field name="name">clio.reco.person.map.search</field>
+        <field name="model">clio.reco.person.map</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="label"/>
+                <field name="user_id"/>
+                <filter name="fm_unverified" string="FM ej verifierad"
+                        domain="[('filemaker_pers_id', '!=', False), ('is_filemaker_verified', '=', False)]"/>
+                <filter name="group_verified" string="FM verifierad" context="{'group_by': 'is_filemaker_verified'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_clio_reco_person_map" model="ir.actions.act_window">
+        <field name="name">Personmappning</field>
+        <field name="res_model">clio.reco.person.map</field>
+        <field name="view_mode">list,kanban,form,pivot,graph</field>
+    </record>
+
+</odoo>

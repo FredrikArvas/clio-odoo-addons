@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Läsningar: kurator och portal ser och skriver bara egna.
+         Jämförelse mot andra sker enbart i motorn (sudo, aggregerat). -->
+    <record id="rule_clio_reco_reading_own" model="ir.rule">
+        <field name="name">Clio Reco Reading — egna läsningar</field>
+        <field name="model_id" ref="model_clio_reco_reading"/>
+        <field name="groups" eval="[Command.link(ref('group_clio_reco_curator')), Command.link(ref('base.group_portal'))]"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_clio_reco_reading_manager" model="ir.rule">
+        <field name="name">Clio Reco Reading — administratör ser alla</field>
+        <field name="model_id" ref="model_clio_reco_reading"/>
+        <field name="groups" eval="[Command.link(ref('group_clio_reco_manager'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <!-- Grupper: kurator ser bara grupper där hen är medlem. -->
+    <record id="rule_clio_reco_group_member" model="ir.rule">
+        <field name="name">Clio Reco Group — medlem ser sina grupper</field>
+        <field name="model_id" ref="model_clio_reco_group"/>
+        <field name="groups" eval="[Command.link(ref('group_clio_reco_curator'))]"/>
+        <field name="domain_force">[('member_ids', 'in', user.id)]</field>
+    </record>
+
+    <record id="rule_clio_reco_group_manager" model="ir.rule">
+        <field name="name">Clio Reco Group — administratör ser alla</field>
+        <field name="model_id" ref="model_clio_reco_group"/>
+        <field name="groups" eval="[Command.link(ref('group_clio_reco_manager'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <!-- Rådgivarens transienta poster: bara egna. -->
+    <record id="rule_clio_reco_advisor_own" model="ir.rule">
+        <field name="name">Clio Reco Advisor — egna körningar</field>
+        <field name="model_id" ref="model_clio_reco_advisor"/>
+        <field name="groups" eval="[Command.link(ref('group_clio_reco_curator'))]"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
+</odoo>
