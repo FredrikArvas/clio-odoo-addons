@@ -49,6 +49,19 @@ def test_same_title_other_author_goes_to_queue():
     assert result.reason == 'författare skiljer'
 
 
+def test_different_part_numbers_are_different_works():
+    index = _index(('Min serie 1', 'Erik Ek'))
+    result = matching.match('Min serie 4 (Min serie, #4)', 'Ek, Erik', index)
+    assert result.decision == 'new'
+    assert matching.match('Min serie 1 (Min serie, #1)', 'Ek, Erik', index).decision == 'match'
+
+
+def test_small_spelling_difference_still_queued():
+    index = _index(('Allt jag fått lära mig', 'Anna Andersson'))
+    result = matching.match('Allt jag har fått lära mig', 'Anna Andersson', index)
+    assert result.decision == 'queue'
+
+
 def test_unrelated_title_is_new():
     index = _index(('Helt annan bok', 'Anna Andersson'))
     assert matching.match('Xylofonens hemlighet', 'Bo Berg', index).decision == 'new'

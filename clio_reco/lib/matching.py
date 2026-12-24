@@ -134,7 +134,14 @@ def _title_ratio(full: str, main: str, key: WorkKey) -> float:
     # med samma huvudtitel (serier) räknas inte här.
     if main and (main == key.title_key or full == key.main_key):
         return 0.95
+    # Olika nummer i titeln (del 1 / del 4, 1984 / 1985) = olika verk.
+    if _numbers(full) != _numbers(key.title_key):
+        return 0.0
     matcher = difflib.SequenceMatcher(None, full, key.title_key)
     if matcher.real_quick_ratio() < QUEUE_THRESHOLD or matcher.quick_ratio() < QUEUE_THRESHOLD:
         return 0.0
     return matcher.ratio()
+
+
+def _numbers(key: str) -> tuple:
+    return tuple(re.findall(r'\d+', key))
