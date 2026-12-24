@@ -70,10 +70,15 @@ moduler som princip.
 moduler för samma domän).
 
 **Påverkan:** vid deploy till den delade katalogen måste **alla** databaser med
-`clio_reco` uppgraderas samtidigt (`-u clio_reco` i `examensbyran_t3` och
-`examensbyran`), annars saknas tabeller/kolumner i den databas som inte uppgraderats.
+`clio_reco` uppgraderas samtidigt (`-u clio_reco` i varje databas där modulen är
+installerad), annars saknas tabeller/kolumner i den databas som inte uppgraderats.
 Ändringen är additiv (nya tabeller/kolumner, nya sammanhang och parametrar);
-befintliga betyg och verk ändras inte. Backup av båda databaserna före uppgradering.
+befintliga betyg och verk ändras inte. Backup före uppgradering.
+
+**Status 2026-12-24:** deployad och importerad i `examensbyran` (19.0.3.0.0).
+`examensbyran_t3` är raderad; i dag är `examensbyran` enda databasen med `clio_reco`.
+LLM-nyckeln kommer från `ANTHROPIC_API_KEY` i `/opt/odoo19/.env` (env_file i compose);
+byte kräver `docker compose up -d` i `/opt/odoo19`.
 
 ## ADR-002 (2026-12-24): Rankning lokalt och deterministiskt, LLM bara för text
 

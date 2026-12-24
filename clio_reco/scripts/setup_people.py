@@ -11,7 +11,7 @@ Inga lösenord sätts. Befintliga användare (samma login) återanvänds och än
 inte, utöver att de läggs i gruppen och får en mappning.
 
     docker exec -i -e RECO_PEOPLE_FILE=/tmp/reco/people.json -e RECO_DRY_RUN=1 \
-        odoo19-odoo-1 odoo shell -c /etc/odoo/odoo.conf -d examensbyran_t3 --no-http \
+        odoo19-odoo-1 odoo shell -c /etc/odoo/odoo.conf -d examensbyran --no-http \
         < clio_reco/scripts/setup_people.py
 """
 import json
