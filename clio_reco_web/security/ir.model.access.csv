@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_clio_media_work_type_portal,clio.media.work.type portal,clio_media.model_clio_media_work_type,base.group_portal,1,0,0,0
+access_clio_reco_context_portal,clio.reco.context portal,clio_reco.model_clio_reco_context,base.group_portal,1,0,0,0

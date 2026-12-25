@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="portal_my_home_reco" name="Smakrådgivaren på /my"
+              inherit_id="portal.portal_my_home" priority="30">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
+            <a href="/my/reco" class="btn btn-primary w-100 mb-3">Vad ska vi läsa härnäst?</a>
+        </xpath>
+    </template>
+
+    <template id="portal_reco" name="Smakrådgivaren">
+        <t t-call="portal.portal_layout">
+            <div class="mx-auto py-3" style="max-width: 40rem;">
+                <h2>Vad ska vi läsa härnäst?</h2>
+
+                <div t-if="is_wished_saved" class="alert alert-success" role="status">
+                    Sparad på din vill-läsa-lista.
+                </div>
+                <div t-if="error" class="alert alert-danger" role="alert" t-out="error"/>
+                <div t-if="not members" class="alert alert-info">
+                    Du tillhör ingen smakgrupp än. Be den som förvaltar tjänsten lägga till dig.
+                </div>
+
+                <form t-if="members" action="/my/reco" method="post" class="mb-4">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <fieldset class="mb-3">
+                        <legend class="h5">Vilka ska läsa?</legend>
+                        <div t-foreach="members" t-as="member" class="form-check">
+                            <input class="form-check-input" type="checkbox" name="person"
+                                   t-attf-id="person_#{member.id}" t-att-value="member.id"
+                                   t-att-checked="member.id in selected or None"
+                                   t-att-disabled="member.id == request.env.uid or None"/>
+                            <label class="form-check-label" t-attf-for="person_#{member.id}">
+                                <t t-out="member.name"/>
+                                <t t-if="member.id == request.env.uid"> (du)</t>
+                            </label>
+                        </div>
+                    </fieldset>
+                    <div t-if="genres" class="mb-3">
+                        <label class="form-label" for="genre">Genre</label>
+                        <select class="form-select" name="genre" id="genre">
+                            <option value="">Alla genrer</option>
+                            <option t-foreach="genres" t-as="genre" t-att-value="genre.id"
+                                    t-att-selected="genre.id == genre_id or None" t-out="genre.name"/>
+                        </select>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" name="relaxed" id="relaxed"
+                               value="1" t-att-checked="is_relaxed or None"/>
+                        <label class="form-check-label" for="relaxed">
+                            En av oss får redan ha läst den
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Ge förslag</button>
+                </form>
+
+                <div t-if="recommendations is not None and not recommendations" class="alert alert-info">
+                    Inga förslag. Prova fler personer, en annan genre eller att en av er får ha läst.
+                </div>
+                <t t-if="recommendations">
+                    <div t-foreach="recommendations" t-as="rec" class="card mb-3 o_reco_card">
+                        <div class="card-body">
+                            <h5 class="card-title mb-0" t-out="rec['title']"/>
+                            <div class="text-muted mb-2" t-out="rec['author']"/>
+                            <p class="card-text" t-out="rec['motivation']"/>
+                            <form action="/my/reco/wish" method="post">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <input type="hidden" name="work_id" t-att-value="rec['work_id']"/>
+                                <button type="submit" class="btn btn-sm btn-outline-primary">
+                                    Vill läsa
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </t>
+            </div>
+        </t>
+    </template>
+
+</odoo>
