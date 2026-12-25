@@ -67,6 +67,9 @@
                             <h5 class="card-title mb-0" t-out="rec['title']"/>
                             <div class="text-muted mb-2" t-out="rec['author']"/>
                             <p class="card-text" t-out="rec['motivation']"/>
+                            <p t-if="rec['twin_names']" class="small fw-bold mb-2">
+                                Gillad av <t t-out="', '.join(rec['twin_names'])"/>
+                            </p>
                             <form action="/my/reco/wish" method="post">
                                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                                 <input type="hidden" name="work_id" t-att-value="rec['work_id']"/>
