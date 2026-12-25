@@ -28,6 +28,12 @@
                             confirm="Alla matuppgifter om personen tas bort, även historiken. Det går inte att ångra."/>
                 </header>
                 <sheet>
+                    <field name="food_is_visible" invisible="1"/>
+                    <div class="alert alert-warning" role="alert" invisible="food_is_visible"
+                         groups="clio_food.group_clio_food_user">
+                        Personen delar inte sin matlista med dig. Utgå inte från att listan
+                        nedan är komplett.
+                    </div>
                     <group>
                         <group>
                             <field name="name" placeholder="Namn" required="1"/>
@@ -35,7 +41,7 @@
                             <field name="phone" widget="phone"/>
                         </group>
                         <group>
-                            <field name="food_confirmed_date" readonly="1"/>
+                            <field name="food_confirmed_date" readonly="1" invisible="not food_is_visible"/>
                         </group>
                     </group>
                     <separator string="Matpreferenser"/>
@@ -48,6 +54,13 @@
                             <field name="level"/>
                             <field name="source"/>
                             <field name="note"/>
+                        </list>
+                    </field>
+                    <separator string="Sällskap"/>
+                    <field name="food_membership_ids">
+                        <list editable="bottom">
+                            <field name="circle_id" readonly="id"/>
+                            <field name="is_shared"/>
                         </list>
                     </field>
                 </sheet>

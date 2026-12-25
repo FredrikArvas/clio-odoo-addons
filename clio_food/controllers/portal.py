@@ -25,6 +25,9 @@ class FoodPortal(http.Controller):
             'items': items,
             'levels': LEVELS,
             'level_labels': dict(LEVELS),
+            'partner': partner,
+            'memberships': self._memberships(partner),
+            'hosted': self._hosted_circles(partner),
             'saved': request.params.get('saved'),
         })
 
@@ -62,6 +65,52 @@ class FoodPortal(http.Controller):
     def food_clear(self, **post):
         self._own_partner().action_food_clear()
         return request.redirect('/my/food?saved=cleared')
+
+    @http.route('/my/food/circle/share', type='http', auth='user', website=True, methods=['POST'])
+    def food_share(self, membership_id=None, share=None, **post):
+        membership = self._memberships(self._own_partner()).filtered(
+            lambda m: m.id == self._to_int(membership_id))
+        if not membership:
+            return request.not_found()
+        is_shared = share == '1'
+        membership.write({'is_shared': is_shared} if is_shared
+                         else {'is_shared': False, 'shared_date': False})
+        return request.redirect('/my/food?saved=sharing')
+
+    @http.route('/my/food/circle/<int:circle_id>', type='http', auth='user', website=True,
+                methods=['GET'])
+    def food_circle(self, circle_id, **kw):
+        partner = self._own_partner()
+        circle = request.env['clio.food.circle'].sudo().browse(circle_id).exists()
+        if not circle or not circle._can_view_lists(partner):
+            return request.not_found()
+        shared = circle.membership_ids.filtered('is_shared').partner_id
+        unconfirmed = shared.filtered(lambda p: not p.food_confirmed_date)
+        others = circle.membership_ids.partner_id - shared
+        is_host = partner in circle.host_ids
+        rows = request.env['clio.food.guestlist'].sudo()._summary_values(shared)
+        items = request.env['clio.food.item'].sudo()
+        return request.render('clio_food.portal_food_circle', {
+            'page_name': 'food',
+            'circle': circle,
+            'sections': [
+                (title, [(items.browse(r['item_id']).name, r['guests'])
+                         for r in rows if r['section'] == key])
+                for key, title in (('excluded', 'Får inte serveras'),
+                                   ('avoid', 'Undvik helst'), ('like', 'Gillar'))
+            ],
+            'unconfirmed': unconfirmed.mapped('name'),
+            # Namnen på dem som inte delar känner bara värden till.
+            'silent_names': others.mapped('name') if is_host else [],
+            'silent_count': len(others),
+        })
+
+    def _memberships(self, partner):
+        return request.env['clio.food.membership'].sudo().search(
+            [('partner_id', '=', partner.id), ('circle_id.active', '=', True)])
+
+    def _hosted_circles(self, partner):
+        return request.env['clio.food.circle'].sudo().search([('host_ids', 'in', partner.ids)])
 
     def _own_partner(self):
         return request.env.user.partner_id.sudo()

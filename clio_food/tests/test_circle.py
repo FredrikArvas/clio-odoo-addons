@@ -1,0 +1,149 @@
+import re
+from datetime import timedelta
+
+from odoo import Command, fields
+from odoo.exceptions import AccessError
+from odoo.tests import HttpCase, new_test_user, tagged
+
+PASSWORD = 'food-circle-test-pw'
+USER = 'base.group_user,clio_food.group_clio_food_user'
+
+
+@tagged('post_install', '-at_install')
+class TestCircle(HttpCase):
+    """vard leder sällskapet, med och tyst är medlemmar, ute står utanför."""
+
+    def setUp(self):
+        super().setUp()
+
+        def user(login, name, groups='base.group_portal'):
+            return new_test_user(self.env, login=login, name=name, password=PASSWORD,
+                                 groups=groups)
+
+        self.vard = user('circle.vard', 'Vera Värd', USER)
+        self.med = user('circle.med', 'Mats Medlem', USER)
+        self.tyst = user('circle.tyst', 'Tyra Tyst')
+        self.ute = user('circle.ute', 'Ulf Utanför', USER)
+        self.nuts = self.env.ref('clio_food.item_nuts')
+        self.circle = self.env['clio.food.circle'].create({
+            'name': 'Jul på landet', 'host_ids': [Command.set(self.vard.partner_id.ids)],
+            'membership_ids': [
+                Command.create({'partner_id': self.med.partner_id.id}),
+                Command.create({'partner_id': self.tyst.partner_id.id}),
+            ]})
+        for person in (self.med, self.tyst):
+            self.env['clio.food.preference'].create(
+                {'partner_id': person.partner_id.id, 'item_id': self.nuts.id, 'level': 'allergy'})
+            person.partner_id.action_food_confirm()
+
+    def _membership(self, user):
+        return self.circle.membership_ids.filtered(lambda m: m.partner_id == user.partner_id)
+
+    def _share(self, user):
+        self._membership(user).with_user(user).sudo().write({'is_shared': True})
+
+    def _sees(self, viewer, person):
+        self.env.invalidate_all()
+        return bool(self.env['clio.food.preference'].with_user(viewer).search(
+            [('partner_id', '=', person.partner_id.id)]))
+
+    def test_nothing_is_shared_by_default(self):
+        self.assertEqual(self.circle.visibility, 'hosts')
+        self.assertFalse(self._sees(self.vard, self.med))
+
+    def test_hosts_see_shared_members_only(self):
+        self._share(self.med)
+        self.assertTrue(self._sees(self.vard, self.med))
+        self.assertFalse(self._sees(self.vard, self.tyst))
+        self.assertFalse(self._sees(self.ute, self.med))
+
+    def test_members_visibility(self):
+        self.circle.membership_ids = [Command.create({'partner_id': self.ute.partner_id.id})]
+        self._share(self.med)
+        self.assertFalse(self._sees(self.ute, self.med))
+        self.circle.visibility = 'members'
+        self._share(self.med)
+        self.assertTrue(self._sees(self.ute, self.med))
+
+    def test_widening_resets_sharing(self):
+        self._share(self.med)
+        self.circle.visibility = 'members'
+        self.assertFalse(self._membership(self.med).is_shared)
+        self._share(self.med)
+        self.circle.host_ids = [Command.link(self.ute.partner_id.id)]
+        self.assertFalse(self._membership(self.med).is_shared)
+
+    def test_narrowing_keeps_sharing(self):
+        self.circle.visibility = 'members'
+        self._share(self.med)
+        self.circle.visibility = 'hosts'
+        self.assertTrue(self._membership(self.med).is_shared)
+
+    def test_ended_circle_shows_nothing(self):
+        self._share(self.med)
+        self.circle.end_date = fields.Date.today() - timedelta(days=1)
+        self.assertFalse(self._sees(self.vard, self.med))
+
+    def test_only_the_person_can_turn_on_sharing(self):
+        with self.assertRaises(AccessError):
+            self._membership(self.med).with_user(self.vard).write({'is_shared': True})
+        with self.assertRaises(AccessError):
+            self.env['clio.food.circle'].with_user(self.ute).create({
+                'name': 'Fälla', 'membership_ids': [Command.create(
+                    {'partner_id': self.med.partner_id.id, 'is_shared': True})]})
+        self._membership(self.med).with_user(self.med).write({'is_shared': True})
+        self.assertTrue(self._membership(self.med).shared_date)
+
+    def test_outsider_cannot_see_or_join(self):
+        circle = self.circle.with_user(self.ute)
+        with self.assertRaises(AccessError):
+            circle.read(['name'])
+        with self.assertRaises(AccessError):
+            circle.write({'host_ids': [Command.link(self.ute.partner_id.id)]})
+
+    def test_guestlist_treats_unshared_as_unknown(self):
+        self._share(self.med)
+        wizard = self.env['clio.food.guestlist'].with_user(self.vard).create({
+            'circle_id': self.circle.id,
+            'partner_ids': [Command.set((self.med | self.tyst).partner_id.ids)]})
+        wizard.action_run()
+        self.assertEqual(wizard.unknown_ids, self.tyst.partner_id)
+        self.assertEqual(wizard.excluded_ids.guests, 'Mats Medlem (allergi)')
+
+    def test_cannot_confirm_a_list_you_cannot_see(self):
+        with self.assertRaises(AccessError):
+            self.med.partner_id.with_user(self.vard).action_food_confirm()
+
+    def _get(self, user, url):
+        self.authenticate(user.login, PASSWORD)
+        return self.url_open(url)
+
+    def test_portal_share_and_host_view(self):
+        url = f'/my/food/circle/{self.circle.id}'
+        page = self._get(self.tyst, '/my/food')
+        self.assertIn('Jul på landet', page.text)
+        self.assertEqual(self._get(self.tyst, url).status_code, 404)
+
+        membership = self._membership(self.tyst)
+        token = re.search(r'name="csrf_token" value="([^"]+)"',
+                          self._get(self.tyst, '/my/food').text).group(1)
+        self.url_open('/my/food/circle/share', data={
+            'csrf_token': token, 'membership_id': membership.id, 'share': '1'})
+        self.env.invalidate_all()
+        self.assertTrue(membership.is_shared)
+
+        page = self._get(self.vard, url)
+        self.assertEqual(page.status_code, 200)
+        self.assertIn('Tyra Tyst (allergi)', page.text)
+        self.assertIn('Delar inte: Mats Medlem', page.text)
+        self.assertEqual(self._get(self.ute, url).status_code, 404)
+
+    def test_portal_cannot_share_for_someone_else(self):
+        self.authenticate(self.tyst.login, PASSWORD)
+        token = re.search(r'name="csrf_token" value="([^"]+)"',
+                          self.url_open('/my/food').text).group(1)
+        response = self.url_open('/my/food/circle/share', data={
+            'csrf_token': token, 'membership_id': self._membership(self.med).id, 'share': '1'})
+        self.assertEqual(response.status_code, 404)
+        self.env.invalidate_all()
+        self.assertFalse(self._membership(self.med).is_shared)
