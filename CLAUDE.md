@@ -12,11 +12,14 @@ Generell Odoo 19-kodstandard: se `ODOO19_STD.md` i detta repo.
 
 ## Deploy-flöde
 
-Redigera lokalt → scp till servern → backup på servern → uppdatera modul → starta om container.
+Redigera lokalt → push/merge till `19.0` → `git pull` på servern → backup → uppdatera modul → starta om container.
+Servern hämtar koden med `git pull`, inte scp, så att den kör exakt samma kod som GitHub
+(Fredriks beslut 2026-12-24). Kopiera bara isolerat (t.ex. till `/tmp` i containern) när koden
+medvetet inte ska nå den delade katalogen än, t.ex. vid test i engångsdatabas.
 
 ```powershell
-# 1. Kopiera ändrade filer till servern (aldrig SSH-heredoc)
-scp -r clio-modulnamn/ clioadmin@100.107.127.104:~/clio-odoo-addons/
+# 1. På servern: hämta koden (servern har pull.rebase=true och ocommittade clio_cockpit-ändringar)
+ssh clioadmin@100.107.127.104 "cd ~/clio-odoo-addons && git pull --no-rebase --ff-only origin 19.0"
 
 # 2. På servern: backup + moduluppdatering
 # OBS: backup MÅSTE ligga i /tmp/ — aldrig i ~/clio-odoo-addons/ (Odoo scannar den mappen och kraschar på .bak-mappar)
