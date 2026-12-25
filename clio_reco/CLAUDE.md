@@ -2,7 +2,12 @@
 
 Betyg, läsningar och smakrådgivare för böcker och film (Odoo 19). Bygger på
 `clio_media` (verk, verkstyp, genre, identifierare). Plan: `PLAN_clio_reco_v3.md`
-(Dropbox, Examensbyrån/Clio-Reco). NCC: #reco, #media.
+(Dropbox, Examensbyrån/Clio-Reco). Verksamhetsbeskrivning: `CLIO.md` i Dropbox
+`Clio-projekt/Clio-Reco/`. NCC: #reco, #media.
+
+Smakrådgivaren är en familjetjänst med egen databas `smakradgivaren`
+(installationsprofil `odoo_smakradgivaren` i detta repo). Modulen finns också i
+`examensbyran`, där `odoo_examensbyran` beror på den.
 
 ## Struktur
 
@@ -15,7 +20,7 @@ Betyg, läsningar och smakrådgivare för böcker och film (Odoo 19). Bygger på
 | R6a | `models/reco_match_queue.py`, `reco_import.py` | Importtjänst + kö för oklara träffar (inget betyg skrivs förrän raden lösts) |
 | R4 | `models/reco_engine.py` + `lib/engine_core.py` | Motor: Odoo-lagret hämtar signaler (sudo), kärnan rankar deterministiskt |
 | R4 | `wizard/reco_advisor.py` + `lib/motivation.py` | Backend-wizard, AI-motivering (bara titel/genre/siffror) eller mall |
-| — | `lib/matching.py`, `lib/parsers.py` | Titel/författare-matchning, Goodreads/Notion/Bokregister-parsers (ren Python) |
+| — | `lib/matching.py`, `lib/parsers.py` | Titel/författare-matchning, Goodreads (CSV + xlsx)/Notion/Bokregister-parsers (ren Python) |
 | — | `scripts/` | `normalize_sources.py` (lokalt), `setup_people.py` + `run_import.py` (odoo shell) |
 
 ## Tester
@@ -34,11 +39,27 @@ odoo -c /etc/odoo/odoo.conf --addons-path=/tmp/reco_ci,<ordinarie path> -d reco_
 
 ## Import (persondata stannar utanför repo)
 
-1. Lokalt: `python clio_reco/scripts/normalize_sources.py --people <reco_people.json> --out <fil>`
-   (`reco_people.json` ligger i Dropbox `Clio-Reco/`, innehåller namn/e-post/filnamn).
+1. Lokalt: `python clio_reco/scripts/normalize_sources.py --people <personfil> --out <fil>`.
+   Personfilerna ligger i Dropbox `Clio-Reco/` (namn/e-post/filnamn), en per databas:
+   `reco_people.json` (examensbyran) och `reco_people_smakradgivaren.json`.
 2. Kopiera JSON till containern, kör `setup_people.py` och sedan `run_import.py` i `odoo shell`
    med `RECO_DRY_RUN=1` först (torrkörning = riktig körning som rullas tillbaka → exakta siffror).
+   `odoo shell` behöver egna portar: `--http-port=18070 --gevent-port=18073 --no-http`.
 3. Ta backup av databasen före `RECO_DRY_RUN=0`. Ta bort JSON-filerna från servern efteråt.
+
+Källor per person i personfilen:
+- `goodreads_csv_key` + globalt `goodreads_csv_dir`: CSV från `clio-tools/clio-library/goodreads_fetch.py`
+  (`goodreads_<nyckel>_all.csv` / `_read.csv`, semikolon, utan hyllnamn). Read-filen avgör vad som
+  är läst; finns bara all-filen räknas betyg eller läsdatum som läst. Har företräde före xlsx.
+- `goodreads_xlsx`: äldre kopia av Goodreads "My Books" (ankras på snittbetygscellen).
+- Globalt `notion_json` och `bokregister_csv` (+ `bokregister_rating_columns`).
+
+Importen är idempotent: läsningar matchas på (person, verk, läsdatum); en källa med datum fyller i
+en odaterad läsning, en källa utan datum uppdaterar den senaste, och en läst bok blir aldrig
+"vill läsa" igen. Manuella betyg skrivs aldrig över. Olika delnummer i titeln är olika verk.
+
+Inloggningar och hemligheter som sätts via skript: läs värdena ur serverns egen `.env` — värden
+som skrivs ut av Python på Windows och pipas över ssh får ett osynligt `\r`. Verifiera i databasen.
 
 Netflix-exporten: läs **endast** `ViewingActivity.csv` och `Ratings.csv` (R6b).
 FileMaker-betyg importeras inte förrän Pers-ID-mappningen är verifierad.
@@ -79,7 +100,7 @@ befintliga betyg och verk ändras inte. Backup före uppgradering.
 `examensbyran_t3` är raderad.
 
 **Status 2026-12-25:** egen databas `smakradgivaren` (https://smakradgivaren.arvas.international)
-med samma import. Databaser med `clio_reco`: **`examensbyran` och `smakradgivaren`** — båda
+med profilen `odoo_smakradgivaren`; Goodreads-CSV för tio profiler importerad (100 % matchning). Databaser med `clio_reco`: **`examensbyran` och `smakradgivaren`** — båda
 måste få `-u clio_reco` vid deploy. `smakradgivaren` ingår i `ROTATE_DATABASES_19`.
 LLM-nyckeln kommer från `ANTHROPIC_API_KEY` i `/opt/odoo19/.env` (env_file i compose);
 byte kräver `docker compose up -d` i `/opt/odoo19`.
