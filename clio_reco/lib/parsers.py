@@ -149,6 +149,71 @@ def read_goodreads_xlsx(path: Path, person: str) -> list[dict]:
         workbook.close()
 
 
+def _goodreads_rating(value) -> int | None:
+    text = _clean(value)
+    return int(text) if text in ('1', '2', '3', '4', '5') else None
+
+
+def parse_goodreads_csv_rows(rows, person: str, read_ids: set[str] | None = None
+                             ) -> tuple[list[dict], list[dict]]:
+    """Rader från goodreads_fetch.py (clio-library) → (works, entries).
+
+    Filerna saknar hyllnamn. Med ``read_ids`` (book_id från profilens
+    read-fil) blir de raderna lästa; övriga räknas som lästa vid betyg eller
+    läsdatum och annars som "vill läsa". Utan ``read_ids`` är filen själv en
+    read-fil och alla rader är lästa.
+    """
+    works, entries = [], []
+    for row in rows:
+        title = _clean(row.get('titel'))
+        if not title:
+            continue
+        book_id = _clean(row.get('book_id')) or None
+        author = author_display(_clean(row.get('forfattare')))
+        rating = _goodreads_rating(row.get('betyg'))
+        date_read = parse_date(row.get('datum_last'))
+        if read_ids is None or (book_id and book_id in read_ids):
+            status = 'read'
+        else:
+            status = 'read' if (rating or date_read) else 'to-read'
+        works.append({
+            'title': title, 'author': author,
+            'isbn': _clean(row.get('isbn13')) or _clean(row.get('isbn')) or None,
+            'year': _year(row.get('utgivningsar')), 'genres': [],
+            'source': 'goodreads', 'source_key': book_id,
+        })
+        entries.append({
+            'person': person, 'title': title, 'author': author, 'rating': rating,
+            'status': status, 'date_read': date_read,
+            'date_added': parse_date(row.get('datum_tillagd')),
+            'source': 'goodreads', 'external_id': book_id,
+        })
+    return works, entries
+
+
+def _read_fetch_csv(path: Path) -> list[dict]:
+    with path.open(encoding='utf-8-sig', newline='') as handle:
+        return list(csv.DictReader(handle, delimiter=';'))
+
+
+def read_goodreads_csv(directory: Path, key: str, person: str) -> tuple[list[dict], list[dict]]:
+    """goodreads_<key>_all.csv och/eller goodreads_<key>_read.csv → (works, entries).
+
+    Finns all-filen används den (hela hyllan), med read-filen som facit för
+    vad som är läst. Annars används read-filen ensam.
+    """
+    all_path = directory / f'goodreads_{key}_all.csv'
+    read_path = directory / f'goodreads_{key}_read.csv'
+    read_rows = _read_fetch_csv(read_path) if read_path.exists() else None
+    if all_path.exists():
+        # Ingen read-fil ⇒ tom mängd, och betyg/läsdatum avgör.
+        read_ids = {_clean(r.get('book_id')) for r in read_rows or []}
+        return parse_goodreads_csv_rows(_read_fetch_csv(all_path), person, read_ids)
+    if read_rows is not None:
+        return parse_goodreads_csv_rows(read_rows, person)
+    raise FileNotFoundError(f'Ingen Goodreads-CSV för nyckeln {key!r} i {directory}')
+
+
 # ---------------------------------------------------------------- Notion
 
 def parse_notion_books(data: dict) -> list[dict]:

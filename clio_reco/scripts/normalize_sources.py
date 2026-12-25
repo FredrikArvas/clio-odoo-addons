@@ -12,7 +12,12 @@ reco_people.json (utanför repo):
     {"datadir": "<mapp med källfiler>",
      "notion_json": "arvas_books_v3.json",
      "bokregister_csv": "Bokregister ....csv",
-     "people": [{"label": "Anna", "goodreads_xlsx": "AnnasGoodReads.xlsx"}, ...]}
+     "goodreads_csv_dir": "<clio-library/output/goodreads>",   (valfri)
+     "people": [{"label": "Anna", "goodreads_xlsx": "AnnasGoodReads.xlsx"},
+                {"label": "Bo", "goodreads_csv_key": "bo"}, ...]}
+
+goodreads_csv_key pekar på goodreads_<nyckel>_all.csv / _read.csv från
+clio-library/goodreads_fetch.py och har företräde framför goodreads_xlsx.
 """
 import argparse
 import json
@@ -36,8 +41,15 @@ def build(config: dict) -> dict:
             datadir / config['bokregister_csv'], config.get('bokregister_rating_columns'))
         works += reg_works
         entries += reg_entries
+    csv_dir = Path(config['goodreads_csv_dir']) if config.get('goodreads_csv_dir') else None
     for person in config.get('people', []):
-        if person.get('goodreads_xlsx'):
+        # CSV från goodreads_fetch.py är färskare och ersätter xlsx-kopian för samma person.
+        if csv_dir and person.get('goodreads_csv_key'):
+            csv_works, csv_entries = parsers.read_goodreads_csv(
+                csv_dir, person['goodreads_csv_key'], person['label'])
+            works += csv_works
+            entries += csv_entries
+        elif person.get('goodreads_xlsx'):
             entries += parsers.read_goodreads_xlsx(datadir / person['goodreads_xlsx'], person['label'])
     return {'works': works, 'entries': entries}
 

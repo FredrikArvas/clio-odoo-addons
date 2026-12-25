@@ -98,6 +98,37 @@ class TestRecoReadingImport(TransactionCase):
         self.assertEqual((ratings.origin, ratings.source, ratings.context_id), ('import', 'goodreads', self.ctx_book))
         self.assertEqual(len(readings), 1)
 
+    def _readings_a(self):
+        return self.env['clio.reco.reading'].search([('user_id', '=', self.user_a.id)])
+
+    def test_dated_source_fills_undated_reading(self):
+        self.importer.import_works(self.works)
+        self.importer.import_entries([self._entry(date_read=None)])
+        self.importer.import_entries([self._entry(date_read='2024-03-01')])
+        readings = self._readings_a()
+        self.assertEqual(len(readings), 1)
+        self.assertEqual(str(readings.date_read), '2024-03-01')
+
+    def test_undated_source_updates_existing_dated_reading(self):
+        self.importer.import_works(self.works)
+        self.importer.import_entries([self._entry(date_read='2024-03-01')])
+        self.importer.import_entries([self._entry(date_read=None, rating=3)])
+        readings = self._readings_a()
+        self.assertEqual(len(readings), 1)
+        self.assertEqual(str(readings.date_read), '2024-03-01')
+
+    def test_different_dates_are_two_readings(self):
+        self.importer.import_works(self.works)
+        self.importer.import_entries([self._entry(date_read='2020-01-01')])
+        self.importer.import_entries([self._entry(date_read='2024-03-01')])
+        self.assertEqual(len(self._readings_a()), 2)
+
+    def test_read_book_is_not_downgraded_to_to_read(self):
+        self.importer.import_works(self.works)
+        self.importer.import_entries([self._entry(status='read')])
+        self.importer.import_entries([self._entry(status='to-read', rating=None)])
+        self.assertEqual(self._readings_a().status, 'read')
+
     def test_manual_rating_is_not_overwritten(self):
         self.importer.import_works(self.works)
         work = self.importer._find_by_isbn('9789100000001')
