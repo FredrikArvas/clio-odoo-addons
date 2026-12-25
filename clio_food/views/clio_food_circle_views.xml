@@ -42,6 +42,7 @@
                             <field name="partner_id" readonly="id"/>
                             <field name="is_shared"/>
                             <field name="shared_date"/>
+                            <field name="is_pending"/>
                         </list>
                     </field>
                 </sheet>

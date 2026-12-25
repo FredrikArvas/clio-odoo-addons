@@ -1,3 +1,5 @@
+import secrets
+
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 
@@ -24,6 +26,14 @@ class ClioFoodCircle(models.Model):
     member_count = fields.Integer(compute='_compute_counts', string='Antal medlemmar')
     shared_count = fields.Integer(compute='_compute_counts', string='Delar matlista')
     active = fields.Boolean(default=True)
+    invite_token = fields.Char(copy=False, index=True, groups=MANAGER_GROUP)
+
+    def _get_invite_token(self):
+        """Skapas när den behövs, så att varje sällskap får en egen."""
+        self.ensure_one()
+        if not self.invite_token:
+            self.invite_token = secrets.token_urlsafe(16)
+        return self.invite_token
 
     @api.depends('membership_ids.is_shared')
     def _compute_counts(self):
@@ -60,7 +70,8 @@ class ClioFoodCircle(models.Model):
             return False
         if partner in self.host_ids:
             return True
-        return self.visibility == 'members' and partner in self.membership_ids.partner_id
+        approved = self.membership_ids.filtered(lambda m: not m.is_pending).partner_id
+        return self.visibility == 'members' and partner in approved
 
 
 class ClioFoodMembership(models.Model):
@@ -77,6 +88,9 @@ class ClioFoodMembership(models.Model):
         string='Delar namn och matlista',
         help='Bara personen själv eller en Mat-administratör kan slå på det.')
     shared_date = fields.Date(string='Delar sedan', readonly=True, copy=False)
+    is_pending = fields.Boolean(
+        string='Väntar på godkännande',
+        help='Har bett att få gå med via länken. Ser inget förrän en värd godkänt.')
 
     _circle_partner_uniq = models.Constraint(
         'UNIQUE(circle_id, partner_id)', 'Personen är redan med i sällskapet.')

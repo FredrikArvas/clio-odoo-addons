@@ -39,6 +39,9 @@ class ClioFoodItem(models.Model):
     allergen = fields.Selection(ALLERGENS, string='Allergen (EU)', tracking=True)
     synonyms = fields.Char(string='Andra namn', help='Används vid sökning.')
     active = fields.Boolean(default=True)
+    is_user_added = fields.Boolean(
+        string='Tillagt i portalen', readonly=True, copy=False,
+        help='Se över familj, allergen och stavning, och ta sedan bort markeringen.')
 
     _name_uniq = models.UniqueIndex('(lower(name))', 'Födoämnet finns redan.')
 
@@ -54,6 +57,19 @@ class ClioFoodItem(models.Model):
     def _check_parent_id(self):
         if self._has_cycle():
             raise ValidationError('Ett födoämne kan inte ingå i sin egen familj.')
+
+    @api.model
+    def _find_by_name(self, name):
+        """Födoämnet med det namnet eller andra namnet, oavsett skiftläge."""
+        wanted = name.casefold()
+        for item in self.with_context(active_test=False).search([]):
+            names = [item.name] + (item.synonyms or '').split(',')
+            if wanted in (n.strip().casefold() for n in names):
+                return item
+        return self.browse()
+
+    def action_reviewed(self):
+        self.write({'is_user_added': False})
 
     @api.model
     def _parent_map(self):

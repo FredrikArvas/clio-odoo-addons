@@ -27,7 +27,7 @@
                               decoration-danger="level in ('allergy', 'intolerance', 'avoid')"
                               decoration-warning="level == 'dislike'"
                               decoration-success="level in ('like', 'ok')">
-                            <field name="item_id" options="{'no_create': True}"/>
+                            <field name="item_id" options="{'no_quick_create': True}"/>
                             <field name="level"/>
                             <field name="source"/>
                             <field name="note"/>

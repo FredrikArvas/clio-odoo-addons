@@ -16,7 +16,8 @@
                 '|', ('circle_id.end_date', '=', False), ('circle_id.end_date', '>=', 'today'),
                 '|', ('circle_id.host_ids', 'in', user.partner_id.ids),
                      '&amp;', ('circle_id.visibility', '=', 'members'),
-                              ('circle_id.membership_ids.partner_id', '=', user.partner_id.id),
+                              ('circle_id.membership_ids', 'any', [
+                                  ('partner_id', '=', user.partner_id.id), ('is_pending', '=', False)]),
             ])]</field>
     </record>
 
@@ -66,7 +67,8 @@
             ('circle_id.host_ids', 'in', user.partner_id.ids),
             ('circle_id.create_uid', '=', user.id),
             '&amp;', ('is_shared', '=', True),
-                     ('circle_id.membership_ids.partner_id', '=', user.partner_id.id)]</field>
+                     ('circle_id.membership_ids', 'any', [
+                         ('partner_id', '=', user.partner_id.id), ('is_pending', '=', False)])]</field>
         <field name="perm_write" eval="False"/>
         <field name="perm_unlink" eval="False"/>
         <field name="perm_create" eval="False"/>
