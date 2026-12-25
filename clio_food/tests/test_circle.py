@@ -147,6 +147,73 @@ class TestCircle(HttpCase):
         self.assertIn('Så här fungerar det', page)
         self.assertNotRegex(page, opened)
 
+    def _add(self, **data):
+        self.authenticate(self.tyst.login, PASSWORD)
+        data['csrf_token'] = re.search(r'name="csrf_token" value="([^"]+)"',
+                                       self.url_open('/my/food').text).group(1)
+        self.url_open('/my/food/add', data=data)
+        self.env.invalidate_all()
+
+    def test_portal_new_item_in_family(self):
+        fruit = self.env.ref('clio_food.item_nuts')
+        self._add(level='allergy', new_name='  Paranötter ', parent_id=fruit.id)
+        item = self.env['clio.food.item']._find_by_name('paranötter')
+        self.assertEqual((item.name, item.parent_id, item.allergen, item.is_user_added),
+                         ('Paranötter', fruit, 'tree_nuts', True))
+        self.assertIn(item, self.tyst.partner_id.food_preference_ids.item_id)
+
+    def test_portal_existing_name_is_reused(self):
+        count = self.env['clio.food.item'].search_count([])
+        self._add(level='dislike', new_name='KYCKLING')
+        self.assertEqual(self.env['clio.food.item'].search_count([]), count)
+        self.assertIn(self.env.ref('clio_food.item_poultry'),
+                      self.tyst.partner_id.food_preference_ids.item_id)
+
+    def test_portal_new_item_needs_a_level(self):
+        count = self.env['clio.food.item'].search_count([])
+        self._add(level='', new_name='Kiwi')
+        self.assertEqual(self.env['clio.food.item'].search_count([]), count)
+
+    def _post_as(self, user, url, **data):
+        self.authenticate(user.login, PASSWORD)
+        data['csrf_token'] = re.search(r'name="csrf_token" value="([^"]+)"',
+                                       self.url_open('/my/food').text).group(1)
+        response = self.url_open(url, data=data)
+        self.env.invalidate_all()
+        return response
+
+    def test_portal_create_join_and_approve(self):
+        self._post_as(self.tyst, '/my/food/circle/new', name='Klassfesten',
+                      visibility='members', end_date='')
+        circle = self.env['clio.food.circle'].search([('name', '=', 'Klassfesten')])
+        self.assertEqual(circle.host_ids, self.tyst.partner_id)
+        self._get(self.tyst, f'/my/food/circle/{circle.id}/manage')
+        self.env.invalidate_all()
+        join = f'/my/food/join/{circle.invite_token}'
+
+        self._post_as(self.ute, join)
+        request_row = circle.membership_ids.filtered(lambda m: m.partner_id == self.ute.partner_id)
+        self.assertTrue(request_row.is_pending)
+        self.assertFalse(circle._can_view_lists(self.ute.partner_id))
+        self.assertEqual(self._get(self.ute, f'/my/food/circle/{circle.id}').status_code, 404)
+
+        self._post_as(self.tyst, f'/my/food/circle/{circle.id}/member',
+                      membership_id=request_row.id, action='approve')
+        self.assertFalse(request_row.is_pending)
+        self.assertTrue(circle._can_view_lists(self.ute.partner_id))
+
+    def test_portal_only_host_manages(self):
+        base = f'/my/food/circle/{self.circle.id}'
+        self.assertEqual(self._get(self.tyst, base + '/manage').status_code, 404)
+        for url in ('/update', '/newlink', '/delete', '/member'):
+            self.assertEqual(self._post_as(self.tyst, base + url, name='Kapad').status_code, 404)
+        self.assertEqual(self.circle.name, 'Jul på landet')
+
+    def test_portal_leave(self):
+        self._post_as(self.tyst, '/my/food/circle/leave',
+                      membership_id=self._membership(self.tyst).id)
+        self.assertNotIn(self.tyst.partner_id, self.circle.membership_ids.partner_id)
+
     def test_portal_cannot_share_for_someone_else(self):
         self.authenticate(self.tyst.login, PASSWORD)
         token = re.search(r'name="csrf_token" value="([^"]+)"',

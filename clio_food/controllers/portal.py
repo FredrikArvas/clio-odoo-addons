@@ -10,6 +10,7 @@ from odoo.http import request
 from ..models.clio_food_preference import LEVELS
 
 NOTE_MAX_LENGTH = 200
+NAME_MAX_LENGTH = 60
 
 
 class FoodPortal(http.Controller):
@@ -32,10 +33,15 @@ class FoodPortal(http.Controller):
         })
 
     @http.route('/my/food/add', type='http', auth='user', website=True, methods=['POST'])
-    def food_add(self, item_id=None, level=None, note='', **post):
+    def food_add(self, item_id=None, level=None, note='', new_name='', parent_id=None, **post):
         partner = self._own_partner()
-        item = request.env['clio.food.item'].sudo().browse(self._to_int(item_id)).exists()
-        if not item or not item.active or level not in dict(LEVELS):
+        # Nivån kontrolleras först, så att ett ofullständigt formulär inte skapar födoämnen.
+        if level not in dict(LEVELS):
+            return request.redirect('/my/food?saved=invalid')
+        new_name = ' '.join((new_name or '').split())[:NAME_MAX_LENGTH]
+        item = (self._find_or_create_item(new_name, self._to_int(parent_id)) if new_name
+                else request.env['clio.food.item'].sudo().browse(self._to_int(item_id)).exists())
+        if not item or not item.active:
             return request.redirect('/my/food?saved=invalid')
         values = {'level': level, 'note': (note or '').strip()[:NOTE_MAX_LENGTH], 'source': 'self'}
         existing = partner.food_preference_ids.filtered(lambda p: p.item_id == item)
@@ -70,7 +76,7 @@ class FoodPortal(http.Controller):
     def food_share(self, membership_id=None, share=None, **post):
         membership = self._memberships(self._own_partner()).filtered(
             lambda m: m.id == self._to_int(membership_id))
-        if not membership:
+        if not membership or membership.is_pending:
             return request.not_found()
         is_shared = share == '1'
         membership.write({'is_shared': is_shared} if is_shared
@@ -84,9 +90,10 @@ class FoodPortal(http.Controller):
         circle = request.env['clio.food.circle'].sudo().browse(circle_id).exists()
         if not circle or not circle._can_view_lists(partner):
             return request.not_found()
-        shared = circle.membership_ids.filtered('is_shared').partner_id
+        approved = circle.membership_ids.filtered(lambda m: not m.is_pending)
+        shared = approved.filtered('is_shared').partner_id
         unconfirmed = shared.filtered(lambda p: not p.food_confirmed_date)
-        others = circle.membership_ids.partner_id - shared
+        others = approved.partner_id - shared
         is_host = partner in circle.host_ids
         rows = request.env['clio.food.guestlist'].sudo()._summary_values(shared)
         items = request.env['clio.food.item'].sudo()
@@ -111,6 +118,18 @@ class FoodPortal(http.Controller):
 
     def _hosted_circles(self, partner):
         return request.env['clio.food.circle'].sudo().search([('host_ids', 'in', partner.ids)])
+
+    def _find_or_create_item(self, name, parent_id):
+        """Ett befintligt födoämne används hellre än att en dubblett skapas."""
+        Item = request.env['clio.food.item'].sudo()
+        existing = Item._find_by_name(name)
+        if existing:
+            return existing
+        parent = Item.browse(parent_id).exists()
+        return Item.with_context(mail_create_nosubscribe=True).create({
+            'name': name, 'parent_id': parent.id, 'is_user_added': True,
+            'allergen': parent.allergen,
+        })
 
     def _own_partner(self):
         return request.env.user.partner_id.sudo()

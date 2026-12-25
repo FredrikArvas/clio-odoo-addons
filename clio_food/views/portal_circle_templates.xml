@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Fälten för ett sällskap, gemensamma för "nytt" och "ändra". -->
+    <template id="portal_food_circle_fields" name="Sällskapets fält">
+        <label class="form-label">Namn</label>
+        <input class="form-control mb-2" type="text" name="name" maxlength="60" required="required"
+               placeholder="Jul på landet" t-att-value="circle.name if circle else ''"/>
+        <label class="form-label">Vem ser delade matlistor</label>
+        <select class="form-select mb-2" name="visibility">
+            <option value="hosts">Bara värdarna</option>
+            <option value="members"
+                    t-att-selected="'selected' if circle and circle.visibility == 'members' else None">
+                Alla medlemmar
+            </option>
+        </select>
+        <label class="form-label">Slutdatum (valfritt)</label>
+        <input class="form-control mb-3" type="date" name="end_date"
+               t-att-value="circle.end_date if circle and circle.end_date else ''"/>
+    </template>
+
+    <template id="portal_food_circle_manage" name="Hantera sällskap">
+        <t t-call="portal.portal_layout">
+            <div class="mx-auto py-3" style="max-width: 40rem;">
+                <h2 t-out="circle.name"/>
+                <div t-if="saved == 'invalid'" class="alert alert-danger">Kontrollera uppgifterna.</div>
+                <div t-elif="saved" class="alert alert-success" role="status">Sparat.</div>
+
+                <h5>Bjud in</h5>
+                <p class="small text-muted">
+                    Skicka länken till dem du vill ha med. De loggar in, ber att få gå med och
+                    väntar tills du godkänner dem.
+                </p>
+                <input class="form-control mb-2" type="text" readonly="readonly"
+                       t-att-value="invite_url" onclick="this.select()"/>
+                <form t-attf-action="/my/food/circle/#{circle.id}/newlink" method="post" class="mb-4">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <button type="submit" class="btn btn-link p-0">Byt länk (den gamla slutar gälla)</button>
+                </form>
+
+                <h5>Medlemmar</h5>
+                <div t-foreach="circle.membership_ids" t-as="member" class="card mb-2">
+                    <div class="card-body d-flex justify-content-between align-items-center py-2">
+                        <div>
+                            <strong t-out="member.partner_id.name"/>
+                            <span t-if="member.partner_id.email" class="small text-muted"
+                                  t-out="member.partner_id.email"/>
+                            <div class="small">
+                                <t t-if="member.is_pending">Vill gå med</t>
+                                <t t-elif="member.is_shared">Delar sin matlista</t>
+                                <t t-else="">Delar inte</t>
+                            </div>
+                        </div>
+                        <form t-attf-action="/my/food/circle/#{circle.id}/member" method="post">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="membership_id" t-att-value="member.id"/>
+                            <button t-if="member.is_pending" type="submit" name="action" value="approve"
+                                    class="btn btn-sm btn-success me-1">Godkänn</button>
+                            <button type="submit" name="action" value="remove"
+                                    class="btn btn-sm btn-outline-danger">Ta bort</button>
+                        </form>
+                    </div>
+                </div>
+
+                <form t-attf-action="/my/food/circle/#{circle.id}/update" method="post"
+                      class="border rounded p-3 my-4">
+                    <h5>Inställningar</h5>
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <t t-call="clio_food.portal_food_circle_fields"/>
+                    <p class="small text-muted">
+                        Byter du till "Alla medlemmar" stängs all delning av, så att var och en får
+                        ta ställning på nytt.
+                    </p>
+                    <button type="submit" class="btn btn-primary w-100">Spara</button>
+                </form>
+
+                <form t-attf-action="/my/food/circle/#{circle.id}/delete" method="post"
+                      onsubmit="return confirm('Ta bort sällskapet? Det går inte att ångra.');">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <button type="submit" class="btn btn-link text-danger p-0">Ta bort sällskapet</button>
+                </form>
+                <a href="/my/food" class="btn btn-link p-0">Tillbaka</a>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_food_join" name="Gå med i sällskap">
+        <t t-call="portal.portal_layout">
+            <div class="mx-auto py-3" style="max-width: 40rem;">
+                <h2 t-out="circle.name"/>
+                <p>Värd: <t t-out="', '.join(circle.host_ids.mapped('name'))"/></p>
+                <p t-if="is_member">Du är redan med eller har redan frågat.</p>
+                <form t-else="" t-attf-action="/my/food/join/#{token}" method="post">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <p>
+                        Värden ser ditt namn och din e-postadress när du frågar. Din matlista delas
+                        inte förrän du själv slår på det.
+                    </p>
+                    <button type="submit" class="btn btn-primary w-100">Be att få gå med</button>
+                </form>
+                <a href="/my/food" class="btn btn-link p-0">Till min matlista</a>
+            </div>
+        </t>
+    </template>
+
+</odoo>

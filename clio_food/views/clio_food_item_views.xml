@@ -9,6 +9,7 @@
                 <field name="complete_name"/>
                 <field name="allergen"/>
                 <field name="synonyms" optional="show"/>
+                <field name="is_user_added" optional="show"/>
             </list>
         </field>
     </record>
@@ -18,7 +19,12 @@
         <field name="model">clio.food.item</field>
         <field name="arch" type="xml">
             <form>
+                <header>
+                    <button name="action_reviewed" type="object" string="Granskat"
+                            class="btn-primary" invisible="not is_user_added"/>
+                </header>
                 <sheet>
+                    <field name="is_user_added" invisible="1"/>
                     <group>
                         <group>
                             <field name="name"/>
@@ -84,6 +90,7 @@
         <field name="arch" type="xml">
             <search>
                 <field name="name" filter_domain="['|', ('complete_name', 'ilike', self), ('synonyms', 'ilike', self)]"/>
+                <filter name="user_added" string="Tillagda i portalen" domain="[('is_user_added', '=', True)]"/>
                 <filter name="allergens" string="Allergener" domain="[('allergen', '!=', False)]"/>
                 <filter name="archived" string="Arkiverade" domain="[('active', '=', False)]"/>
                 <separator/>

@@ -5,7 +5,7 @@ Allergier och matpreferenser på `res.partner`, med födoämnesträd och gästli
 och verksamhetsbeskrivningen `CLIO.md` (båda i Dropbox
 `Clio-projekt/Clio-Reco/`). NCC: #reco.
 
-Version 19.0.1.3.0, installerad i `smakradgivaren` 2026-12-25.
+Version 19.0.1.4.0, installerad i `smakradgivaren` 2026-12-25.
 
 ## Struktur
 
@@ -42,11 +42,21 @@ Varje medlem väljer per sällskap om namn och matlista ska synas (förval nej).
 - Synlighetsregeln finns på två ställen och måste hållas lika: record rule
   (`clio_food_rules.xml`) och `clio.food.circle._can_view_lists`.
 
+I portalen kan vem som helst skapa ett sällskap och blir då värd. Andra går med
+via `invite_token`-länken och är `is_pending` tills en värd godkänt. Väntande ser
+inget och räknas inte som medlemmar (gäller både record rules och portalrutter).
+
 ## Behörighet
 
 `group_clio_food_user` (ger även `base.group_partner_manager`) och
 `group_clio_food_manager`. `base.group_system` impliceras till manager.
 Portalen kräver ingen grupp: alla inloggade sköter sin egen kontakt.
+
+## Nya födoämnen
+
+Portalanvändare kan lägga till födoämnen (`is_user_added`); samma namn eller annat
+namn återanvänds. Utan familj träffas det inte av någon familjeallergi, så
+administratören bör gå igenom filtret "Tillagda i portalen".
 
 ## Fallgropar
 

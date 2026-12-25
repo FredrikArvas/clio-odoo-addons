@@ -33,7 +33,8 @@ class ClioFoodGuestlist(models.TransientModel):
     @api.onchange('circle_id')
     def _onchange_circle_id(self):
         if self.circle_id:
-            self.partner_ids = self.circle_id.membership_ids.partner_id
+            self.partner_ids = self.circle_id.membership_ids.filtered(
+                lambda m: not m.is_pending).partner_id
 
     @api.depends('unknown_ids')
     def _compute_unknown_count(self):
