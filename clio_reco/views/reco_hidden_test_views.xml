@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_clio_reco_hidden_test_form" model="ir.ui.view">
+        <field name="name">clio.reco.hidden.test.form</field>
+        <field name="model">clio.reco.hidden.test</field>
+        <field name="arch" type="xml">
+            <form string="Testa rådgivaren">
+                <field name="state" invisible="1"/>
+                <field name="allowed_work_ids" invisible="1"/>
+                <div invisible="state != 'draft'">
+                    <p>Välj något du redan vet att du gillar. Rådgivaren får glömma det
+                       och letar sedan — ju högre upp det hamnar, desto bättre.</p>
+                    <group>
+                        <field name="kind" widget="radio"/>
+                        <field name="work_id" options="{'no_create': True, 'no_open': True}"/>
+                    </group>
+                </div>
+                <div invisible="state != 'done'">
+                    <field name="summary" widget="text" nolabel="1"/>
+                    <field name="line_ids" readonly="1">
+                        <list decoration-success="is_top" decoration-muted="position == 0">
+                            <field name="work_id"/>
+                            <field name="verdict"/>
+                            <field name="position" optional="hide"/>
+                            <field name="popularity_position"/>
+                            <field name="liker_count" optional="show"/>
+                            <field name="is_top" optional="hide"/>
+                        </list>
+                    </field>
+                </div>
+                <footer>
+                    <button name="action_test_one" type="object" string="Göm och sök"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_test_all" type="object" string="Testa alla mina gillade"
+                            invisible="state != 'draft'"/>
+                    <button name="action_back" type="object" string="Testa igen" class="btn-primary"
+                            invisible="state != 'done'"/>
+                    <button special="cancel" string="Stäng"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_clio_reco_hidden_test" model="ir.actions.act_window">
+        <field name="name">Testa rådgivaren</field>
+        <field name="res_model">clio.reco.hidden.test</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

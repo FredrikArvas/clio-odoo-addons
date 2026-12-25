@@ -20,6 +20,7 @@ Smakrådgivaren är en familjetjänst med egen databas `smakradgivaren`
 | R6a | `models/reco_match_queue.py`, `reco_import.py` | Importtjänst + kö för oklara träffar (inget betyg skrivs förrän raden lösts) |
 | R4 | `models/reco_engine.py` + `lib/engine_core.py` | Motor: Odoo-lagret hämtar signaler (sudo), kärnan rankar deterministiskt |
 | R4 | `wizard/reco_advisor.py` + `lib/motivation.py` | Backend-wizard, AI-motivering (bara titel/genre/siffror) eller mall |
+| — | `wizard/reco_hidden_test.py` + `lib/hidden_test.py` | Gömt-bok-testet (se ADR-003) |
 | — | `lib/matching.py`, `lib/parsers.py` | Titel/författare-matchning, Goodreads (CSV + xlsx)/Notion/Bokregister-parsers (ren Python) |
 | — | `scripts/` | `normalize_sources.py` (lokalt), `setup_people.py` + `run_import.py` (odoo shell) |
 
@@ -112,3 +113,18 @@ med n/(n+10), minst 5 gemensamma. Gruppen jämförs som en samlad profil.
 Implicit läsning = 4 med vikt 0,4 (× andel/avsnitt). Explicit betyg skriver över.
 Till LLM skickas titel, upphov, genre och siffror — aldrig namn. Saknas nyckel,
 modell eller svar används mall.
+
+## ADR-003 (2026-12-25): Förtroende byggs med gömt-bok-test
+
+**Problem:** användaren kan inte avgöra om rådgivarens förslag är bra.
+
+**Valt:** dölj ett verk som den inloggade redan gillar, kör den vanliga motorn och
+visa vilken plats verket får. Samma lista jämförs med en ren "mest gillad"-lista.
+"Testa alla" ger andelen träffar bland de 8 första (tak 200 verk per körning).
+
+**Förkastat:** bok-till-bok-rekommendation ("de som gillade X gillade också …").
+Det är en annan motor än den som används, och saknar facit.
+
+**Integritet:** testet gäller alltid `env.user`, och bara verk hen själv gillat —
+annars skulle plats och antal tvillingar avslöja vad andra har läst.
+

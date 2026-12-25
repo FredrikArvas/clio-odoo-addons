@@ -174,3 +174,45 @@ class TestRecoEngine(TransactionCase):
             wizard.action_run()
         post.assert_not_called()
         self.assertIn('mall', wizard.motivation_source)
+
+    # ------------------------------------------------------------ gömt-bok-test
+
+    def test_hidden_work_found_again(self):
+        engine = self.env['clio.reco.engine'].with_user(self.anna)
+        self._rate(self.anna, [self.tip_crime], [5])
+        self.assertIn(self.tip_crime.id, engine.liked_work_ids())
+        result = engine.hidden_test([self.tip_crime.id])[0]
+        self.assertEqual(result['position'], 1)
+        self.assertEqual(result['popularity_position'], 3)  # motpolens och dramat går före
+        self.assertIsNone(result['miss_reason'])
+        # testet ändrar inget: betyget finns kvar och verket föreslås inte i vanlig körning
+        self.assertNotIn(self.tip_crime.id, self._ids(engine.recommend(self.anna)))
+
+    def test_hidden_work_nobody_else_read_is_explained(self):
+        work = self.env['clio.media.work'].create({
+            'name': 'Bara Annas', 'work_type_id': self.env.ref('clio_media.work_type_book').id})
+        self._rate(self.anna, [work], [5])
+        result = self.env['clio.reco.engine'].with_user(self.anna).hidden_test([work.id])[0]
+        self.assertIsNone(result['position'])
+        self.assertEqual(result['miss_reason'], 'unread_by_twins')
+
+    def test_hidden_test_rejects_work_not_liked_by_user(self):
+        engine = self.env['clio.reco.engine'].with_user(self.anna)
+        with self.assertRaises(UserError):
+            engine.hidden_test([self.tip_crime.id])  # tora har läst den, inte anna
+
+    def test_hidden_test_wizard(self):
+        Wizard = self.env['clio.reco.hidden.test'].with_user(self.anna)
+        wizard = Wizard.create({})
+        self.assertIn(self.read_by_anna, wizard.allowed_work_ids)
+        with self.assertRaises(UserError):
+            wizard.action_test_one()
+        wizard.work_id = self.read_by_anna
+        wizard.action_test_one()
+        self.assertEqual(wizard.state, 'done')
+        self.assertTrue(wizard.line_ids.is_top)
+        self.assertIn('1 av 1', wizard.summary)
+        wizard.action_back()
+        wizard.action_test_all()
+        self.assertEqual(len(wizard.line_ids), len(wizard.allowed_work_ids))
+
