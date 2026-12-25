@@ -96,11 +96,12 @@ class RecoImport(models.AbstractModel):
         written = {'reading': 0, 'rating': 0}
         reading_model = self.env['clio.reco.reading'].with_context(**NOLOG)
         date_read = entry.get('date_read') or False
-        reading = reading_model.search([
-            ('user_id', '=', user.id), ('work_id', '=', work.id), ('date_read', '=', date_read),
-        ], limit=1)
+        reading = self._find_reading(reading_model, user, work, date_read)
+        status = entry.get('status') or 'read'
+        if reading and reading.is_read and status == 'to-read':
+            status = reading.status  # en läst bok blir aldrig "vill läsa" igen
         vals = {
-            'status': entry.get('status') or 'read',
+            'status': status,
             'date_added': entry.get('date_added') or False,
             'source': entry.get('source') or 'manual',
             'format': entry.get('format') or 'unknown',
@@ -108,6 +109,8 @@ class RecoImport(models.AbstractModel):
         if entry.get('progress') is not None:
             vals['progress'] = entry['progress']
         if reading:
+            if date_read and not reading.date_read:
+                vals['date_read'] = date_read
             reading.write(vals)
         else:
             reading_model.create(dict(vals, user_id=user.id, work_id=work.id, date_read=date_read))
@@ -115,6 +118,22 @@ class RecoImport(models.AbstractModel):
         if entry.get('rating'):
             written['rating'] = self._write_rating(user, work, entry)
         return written
+
+    @api.model
+    def _find_reading(self, reading_model, user, work, date_read):
+        """Befintlig läsning att uppdatera i stället för att skapa en dubblett.
+
+        Samma datum matchar alltid. Annars: en källa med datum fyller i en
+        odaterad läsning, och en källa utan datum uppdaterar den senaste
+        läsningen. Två olika datum är två läsningar (omläsning).
+        """
+        base = [('user_id', '=', user.id), ('work_id', '=', work.id)]
+        reading = reading_model.search(base + [('date_read', '=', date_read)], limit=1)
+        if reading:
+            return reading
+        if date_read:
+            return reading_model.search(base + [('date_read', '=', False)], limit=1)
+        return reading_model.search(base, order='date_read desc', limit=1)
 
     @api.model
     def _write_rating(self, user, work, entry):

@@ -91,6 +91,46 @@ def test_goodreads_rows_with_shifted_columns():
     assert entries[2]['status'] == 'to-read'
 
 
+_CSV_HEAD = ('profil;goodreads_user_id;book_id;titel;forfattare;isbn;isbn13;betyg;snittbetyg;'
+             'sidor;utgivningsar;datum_last;datum_tillagd;hyllor;recension;url')
+
+
+def _write_csv(path, *rows):
+    path.write_text('\n'.join((_CSV_HEAD,) + rows) + '\n', encoding='utf-8')
+
+
+def test_goodreads_csv_all_file_uses_read_file_as_shelf(tmp_path):
+    _write_csv(tmp_path / 'goodreads_bo_all.csv',
+               'bo;1;11;Läst bok;Ek, Erik;;9789100000001;4;4.1;300;2001;Mar 03, 2024;Feb 01, 2024;;;',
+               'bo;1;12;Önskebok;Berg, Bo;9100000002;;;3.9;200;2010;;Jan 02, 2025;;;',
+               'bo;1;13;Odaterad läst;Ek, Erik;;;;3.5;;;;Jan 05, 2025;;;')
+    _write_csv(tmp_path / 'goodreads_bo_read.csv',
+               'bo;1;11;Läst bok;Ek, Erik;;9789100000001;4;4.1;300;2001;Mar 03, 2024;Feb 01, 2024;;;',
+               'bo;1;13;Odaterad läst;Ek, Erik;;;;3.5;;;;Jan 05, 2025;;;')
+    works, entries = parsers.read_goodreads_csv(tmp_path, 'bo', 'Bo')
+    by_title = {e['title']: e for e in entries}
+    assert by_title['Läst bok']['status'] == 'read' and by_title['Läst bok']['rating'] == 4
+    assert by_title['Läst bok']['date_read'] == '2024-03-03'
+    assert by_title['Önskebok']['status'] == 'to-read' and by_title['Önskebok']['rating'] is None
+    assert by_title['Odaterad läst']['status'] == 'read'
+    assert by_title['Läst bok']['author'] == 'Erik Ek' and by_title['Läst bok']['external_id'] == '11'
+    isbns = {w['title']: w['isbn'] for w in works}
+    assert isbns == {'Läst bok': '9789100000001', 'Önskebok': '9100000002', 'Odaterad läst': None}
+
+
+def test_goodreads_csv_read_file_alone_means_all_read(tmp_path):
+    _write_csv(tmp_path / 'goodreads_cid_read.csv',
+               'cid;2;21;Bok utan betyg;Ek, Erik;;;;3.0;;;;;;;')
+    _works, entries = parsers.read_goodreads_csv(tmp_path, 'cid', 'Cid')
+    assert [(e['title'], e['status'], e['rating']) for e in entries] == [('Bok utan betyg', 'read', None)]
+
+
+def test_goodreads_csv_missing_files_raise(tmp_path):
+    import pytest
+    with pytest.raises(FileNotFoundError):
+        parsers.read_goodreads_csv(tmp_path, 'saknas', 'Saknas')
+
+
 def test_parse_date_formats():
     assert parsers.parse_date('Jul 21, 2020') == '2020-07-21'
     assert parsers.parse_date('17 mars 2026') == '2026-03-17'
