@@ -7,6 +7,7 @@
     "license":     "LGPL-3",
     "website": "https://github.com/FredrikArvas/clio-odoo-addons/tree/19.0/gsf_jubileum",
     "depends":     ["base", "mail", "web", "portal", "website", "property_mgmt"],
+    "external_dependencies": {"python": ["numpy"]},
     "data": [
         "security/security.xml",
         "security/ir.model.access.csv",
