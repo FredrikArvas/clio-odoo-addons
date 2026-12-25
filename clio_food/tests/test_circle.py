@@ -138,6 +138,15 @@ class TestCircle(HttpCase):
         self.assertIn('Delar inte: Mats Medlem', page.text)
         self.assertEqual(self._get(self.ute, url).status_code, 404)
 
+    def test_onboarding_is_open_until_the_list_is_used(self):
+        new = new_test_user(self.env, login='circle.ny', password=PASSWORD,
+                            groups='base.group_portal')
+        opened = re.compile(r'<details[^>]*o_food_onboarding[^>]*\bopen=')
+        self.assertRegex(self._get(new, '/my/food').text, opened)
+        page = self._get(self.med, '/my/food').text
+        self.assertIn('Så här fungerar det', page)
+        self.assertNotRegex(page, opened)
+
     def test_portal_cannot_share_for_someone_else(self):
         self.authenticate(self.tyst.login, PASSWORD)
         token = re.search(r'name="csrf_token" value="([^"]+)"',
