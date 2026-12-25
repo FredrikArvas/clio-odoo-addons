@@ -106,6 +106,12 @@ class TestRecoPortal(HttpCase):
         self.assertNotIn('Redan läst av Anna', text)
         self.assertIn('smaktvilling', text)
 
+    def test_twin_name_shown_only_when_allowed(self):
+        self._login(self.anna)
+        self.assertNotIn('Gillad av', self._run())
+        self.tora.reco_show_as_twin = True
+        self.assertRegex(self._run(), r'Gillad av\s+Tora Testsson')
+
     def test_outsider_id_in_form_is_ignored(self):
         self._login(self.anna)
         text = self._run(person=str(self.ute.id))

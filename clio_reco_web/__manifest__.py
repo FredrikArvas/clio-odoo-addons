@@ -1,6 +1,6 @@
 {
     'name': 'Clio Reco — Portal',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'summary': 'Smakrådgivaren i portalen: förslag på nästa bok för inloggade i samma smakgrupp',
     'author': 'Arvas International AB',
     'website': 'https://github.com/FredrikArvas/clio-odoo-addons/tree/19.0/clio_reco_web',
