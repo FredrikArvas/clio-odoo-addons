@@ -40,4 +40,18 @@
         <field name="domain_force">[('create_uid', '=', user.id)]</field>
     </record>
 
+    <record id="rule_clio_reco_hidden_test_own" model="ir.rule">
+        <field name="name">Clio Reco Hidden Test — egna körningar</field>
+        <field name="model_id" ref="model_clio_reco_hidden_test"/>
+        <field name="groups" eval="[Command.link(ref('group_clio_reco_curator'))]"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_clio_reco_hidden_test_line_own" model="ir.rule">
+        <field name="name">Clio Reco Hidden Test Line — egna rader</field>
+        <field name="model_id" ref="model_clio_reco_hidden_test_line"/>
+        <field name="groups" eval="[Command.link(ref('group_clio_reco_curator'))]"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
 </odoo>

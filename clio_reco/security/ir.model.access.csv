@@ -16,3 +16,5 @@ access_clio_reco_person_map_manager,clio.reco.person.map manager,model_clio_reco
 access_clio_reco_match_queue_manager,clio.reco.match.queue manager,model_clio_reco_match_queue,group_clio_reco_manager,1,1,1,1
 access_clio_reco_advisor_curator,clio.reco.advisor kurator,model_clio_reco_advisor,group_clio_reco_curator,1,1,1,1
 access_clio_reco_advisor_line_curator,clio.reco.advisor.line kurator,model_clio_reco_advisor_line,group_clio_reco_curator,1,1,1,1
+access_clio_reco_hidden_test_curator,clio.reco.hidden.test kurator,model_clio_reco_hidden_test,group_clio_reco_curator,1,1,1,1
+access_clio_reco_hidden_test_line_curator,clio.reco.hidden.test.line kurator,model_clio_reco_hidden_test_line,group_clio_reco_curator,1,1,1,1

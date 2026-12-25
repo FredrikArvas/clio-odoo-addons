@@ -31,6 +31,12 @@
         action="action_clio_reco_advisor"
         sequence="1"/>
 
+    <menuitem id="menu_clio_reco_hidden_test"
+        name="Testa rådgivaren"
+        parent="menu_clio_reco_root"
+        action="action_clio_reco_hidden_test"
+        sequence="2"/>
+
     <menuitem id="menu_clio_reco_reading"
         name="Läsningar"
         parent="menu_clio_reco_root"

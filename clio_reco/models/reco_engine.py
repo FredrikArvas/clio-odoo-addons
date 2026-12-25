@@ -1,11 +1,12 @@
 """Odoo-lager runt lib.engine_core: hämtar signaler (sudo), filtrerar
 kandidater och returnerar rena siffror. Inga råbetyg lämnar motorn."""
 import logging
+from dataclasses import replace
 
 from odoo import api, models
 from odoo.exceptions import AccessError, UserError
 
-from ..lib import engine_core
+from ..lib import engine_core, hidden_test
 from .reco_reading import READ_STATUSES
 
 _logger = logging.getLogger(__name__)
@@ -33,7 +34,7 @@ class RecoEngine(models.AbstractModel):
         contexts = contexts or self._default_contexts(kind)
         if any(c.is_sensitive for c in contexts):
             raise UserError('Känsliga sammanhang ingår aldrig i smakjämförelsen.')
-        types = self.env['clio.media.work.type'].search([('code', 'in', WORK_TYPE_CODES[kind])])
+        types = self._types(kind)
 
         others = self.env['clio.reco.group']._comparable_users(persons) - persons
         everyone = persons | others
@@ -56,6 +57,65 @@ class RecoEngine(models.AbstractModel):
                 'group_signals': sum(len(signals.get(p, {})) for p in persons.ids),
             },
         }
+
+    # ------------------------------------------------------------ gömt-bok-test
+
+    @api.model
+    def liked_work_ids(self, kind='book'):
+        """Verk som den inloggade har gillat (betyg ≥ 4) eller läst utan betyg."""
+        types = self._types(kind)
+        signals = self._signals(self.env.user, self._default_contexts(kind), types)
+        return sorted(engine_core.liked_set(signals[self.env.user.id]))
+
+    @api.model
+    def hidden_test(self, work_ids, kind='book'):
+        """Göm ett verk i taget och sök efter det.
+
+        Gäller alltid bara den inloggade: testet ska inte kunna avslöja vad
+        någon annan har läst. Returnerar en dict per verk med plats i motorns
+        rankning och i en ren popularitetslista (None = hittades inte).
+        """
+        person = self.env.user
+        if set(work_ids) - set(self.liked_work_ids(kind)):
+            raise UserError('Du kan bara testa verk som du själv har gillat.')
+        types = self._types(kind)
+        others = self.env['clio.reco.group']._comparable_users(person) - person
+        signals = self._signals(person | others, self._default_contexts(kind), types)
+        read_by, wished_by = self._group_reading_state(person, types, signals)
+        works = self.env['clio.media.work'].sudo().browse(
+            sorted({w for per_work in signals.values() for w in per_work}))
+        genres_by_work = self._genres_by_work(works)
+        params = self._params(None)
+        return [self._hide_and_seek(work_id, person, others, signals, types, read_by,
+                                    wished_by, genres_by_work, params)
+                for work_id in work_ids]
+
+    def _hide_and_seek(self, work_id, person, others, signals, types, read_by,
+                       wished_by, genres_by_work, params):
+        masked = hidden_test.hide_work(signals, person.ids, work_id)
+        read = {w: n for w, n in read_by.items() if w != work_id}
+        twins = engine_core.find_twins(masked, person.ids, others.ids, params)
+        candidates = self._candidates(twins, masked, types, None, read, 'none', 0)
+        recs = engine_core.rank(
+            masked, person.ids, twins, candidates.ids, genres_by_work,
+            replace(params, limit=max(1, len(candidates))),
+            wished=set(wished_by) - {work_id})
+        ranked = [r.work for r in recs]
+        position = hidden_test.position_of(ranked, work_id)
+        popular = hidden_test.popularity_order(masked, others.ids, set(read))
+        hit = recs[position - 1] if position else None
+        return {
+            'work_id': work_id,
+            'position': position,
+            'ranked': len(ranked),
+            'popularity_position': hidden_test.position_of(popular, work_id),
+            'liker_count': hit.liker_count if hit else 0,
+            'miss_reason': None if position else hidden_test.miss_reason(masked, twins, work_id),
+        }
+
+    @api.model
+    def _types(self, kind):
+        return self.env['clio.media.work.type'].search([('code', 'in', WORK_TYPE_CODES[kind])])
 
     # ------------------------------------------------------------ behörighet
 
