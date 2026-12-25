@@ -1,0 +1,58 @@
+# clio_food_recipe — CLAUDE.md
+
+Recept med ingredienser kopplade till födoämnesträdet i `clio_food`, omdömen och
+"Vad kan jag laga?" (Odoo 19). Installeras i databasen `smakradgivaren`.
+Plan: `PLAN_clio_food_v1.md` (Dropbox `Clio-projekt/Clio-Reco/`). NCC: #reco.
+
+## Struktur
+
+| Del | Fil |
+|---|---|
+| Recept, ingrediensrader, omdömen | `models/clio_food_recipe.py` |
+| Sammansatta födoämnen (`contains_ids`) | `models/clio_food_item.py` |
+| "Vad kan jag laga?" | `wizard/clio_food_recipe_choose.py` |
+| Tolkning och matchning av text (ren Python) | `lib/ingredients.py` |
+| Bedömning mot gästernas regler (ren Python) | `lib/evaluate.py` |
+| Extra födoämnen för recept (noupdate) | `data/clio_food_item_data.xml` |
+
+## Regler som inte får brytas
+
+- Ett recept utan kontrollerade ingredienser hamnar aldrig under "Inget registrerat krockar".
+- Ändrad text eller ändrade rader tar bort kontrollen.
+- Matchningen är förslag. Hellre en träff för mycket än en för lite.
+- En ingrediens som är en hel familj ("nötter") ger "Kontrollera först" för den som
+  inte tål något i familjen.
+- Gäster vars lista inte syns eller inte är bekräftad visas som okända.
+
+## Begränsningar
+
+- En rad där bara en del av innehållet känns igen ("pestosås med vitlök") ser löst
+  ut. Därför krävs att en människa kontrollerar listan.
+- `contains_ids` används bara för recept, inte i gästlistan.
+- Ingen portalvy: omdömen registreras i backend.
+
+## Tester
+
+```powershell
+python -m pytest clio_food_recipe/tests_lib -c clio_food_recipe/tests_lib/pytest.ini
+```
+Odoo-tester körs i en engångsdatabas, se `../clio_food/CLAUDE.md`. Välj lediga portar
+(`--http-port`, `--gevent-port`); andra sessioner kan testa samtidigt.
+
+## Deploy
+
+Endast `smakradgivaren`: merge till `19.0`, `git pull` på servern, `pg_dump` till `/tmp`,
+`-i clio_food_recipe` första gången (därefter `-u`), omstart av `odoo19-odoo-1`.
+
+## ADR-001 (2026-12-25): egen modul, klistrad text i stället för val för hand
+
+**Problem:** hur får recepten ingredienser som går att jämföra med gästernas listor?
+
+**Valt:** användaren klistrar in listan, raderna matchas lokalt mot födoämnenas namn
+och andra namn, och en människa bekräftar.
+
+**Förkastat:** att välja varje ingrediens för hand (för arbetsamt för att bli gjort)
+och AI-tolkning (onödigt i första steget, plan steg 4). `clio.media.work` återanvänds
+inte: omdömena där hör till användare och recept behöver ingredienser.
+
+**Påverkan:** ny modul, ett tillagt fält på `clio.food.item`. Inga ändringar i `clio_food`.

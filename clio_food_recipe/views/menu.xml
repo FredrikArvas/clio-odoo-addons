@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_clio_food_recipe"
+        name="Recept"
+        parent="clio_food.menu_clio_food_root"
+        action="action_clio_food_recipe"
+        sequence="4"/>
+
+    <menuitem id="menu_clio_food_recipe_choose"
+        name="Vad kan jag laga?"
+        parent="clio_food.menu_clio_food_root"
+        action="action_clio_food_recipe_choose"
+        sequence="5"/>
+
+</odoo>

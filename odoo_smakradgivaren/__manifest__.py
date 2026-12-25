@@ -23,6 +23,7 @@ inga personuppgifter finns i den här modulen.
     'depends': [
         'clio_reco',   # Smakrådgivaren: betyg, läsningar, grupper, motor och wizard
         'clio_food',   # Matpreferenser och gästlista
+        'clio_food_recipe',  # Recept och vad kan jag laga
         'web',         # Odoo webbklient (explicit beroende)
     ],
     'post_init_hook': 'post_init_hook',

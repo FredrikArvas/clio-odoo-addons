@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <!-- Ord som ofta står i recept men saknas i startlistan, och sammansatta födoämnen. -->
+
+    <record id="item_parmesan" model="clio.food.item">
+        <field name="name">Parmesan</field>
+        <field name="parent_id" ref="clio_food.item_cheese"/>
+        <field name="allergen">milk</field>
+    </record>
+
+    <record id="item_flour" model="clio.food.item">
+        <field name="name">Mjöl</field>
+        <field name="parent_id" ref="clio_food.item_wheat"/>
+        <field name="allergen">gluten</field>
+    </record>
+
+    <record id="item_pasta" model="clio.food.item">
+        <field name="name">Pasta</field>
+        <field name="parent_id" ref="clio_food.item_wheat"/>
+        <field name="allergen">gluten</field>
+        <field name="synonyms">spaghetti, lasagne, ströbröd, couscous, bulgur</field>
+    </record>
+
+    <record id="item_bacon" model="clio.food.item">
+        <field name="name">Bacon</field>
+        <field name="parent_id" ref="clio_food.item_pork"/>
+        <field name="synonyms">skinka, pancetta, sidfläsk</field>
+    </record>
+
+    <record id="item_pesto" model="clio.food.item">
+        <field name="name">Pesto</field>
+        <field name="contains_ids" eval="[Command.set([ref('clio_food.item_cheese'), ref('clio_food.item_nuts')])]"/>
+    </record>
+
+    <record id="item_mayonnaise" model="clio.food.item">
+        <field name="name">Majonnäs</field>
+        <field name="contains_ids" eval="[Command.set([ref('clio_food.item_eggs'), ref('clio_food.item_mustard')])]"/>
+    </record>
+
+    <record id="item_worcestershire" model="clio.food.item">
+        <field name="name">Worcestershiresås</field>
+        <field name="synonyms">worcestersås</field>
+        <field name="contains_ids" eval="[Command.set([ref('clio_food.item_fish')])]"/>
+    </record>
+
+    <!-- Laktos finns i grädde, ost, smör och yoghurt. -->
+    <function model="clio.food.item" name="write">
+        <value model="clio.food.item" eval="[ref('clio_food.item_cream'), ref('clio_food.item_cheese'),
+                                             ref('clio_food.item_butter'), ref('clio_food.item_yoghurt')]"/>
+        <value model="clio.food.item" eval="{'contains_ids': [Command.link(ref('clio_food.item_lactose'))]}"/>
+    </function>
+
+</odoo>
