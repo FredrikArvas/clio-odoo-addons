@@ -61,6 +61,8 @@
 
     <record id="action_clio_reco_advisor" model="ir.actions.act_window">
         <field name="name">Smakrådgivare</field>
+        <!-- Förifyllt: knappen till testet sparar formuläret, och Personer är obligatoriskt. -->
+        <field name="context">{'default_person_ids': [uid]}</field>
         <field name="res_model">clio.reco.advisor</field>
         <field name="view_mode">form</field>
         <field name="target">new</field>
