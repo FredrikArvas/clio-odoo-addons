@@ -1,6 +1,6 @@
 {
     'name': 'Clio Reco — Rekommendationer',
-    'version': '19.0.3.1.0',
+    'version': '19.0.3.2.0',
     'summary': 'Betyg, läsningar, smakgrupper och smakrådgivare (smaktvillingar) för böcker och film',
     'author': 'Arvas International AB',
     'website': 'https://github.com/FredrikArvas/clio-odoo-addons/tree/19.0/clio_reco',
@@ -21,8 +21,8 @@
         'views/reco_group_views.xml',
         'views/reco_person_map_views.xml',
         'views/reco_match_queue_views.xml',
-        'views/reco_advisor_wizard_views.xml',
         'views/reco_hidden_test_views.xml',
+        'views/reco_advisor_wizard_views.xml',
         'views/menu.xml',
         'data/reco_context_seed.xml',
         'data/reco_book_film_context_data.xml',
