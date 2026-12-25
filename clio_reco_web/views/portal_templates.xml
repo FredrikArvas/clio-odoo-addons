@@ -21,7 +21,7 @@
                     Du tillhör ingen smakgrupp än. Be den som förvaltar tjänsten lägga till dig.
                 </div>
 
-                <form t-if="members" action="/my/reco" method="post" class="mb-4">
+                <form t-if="members" action="/my/reco" method="post" class="mb-4 o_reco_form">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                     <fieldset class="mb-3">
                         <legend class="h5">Vilka ska läsa?</legend>
@@ -52,6 +52,10 @@
                         </label>
                     </div>
                     <button type="submit" class="btn btn-primary w-100">Ge förslag</button>
+                    <div class="o_reco_wait d-none text-center mt-3" role="status">
+                        <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"/>
+                        Letar förslag… det kan ta upp till en halv minut.
+                    </div>
                 </form>
 
                 <div t-if="recommendations is not None and not recommendations" class="alert alert-info">

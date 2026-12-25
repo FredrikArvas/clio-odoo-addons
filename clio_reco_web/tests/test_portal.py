@@ -89,6 +89,16 @@ class TestRecoPortal(HttpCase):
         self.assertNotIn('Ute Utomstående', text)
         self.assertNotIn('Maskin Testsson', text)
 
+    def test_form_has_waiting_notice_and_script(self):
+        self._login(self.anna)
+        text = self.url_open('/my/reco').text
+        self.assertIn('o_reco_form', text)
+        self.assertIn('o_reco_wait d-none', text)
+        bundle = re.search(r'src="(/web/assets/[^"]*assets_frontend[^"]*\.js)"', text).group(1)
+        lazy = re.search(r'data-src="(/web/assets/[^"]+\.js)"', text)
+        scripts = self.url_open(bundle).text + (self.url_open(lazy.group(1)).text if lazy else '')
+        self.assertIn('o_reco_wait', scripts)
+
     def test_recommendation_for_self(self):
         self._login(self.anna)
         text = self._run()
