@@ -76,7 +76,11 @@ installerad), annars saknas tabeller/kolumner i den databas som inte uppgraderat
 befintliga betyg och verk ändras inte. Backup före uppgradering.
 
 **Status 2026-12-24:** deployad och importerad i `examensbyran` (19.0.3.0.0).
-`examensbyran_t3` är raderad; i dag är `examensbyran` enda databasen med `clio_reco`.
+`examensbyran_t3` är raderad.
+
+**Status 2026-12-25:** egen databas `smakradgivaren` (https://smakradgivaren.arvas.international)
+med samma import. Databaser med `clio_reco`: **`examensbyran` och `smakradgivaren`** — båda
+måste få `-u clio_reco` vid deploy. `smakradgivaren` ingår i `ROTATE_DATABASES_19`.
 LLM-nyckeln kommer från `ANTHROPIC_API_KEY` i `/opt/odoo19/.env` (env_file i compose);
 byte kräver `docker compose up -d` i `/opt/odoo19`.
 
