@@ -5,7 +5,7 @@ Allergier och matpreferenser på `res.partner`, med födoämnesträd och gästli
 och verksamhetsbeskrivningen `CLIO.md` (båda i Dropbox
 `Clio-projekt/Clio-Reco/`). NCC: #reco.
 
-Version 19.0.1.2.0, installerad i `smakradgivaren` 2026-12-25.
+Version 19.0.1.3.0, installerad i `smakradgivaren` 2026-12-25.
 
 ## Struktur
 

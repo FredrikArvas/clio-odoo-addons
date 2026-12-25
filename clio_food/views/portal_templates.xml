@@ -14,8 +14,44 @@
                 <h2>Min matlista</h2>
                 <p class="text-muted">
                     Uppgifterna används för att veta vad vi kan servera dig. Du och de som
-                    förvaltar tjänsten ser dem. Du kan ändra eller ta bort dem när du vill.
+                    förvaltar tjänsten ser dem, och de sällskap du själv väljer att dela med.
+                    Du kan ändra eller ta bort dem när du vill.
                 </p>
+
+                <!-- Öppen första gången, sedan hopfälld men alltid nåbar. -->
+                <details class="border rounded p-3 mb-3 o_food_onboarding"
+                         t-att-open="'open' if not preferences and not confirmed_date else None">
+                    <summary class="fw-bold">Så här fungerar det</summary>
+                    <ol class="mt-3 mb-2">
+                        <li class="mb-2">
+                            <strong>Lägg till det som gäller dig</strong> under "Lägg till eller ändra".
+                            Välj ett födoämne eller en hel familj, till exempel Nötter.
+                        </li>
+                        <li class="mb-2">
+                            <strong>Välj nivå:</strong>
+                            <ul>
+                                <li>Allergi, Intolerans eller Äter inte: det serveras inte till dig.</li>
+                                <li>Ogillar: undviks helst.</li>
+                                <li>Tål (undantag): går bra trots en regel för familjen, till exempel
+                                    Mandel när du har Nötter.</li>
+                                <li>Gillar: tips till den som lagar.</li>
+                            </ul>
+                        </li>
+                        <li class="mb-2">
+                            <strong>Tryck "Listan stämmer i dag"</strong>, även om du inte har något
+                            att lägga till. Annars vet värden inte om du saknar allergier eller bara
+                            inte har svarat.
+                        </li>
+                        <li>
+                            <strong>Dela med dina sällskap</strong> om du vill. Inget delas förrän du
+                            själv slår på det, ett sällskap i taget. Vid varje sällskap står vem som
+                            då får se ditt namn och din lista, och du kan sluta dela när du vill.
+                        </li>
+                    </ol>
+                    <div class="small text-muted">
+                        Vid svår allergi: säg det även till den som lagar maten.
+                    </div>
+                </details>
 
                 <div t-if="saved == 'invalid'" class="alert alert-danger" role="alert">
                     Välj både födoämne och nivå.
