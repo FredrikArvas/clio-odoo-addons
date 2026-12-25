@@ -52,6 +52,7 @@
                             invisible="state != 'done'"/>
                     <button name="action_export_html" type="object" string="Exportera HTML"
                             invisible="state != 'done'"/>
+                    <button name="%(action_clio_reco_hidden_test)d" type="action" string="Testa rådgivaren"/>
                     <button special="cancel" string="Stäng"/>
                 </footer>
             </form>
