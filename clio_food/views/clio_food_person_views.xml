@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Egna vyer för Mat-menyn. priority 99: kontaktappens vyer förblir standard. -->
+    <record id="view_clio_food_person_list" model="ir.ui.view">
+        <field name="name">res.partner.list.clio.food</field>
+        <field name="model">res.partner</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list string="Personer">
+                <field name="name"/>
+                <field name="email" optional="show"/>
+                <field name="food_confirmed_date"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_clio_food_person_form" model="ir.ui.view">
+        <field name="name">res.partner.form.clio.food</field>
+        <field name="model">res.partner</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <form string="Person">
+                <header>
+                    <button name="action_food_confirm" type="object" string="Bekräftat i dag"
+                            class="btn-primary"/>
+                    <button name="action_food_clear" type="object" string="Ta bort matuppgifter"
+                            confirm="Alla matuppgifter om personen tas bort, även historiken. Det går inte att ångra."/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" placeholder="Namn" required="1"/>
+                            <field name="email" widget="email"/>
+                            <field name="phone" widget="phone"/>
+                        </group>
+                        <group>
+                            <field name="food_confirmed_date" readonly="1"/>
+                        </group>
+                    </group>
+                    <separator string="Matpreferenser"/>
+                    <field name="food_preference_ids">
+                        <list editable="bottom"
+                              decoration-danger="level in ('allergy', 'intolerance', 'avoid')"
+                              decoration-warning="level == 'dislike'"
+                              decoration-success="level in ('like', 'ok')">
+                            <field name="item_id" options="{'no_create': True}"/>
+                            <field name="level"/>
+                            <field name="source"/>
+                            <field name="note"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_clio_food_person_kanban" model="ir.ui.view">
+        <field name="name">res.partner.kanban.clio.food</field>
+        <field name="model">res.partner</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <templates>
+                    <t t-name="card">
+                        <field name="name" class="fw-bold"/>
+                        <field name="email"/>
+                        <field name="food_confirmed_date"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_clio_food_person_search" model="ir.ui.view">
+        <field name="name">res.partner.search.clio.food</field>
+        <field name="model">res.partner</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="has_food" string="Har matuppgifter"
+                        domain="['|', ('food_preference_ids', '!=', False), ('food_confirmed_date', '!=', False)]"/>
+                <filter name="unconfirmed" string="Obekräftade"
+                        domain="[('food_confirmed_date', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_clio_food_person" model="ir.actions.act_window">
+        <field name="name">Personer</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="domain">[('is_company', '=', False), ('type', '=', 'contact')]</field>
+        <field name="context">{'default_is_company': False}</field>
+        <field name="search_view_id" ref="view_clio_food_person_search"/>
+        <field name="view_ids" eval="[
+            Command.clear(),
+            Command.create({'view_mode': 'list', 'view_id': ref('view_clio_food_person_list')}),
+            Command.create({'view_mode': 'kanban', 'view_id': ref('view_clio_food_person_kanban')}),
+            Command.create({'view_mode': 'form', 'view_id': ref('view_clio_food_person_form')}),
+        ]"/>
+    </record>
+
+</odoo>

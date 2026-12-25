@@ -5,7 +5,7 @@
         <field name="name">Matpreferenser</field>
     </record>
 
-    <!-- Ingen användare får grupperna automatiskt: uppgifterna är hälsouppgifter. -->
+    <!-- Uppgifterna är hälsouppgifter: bara systemadministratörer får grupperna automatiskt. -->
     <record id="group_clio_food_user" model="res.groups">
         <field name="name">Användare</field>
         <field name="privilege_id" ref="privilege_clio_food"/>
@@ -17,6 +17,9 @@
         <field name="name">Administratör</field>
         <field name="privilege_id" ref="privilege_clio_food"/>
         <field name="implied_ids" eval="[Command.link(ref('group_clio_food_user'))]"/>
+    </record>
+    <record id="base.group_system" model="res.groups">
+        <field name="implied_ids" eval="[Command.link(ref('clio_food.group_clio_food_manager'))]"/>
     </record>
 
 </odoo>
