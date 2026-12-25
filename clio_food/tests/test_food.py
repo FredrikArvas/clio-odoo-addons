@@ -84,6 +84,14 @@ class TestClioFood(TransactionCase):
             active_model='res.partner', active_ids=self.anna.ids).create({})
         self.assertEqual(wizard.partner_ids, self.anna)
 
+    def test_system_admin_gets_manager_group(self):
+        admin = new_test_user(self.env, login='food.admin', groups='base.group_system')
+        self.assertTrue(admin.has_group('clio_food.group_clio_food_manager'))
+
+    def test_first_menu_is_a_list(self):
+        first = self.env.ref('clio_food.menu_clio_food_root').child_id.sorted('sequence')[0]
+        self.assertEqual(first.action, self.env.ref('clio_food.action_clio_food_person'))
+
     def test_outsider_cannot_read_food_data(self):
         preference = self._prefer(self.anna, self.nuts, 'allergy')
         with self.assertRaises(AccessError):

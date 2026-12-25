@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="portal_my_home_food" name="Min matlista på /my"
+              inherit_id="portal.portal_my_home" priority="31">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
+            <a href="/my/food" class="btn btn-outline-primary w-100 mb-3">Min matlista</a>
+        </xpath>
+    </template>
+
+    <template id="portal_food" name="Min matlista">
+        <t t-call="portal.portal_layout">
+            <div class="mx-auto py-3" style="max-width: 40rem;">
+                <h2>Min matlista</h2>
+                <p class="text-muted">
+                    Uppgifterna används för att veta vad vi kan servera dig. Du och de som
+                    förvaltar tjänsten ser dem. Du kan ändra eller ta bort dem när du vill.
+                </p>
+
+                <div t-if="saved == 'invalid'" class="alert alert-danger" role="alert">
+                    Välj både födoämne och nivå.
+                </div>
+                <div t-elif="saved" class="alert alert-success" role="status">Sparat.</div>
+
+                <div t-if="not preferences" class="alert alert-info">Du har inga rader än.</div>
+                <div t-foreach="preferences" t-as="preference" class="card mb-2 o_food_row">
+                    <div class="card-body d-flex justify-content-between align-items-center py-2">
+                        <div>
+                            <strong t-out="preference.item_id.complete_name"/>:
+                            <t t-out="level_labels[preference.level]"/>
+                            <div t-if="preference.note" class="small text-muted" t-out="preference.note"/>
+                        </div>
+                        <form action="/my/food/delete" method="post">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="preference_id" t-att-value="preference.id"/>
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Ta bort</button>
+                        </form>
+                    </div>
+                </div>
+
+                <form action="/my/food/add" method="post" class="border rounded p-3 my-4">
+                    <h5>Lägg till eller ändra</h5>
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <label class="form-label" for="item_id">Födoämne</label>
+                    <select class="form-select mb-2" name="item_id" id="item_id" required="required">
+                        <option value="">Välj…</option>
+                        <option t-foreach="items" t-as="item" t-att-value="item.id"
+                                t-out="item.complete_name"/>
+                    </select>
+                    <label class="form-label" for="level">Nivå</label>
+                    <select class="form-select mb-2" name="level" id="level" required="required">
+                        <option value="">Välj…</option>
+                        <option t-foreach="levels" t-as="level" t-att-value="level[0]"
+                                t-out="level[1]"/>
+                    </select>
+                    <label class="form-label" for="note">Anteckning (valfri)</label>
+                    <input class="form-control mb-3" type="text" name="note" id="note" maxlength="200"/>
+                    <button type="submit" class="btn btn-primary w-100">Spara</button>
+                </form>
+
+                <p>
+                    <t t-if="confirmed_date">Senast bekräftad <span t-out="confirmed_date"/>.</t>
+                    <t t-else="">Du har inte bekräftat listan än.</t>
+                </p>
+                <form action="/my/food/confirm" method="post" class="mb-3">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <button type="submit" class="btn btn-success w-100">
+                        Listan stämmer i dag
+                    </button>
+                </form>
+                <form action="/my/food/clear" method="post"
+                      onsubmit="return confirm('Ta bort alla dina matuppgifter? Det går inte att ångra.');">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <button type="submit" class="btn btn-link text-danger p-0">
+                        Ta bort alla mina matuppgifter
+                    </button>
+                </form>
+            </div>
+        </t>
+    </template>
+
+</odoo>

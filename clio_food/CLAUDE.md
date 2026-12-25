@@ -12,6 +12,8 @@ Allergier och matpreferenser på `res.partner`, med födoämnesträd och gästli
 | Preferensrad (person + födoämne + nivå) | `models/clio_food_preference.py` |
 | Fält och knappar på kontakten | `models/res_partner.py` |
 | Gästlista | `wizard/clio_food_guestlist.py` |
+| Personlista (Mat → Personer) | `views/clio_food_person_views.xml` |
+| Portal `/my/food` (egen lista) | `controllers/portal.py`, `views/portal_templates.xml` |
 | Arvsregeln (ren Python) | `lib/resolve.py` |
 
 ## Regler som inte får brytas
@@ -20,8 +22,11 @@ Allergier och matpreferenser på `res.partner`, med födoämnesträd och gästli
 - En uteslutande regel längre upp i trädet hävs **bara** av "Tål". Gillar/ogillar
   på ett underliggande födoämne häver ingenting.
 - Tomt "bekräftade" betyder okänt, inte fritt fram.
-- Uppgifterna är hälsouppgifter: ingen användare får behörighetsgruppen automatiskt,
+- Uppgifterna är hälsouppgifter: bara systemadministratörer får gruppen automatiskt,
   inget skrivs i kontaktens chatter och inga personuppgifter läggs i repot.
+
+- Portalanvändare har ingen modellrätt. Rutterna använder `sudo()` och tar aldrig
+  kontaktens id från anropet.
 
 ## Tester
 
@@ -34,7 +39,7 @@ Odoo-tester (`tests/`) körs i en engångsdatabas, se `../clio_reco/CLAUDE.md`.
 
 **Problem:** var ska matpreferenserna ligga?
 
-**Valt:** `clio_food`, beroende endast på `base` och `mail`.
+**Valt:** `clio_food`, beroende på `base`, `mail` och `portal`.
 
 **Förkastat:** att bygga ut `clio_reco`. Den bygger på `res.users` (middagsgäster
 har sällan konton) och är även installerad i `examensbyran`, där hälsouppgifter

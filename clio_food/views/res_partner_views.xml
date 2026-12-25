@@ -38,11 +38,4 @@
         </field>
     </record>
 
-    <record id="action_clio_food_partner" model="ir.actions.act_window">
-        <field name="name">Gäster med matuppgifter</field>
-        <field name="res_model">res.partner</field>
-        <field name="view_mode">list,kanban,form</field>
-        <field name="domain">['|', ('food_preference_ids', '!=', False), ('food_confirmed_date', '!=', False)]</field>
-    </record>
-
 </odoo>
