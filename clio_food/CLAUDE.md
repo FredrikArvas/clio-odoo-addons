@@ -1,0 +1,44 @@
+# clio_food — CLAUDE.md
+
+Allergier och matpreferenser på `res.partner`, med födoämnesträd och gästlista
+(Odoo 19). Installeras i databasen `smakradgivaren`. Plan: `PLAN_clio_food_v1.md`
+(Dropbox, `Clio-projekt/Clio-Reco/`). NCC: #reco.
+
+## Struktur
+
+| Del | Fil |
+|---|---|
+| Födoämnesträd | `models/clio_food_item.py`, startlista `data/clio_food_item_data.xml` (noupdate) |
+| Preferensrad (person + födoämne + nivå) | `models/clio_food_preference.py` |
+| Fält och knappar på kontakten | `models/res_partner.py` |
+| Gästlista | `wizard/clio_food_guestlist.py` |
+| Arvsregeln (ren Python) | `lib/resolve.py` |
+
+## Regler som inte får brytas
+
+- Allergi, intolerans och "äter inte" vägs aldrig mot vad andra gillar.
+- En uteslutande regel längre upp i trädet hävs **bara** av "Tål". Gillar/ogillar
+  på ett underliggande födoämne häver ingenting.
+- Tomt "bekräftade" betyder okänt, inte fritt fram.
+- Uppgifterna är hälsouppgifter: ingen användare får behörighetsgruppen automatiskt,
+  inget skrivs i kontaktens chatter och inga personuppgifter läggs i repot.
+
+## Tester
+
+```powershell
+python -m pytest clio_food/tests_lib
+```
+Odoo-tester (`tests/`) körs i en engångsdatabas, se `../clio_reco/CLAUDE.md`.
+
+## ADR-001 (2026-12-25): egen modul, inte utbyggnad av clio_reco
+
+**Problem:** var ska matpreferenserna ligga?
+
+**Valt:** `clio_food`, beroende endast på `base` och `mail`.
+
+**Förkastat:** att bygga ut `clio_reco`. Den bygger på `res.users` (middagsgäster
+har sällan konton) och är även installerad i `examensbyran`, där hälsouppgifter
+inte hör hemma.
+
+**Påverkan:** `odoo_smakradgivaren` får beroendet `clio_food`. Inga ändringar i
+befintliga modeller utöver två fält på `res.partner`.

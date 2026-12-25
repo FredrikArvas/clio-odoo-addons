@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Smakrådgivaren — Installationsprofil',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'summary': 'Meta-modul: installerar alla moduler för databasen smakradgivaren',
     'description': """
 Smakrådgivaren — Installationsprofil
@@ -9,7 +9,8 @@ Smakrådgivaren — Installationsprofil
 Smakrådgivaren är en tjänst för familjen Arvas: boktips och filmtips utifrån
 vad familjemedlemmarna har läst, sett och betygsatt. Ingen kundinstans.
 
-Meta-modulen installerar smakrådgivaren (clio_reco med clio_media) och sätter
+Meta-modulen installerar smakrådgivaren (clio_reco med clio_media) och
+matpreferenserna (clio_food) och sätter
 svenska och svensk tidszon på interna användare.
 
 Databas: smakradgivaren (https://smakradgivaren.arvas.international).
@@ -21,6 +22,7 @@ inga personuppgifter finns i den här modulen.
     'license': 'LGPL-3',
     'depends': [
         'clio_reco',   # Smakrådgivaren: betyg, läsningar, grupper, motor och wizard
+        'clio_food',   # Matpreferenser och gästlista
         'web',         # Odoo webbklient (explicit beroende)
     ],
     'post_init_hook': 'post_init_hook',

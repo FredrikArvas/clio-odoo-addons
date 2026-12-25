@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_clio_food_root"
+        name="Mat"
+        sequence="55"
+        groups="clio_food.group_clio_food_user"/>
+
+    <menuitem id="menu_clio_food_guestlist"
+        name="Gästlista"
+        parent="menu_clio_food_root"
+        action="action_clio_food_guestlist"
+        sequence="1"/>
+
+    <menuitem id="menu_clio_food_partner"
+        name="Gäster"
+        parent="menu_clio_food_root"
+        action="action_clio_food_partner"
+        sequence="10"/>
+
+    <menuitem id="menu_clio_food_preference"
+        name="Preferenser"
+        parent="menu_clio_food_root"
+        action="action_clio_food_preference"
+        sequence="20"/>
+
+    <menuitem id="menu_clio_food_item"
+        name="Födoämnen"
+        parent="menu_clio_food_root"
+        action="action_clio_food_item"
+        sequence="30"/>
+
+</odoo>

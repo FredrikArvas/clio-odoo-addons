@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <!-- Startlista: EU:s 14 allergener och vanliga "tycker inte om". -->
+
+    <record id="item_gluten" model="clio.food.item">
+        <field name="name">Gluten</field>
+        <field name="allergen">gluten</field>
+    </record>
+
+    <record id="item_wheat" model="clio.food.item">
+        <field name="name">Vete</field>
+        <field name="parent_id" ref="item_gluten"/>
+        <field name="allergen">gluten</field>
+    </record>
+
+    <record id="item_rye" model="clio.food.item">
+        <field name="name">Råg</field>
+        <field name="parent_id" ref="item_gluten"/>
+        <field name="allergen">gluten</field>
+    </record>
+
+    <record id="item_barley" model="clio.food.item">
+        <field name="name">Korn</field>
+        <field name="parent_id" ref="item_gluten"/>
+        <field name="allergen">gluten</field>
+    </record>
+
+    <record id="item_oats" model="clio.food.item">
+        <field name="name">Havre</field>
+        <field name="parent_id" ref="item_gluten"/>
+        <field name="allergen">gluten</field>
+    </record>
+
+    <record id="item_crustaceans" model="clio.food.item">
+        <field name="name">Kräftdjur</field>
+        <field name="allergen">crustaceans</field>
+    </record>
+
+    <record id="item_shrimp" model="clio.food.item">
+        <field name="name">Räkor</field>
+        <field name="parent_id" ref="item_crustaceans"/>
+        <field name="allergen">crustaceans</field>
+    </record>
+
+    <record id="item_crayfish" model="clio.food.item">
+        <field name="name">Kräftor</field>
+        <field name="parent_id" ref="item_crustaceans"/>
+        <field name="allergen">crustaceans</field>
+    </record>
+
+    <record id="item_crab" model="clio.food.item">
+        <field name="name">Krabba</field>
+        <field name="parent_id" ref="item_crustaceans"/>
+        <field name="allergen">crustaceans</field>
+    </record>
+
+    <record id="item_lobster" model="clio.food.item">
+        <field name="name">Hummer</field>
+        <field name="parent_id" ref="item_crustaceans"/>
+        <field name="allergen">crustaceans</field>
+    </record>
+
+    <record id="item_molluscs" model="clio.food.item">
+        <field name="name">Blötdjur</field>
+        <field name="allergen">molluscs</field>
+    </record>
+
+    <record id="item_mussels" model="clio.food.item">
+        <field name="name">Musslor</field>
+        <field name="parent_id" ref="item_molluscs"/>
+        <field name="allergen">molluscs</field>
+    </record>
+
+    <record id="item_oysters" model="clio.food.item">
+        <field name="name">Ostron</field>
+        <field name="parent_id" ref="item_molluscs"/>
+        <field name="allergen">molluscs</field>
+    </record>
+
+    <record id="item_squid" model="clio.food.item">
+        <field name="name">Bläckfisk</field>
+        <field name="parent_id" ref="item_molluscs"/>
+        <field name="allergen">molluscs</field>
+    </record>
+
+    <record id="item_eggs" model="clio.food.item">
+        <field name="name">Ägg</field>
+        <field name="allergen">eggs</field>
+    </record>
+
+    <record id="item_fish" model="clio.food.item">
+        <field name="name">Fisk</field>
+        <field name="allergen">fish</field>
+    </record>
+
+    <record id="item_salmon" model="clio.food.item">
+        <field name="name">Lax</field>
+        <field name="parent_id" ref="item_fish"/>
+        <field name="allergen">fish</field>
+    </record>
+
+    <record id="item_herring" model="clio.food.item">
+        <field name="name">Sill</field>
+        <field name="parent_id" ref="item_fish"/>
+        <field name="allergen">fish</field>
+        <field name="synonyms">strömming</field>
+    </record>
+
+    <record id="item_cod" model="clio.food.item">
+        <field name="name">Torsk</field>
+        <field name="parent_id" ref="item_fish"/>
+        <field name="allergen">fish</field>
+    </record>
+
+    <record id="item_nuts" model="clio.food.item">
+        <field name="name">Nötter</field>
+        <field name="allergen">tree_nuts</field>
+    </record>
+
+    <record id="item_peanut" model="clio.food.item">
+        <field name="name">Jordnötter</field>
+        <field name="parent_id" ref="item_nuts"/>
+        <field name="allergen">peanuts</field>
+        <field name="synonyms">jordnöt</field>
+    </record>
+
+    <record id="item_almond" model="clio.food.item">
+        <field name="name">Mandel</field>
+        <field name="parent_id" ref="item_nuts"/>
+        <field name="allergen">tree_nuts</field>
+    </record>
+
+    <record id="item_hazelnut" model="clio.food.item">
+        <field name="name">Hasselnötter</field>
+        <field name="parent_id" ref="item_nuts"/>
+        <field name="allergen">tree_nuts</field>
+    </record>
+
+    <record id="item_walnut" model="clio.food.item">
+        <field name="name">Valnötter</field>
+        <field name="parent_id" ref="item_nuts"/>
+        <field name="allergen">tree_nuts</field>
+    </record>
+
+    <record id="item_cashew" model="clio.food.item">
+        <field name="name">Cashewnötter</field>
+        <field name="parent_id" ref="item_nuts"/>
+        <field name="allergen">tree_nuts</field>
+    </record>
+
+    <record id="item_pistachio" model="clio.food.item">
+        <field name="name">Pistagenötter</field>
+        <field name="parent_id" ref="item_nuts"/>
+        <field name="allergen">tree_nuts</field>
+    </record>
+
+    <record id="item_pecan" model="clio.food.item">
+        <field name="name">Pekannötter</field>
+        <field name="parent_id" ref="item_nuts"/>
+        <field name="allergen">tree_nuts</field>
+    </record>
+
+    <record id="item_soy" model="clio.food.item">
+        <field name="name">Soja</field>
+        <field name="allergen">soy</field>
+    </record>
+
+    <record id="item_milk" model="clio.food.item">
+        <field name="name">Mjölk och mejeri</field>
+        <field name="allergen">milk</field>
+        <field name="synonyms">mjölkprotein</field>
+    </record>
+
+    <record id="item_lactose" model="clio.food.item">
+        <field name="name">Laktos</field>
+        <field name="parent_id" ref="item_milk"/>
+        <field name="allergen">milk</field>
+    </record>
+
+    <record id="item_cheese" model="clio.food.item">
+        <field name="name">Ost</field>
+        <field name="parent_id" ref="item_milk"/>
+        <field name="allergen">milk</field>
+    </record>
+
+    <record id="item_cream" model="clio.food.item">
+        <field name="name">Grädde</field>
+        <field name="parent_id" ref="item_milk"/>
+        <field name="allergen">milk</field>
+    </record>
+
+    <record id="item_butter" model="clio.food.item">
+        <field name="name">Smör</field>
+        <field name="parent_id" ref="item_milk"/>
+        <field name="allergen">milk</field>
+    </record>
+
+    <record id="item_yoghurt" model="clio.food.item">
+        <field name="name">Yoghurt</field>
+        <field name="parent_id" ref="item_milk"/>
+        <field name="allergen">milk</field>
+    </record>
+
+    <record id="item_celery" model="clio.food.item">
+        <field name="name">Selleri</field>
+        <field name="allergen">celery</field>
+    </record>
+
+    <record id="item_mustard" model="clio.food.item">
+        <field name="name">Senap</field>
+        <field name="allergen">mustard</field>
+    </record>
+
+    <record id="item_sesame" model="clio.food.item">
+        <field name="name">Sesam</field>
+        <field name="allergen">sesame</field>
+    </record>
+
+    <record id="item_sulphites" model="clio.food.item">
+        <field name="name">Sulfiter</field>
+        <field name="allergen">sulphites</field>
+        <field name="synonyms">svaveldioxid</field>
+    </record>
+
+    <record id="item_lupin" model="clio.food.item">
+        <field name="name">Lupin</field>
+        <field name="allergen">lupin</field>
+    </record>
+
+    <record id="item_meat" model="clio.food.item">
+        <field name="name">Kött</field>
+    </record>
+
+    <record id="item_pork" model="clio.food.item">
+        <field name="name">Fläskkött</field>
+        <field name="parent_id" ref="item_meat"/>
+        <field name="synonyms">gris</field>
+    </record>
+
+    <record id="item_beef" model="clio.food.item">
+        <field name="name">Nötkött</field>
+        <field name="parent_id" ref="item_meat"/>
+    </record>
+
+    <record id="item_poultry" model="clio.food.item">
+        <field name="name">Fågel</field>
+        <field name="parent_id" ref="item_meat"/>
+        <field name="synonyms">kyckling</field>
+    </record>
+
+    <record id="item_lamb" model="clio.food.item">
+        <field name="name">Lamm</field>
+        <field name="parent_id" ref="item_meat"/>
+    </record>
+
+    <record id="item_game" model="clio.food.item">
+        <field name="name">Vilt</field>
+        <field name="parent_id" ref="item_meat"/>
+        <field name="synonyms">älg, rådjur</field>
+    </record>
+
+    <record id="item_offal" model="clio.food.item">
+        <field name="name">Inälvsmat</field>
+        <field name="parent_id" ref="item_meat"/>
+        <field name="synonyms">lever, njure</field>
+    </record>
+
+    <record id="item_mushroom" model="clio.food.item">
+        <field name="name">Svamp</field>
+        <field name="synonyms">champinjon, kantarell</field>
+    </record>
+
+    <record id="item_onion" model="clio.food.item">
+        <field name="name">Lök</field>
+    </record>
+
+    <record id="item_garlic" model="clio.food.item">
+        <field name="name">Vitlök</field>
+        <field name="parent_id" ref="item_onion"/>
+    </record>
+
+    <record id="item_coriander" model="clio.food.item">
+        <field name="name">Koriander</field>
+    </record>
+
+    <record id="item_olives" model="clio.food.item">
+        <field name="name">Oliver</field>
+    </record>
+
+    <record id="item_chili" model="clio.food.item">
+        <field name="name">Stark mat</field>
+        <field name="synonyms">chili</field>
+    </record>
+
+    <record id="item_alcohol" model="clio.food.item">
+        <field name="name">Alkohol</field>
+        <field name="synonyms">vin</field>
+    </record>
+
+</odoo>

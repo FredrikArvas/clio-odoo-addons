@@ -1,0 +1,23 @@
+{
+    'name': 'Clio Food — Matpreferenser',
+    'version': '19.0.1.0.0',
+    'summary': 'Allergier och matpreferenser på kontakten, med födoämnesfamiljer och gästlista',
+    'author': 'Arvas International AB',
+    'website': 'https://github.com/FredrikArvas/clio-odoo-addons/tree/19.0/clio_food',
+    'license': 'LGPL-3',
+    'category': 'Extra Tools',
+    'depends': ['base', 'mail'],
+    'data': [
+        'security/security.xml',
+        'security/ir.model.access.csv',
+        'data/clio_food_item_data.xml',
+        'views/clio_food_item_views.xml',
+        'views/clio_food_preference_views.xml',
+        'views/res_partner_views.xml',
+        'views/clio_food_guestlist_views.xml',
+        'views/menu.xml',
+    ],
+    'installable': True,
+    'application': True,
+    'auto_install': False,
+}

@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_clio_food_item_user,clio.food.item user,model_clio_food_item,group_clio_food_user,1,1,1,0
+access_clio_food_item_manager,clio.food.item manager,model_clio_food_item,group_clio_food_manager,1,1,1,1
+access_clio_food_preference_user,clio.food.preference user,model_clio_food_preference,group_clio_food_user,1,1,1,1
+access_clio_food_preference_manager,clio.food.preference manager,model_clio_food_preference,group_clio_food_manager,1,1,1,1
+access_clio_food_guestlist_user,clio.food.guestlist user,model_clio_food_guestlist,group_clio_food_user,1,1,1,1
+access_clio_food_guestlist_line_user,clio.food.guestlist.line user,model_clio_food_guestlist_line,group_clio_food_user,1,1,1,1

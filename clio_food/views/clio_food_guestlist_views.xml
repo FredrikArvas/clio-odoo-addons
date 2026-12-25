@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_clio_food_guestlist_form" model="ir.ui.view">
+        <field name="name">clio.food.guestlist.form</field>
+        <field name="model">clio.food.guestlist</field>
+        <field name="arch" type="xml">
+            <form string="Gästlista">
+                <field name="state" invisible="1"/>
+                <field name="unknown_count" invisible="1"/>
+                <group>
+                    <field name="partner_ids" widget="many2many_tags" readonly="state == 'done'"/>
+                </group>
+                <div invisible="state != 'done'">
+                    <div class="alert alert-warning" role="alert" invisible="not unknown_count">
+                        <strong>Vet inget säkert om (fråga först):</strong>
+                        <field name="unknown_ids" widget="many2many_tags" readonly="1"/>
+                    </div>
+                    <separator string="Får inte serveras"/>
+                    <field name="excluded_ids" readonly="1">
+                        <list decoration-danger="1">
+                            <field name="item_id"/>
+                            <field name="guests"/>
+                        </list>
+                    </field>
+                    <separator string="Undvik helst"/>
+                    <field name="avoid_ids" readonly="1">
+                        <list>
+                            <field name="item_id"/>
+                            <field name="guests"/>
+                        </list>
+                    </field>
+                    <separator string="Gillar"/>
+                    <field name="like_ids" readonly="1">
+                        <list>
+                            <field name="item_id"/>
+                            <field name="guests"/>
+                        </list>
+                    </field>
+                </div>
+                <footer>
+                    <button name="action_run" type="object" string="Visa" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_back" type="object" string="Ändra gäster" class="btn-primary"
+                            invisible="state != 'done'"/>
+                    <button special="cancel" string="Stäng"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_clio_food_guestlist" model="ir.actions.act_window">
+        <field name="name">Gästlista</field>
+        <field name="res_model">clio.food.guestlist</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- Markera kontakter i en lista → Åtgärd → Gästlista -->
+    <record id="action_clio_food_guestlist_from_partner" model="ir.actions.act_window">
+        <field name="name">Gästlista: vad kan jag servera?</field>
+        <field name="res_model">clio.food.guestlist</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="base.model_res_partner"/>
+        <field name="group_ids" eval="[Command.link(ref('clio_food.group_clio_food_user'))]"/>
+    </record>
+
+</odoo>

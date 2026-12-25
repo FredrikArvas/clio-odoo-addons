@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_clio_food_item_list" model="ir.ui.view">
+        <field name="name">clio.food.item.list</field>
+        <field name="model">clio.food.item</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="complete_name"/>
+                <field name="allergen"/>
+                <field name="synonyms" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_clio_food_item_form" model="ir.ui.view">
+        <field name="name">clio.food.item.form</field>
+        <field name="model">clio.food.item</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="parent_id"/>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                        <group>
+                            <field name="allergen"/>
+                            <field name="synonyms"/>
+                        </group>
+                    </group>
+                    <field name="child_ids" readonly="1">
+                        <list>
+                            <field name="name"/>
+                            <field name="allergen"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_clio_food_item_kanban" model="ir.ui.view">
+        <field name="name">clio.food.item.kanban</field>
+        <field name="model">clio.food.item</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <templates>
+                    <t t-name="card">
+                        <field name="name" class="fw-bold"/>
+                        <field name="parent_id"/>
+                        <field name="allergen"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_clio_food_item_pivot" model="ir.ui.view">
+        <field name="name">clio.food.item.pivot</field>
+        <field name="model">clio.food.item</field>
+        <field name="arch" type="xml">
+            <pivot string="Födoämnen">
+                <field name="allergen" type="row"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_clio_food_item_graph" model="ir.ui.view">
+        <field name="name">clio.food.item.graph</field>
+        <field name="model">clio.food.item</field>
+        <field name="arch" type="xml">
+            <graph string="Födoämnen" type="bar">
+                <field name="allergen"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_clio_food_item_search" model="ir.ui.view">
+        <field name="name">clio.food.item.search</field>
+        <field name="model">clio.food.item</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', ('complete_name', 'ilike', self), ('synonyms', 'ilike', self)]"/>
+                <filter name="allergens" string="Allergener" domain="[('allergen', '!=', False)]"/>
+                <filter name="archived" string="Arkiverade" domain="[('active', '=', False)]"/>
+                <separator/>
+                <filter name="group_parent" string="Familj" context="{'group_by': 'parent_id'}"/>
+                <filter name="group_allergen" string="Allergen" context="{'group_by': 'allergen'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_clio_food_item" model="ir.actions.act_window">
+        <field name="name">Födoämnen</field>
+        <field name="res_model">clio.food.item</field>
+        <field name="view_mode">list,kanban,form,pivot,graph</field>
+    </record>
+
+</odoo>
