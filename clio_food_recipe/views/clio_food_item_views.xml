@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_clio_food_item_form_contains" model="ir.ui.view">
+        <field name="name">clio.food.item.form.contains</field>
+        <field name="model">clio.food.item</field>
+        <field name="inherit_id" ref="clio_food.view_clio_food_item_form"/>
+        <field name="arch" type="xml">
+            <field name="synonyms" position="after">
+                <field name="contains_ids" widget="many2many_tags"/>
+            </field>
+        </field>
+    </record>
+
+</odoo>

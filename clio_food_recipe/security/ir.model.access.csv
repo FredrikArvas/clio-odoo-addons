@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_clio_food_recipe_user,clio.food.recipe user,model_clio_food_recipe,clio_food.group_clio_food_user,1,1,1,1
+access_clio_food_recipe_line_user,clio.food.recipe.line user,model_clio_food_recipe_line,clio_food.group_clio_food_user,1,1,1,1
+access_clio_food_recipe_rating_user,clio.food.recipe.rating user,model_clio_food_recipe_rating,clio_food.group_clio_food_user,1,1,1,1
+access_clio_food_recipe_choose_user,clio.food.recipe.choose user,model_clio_food_recipe_choose,clio_food.group_clio_food_user,1,1,1,1
+access_clio_food_recipe_choose_line_user,clio.food.recipe.choose.line user,model_clio_food_recipe_choose_line,clio_food.group_clio_food_user,1,1,1,1

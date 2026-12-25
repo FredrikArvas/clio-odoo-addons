@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_clio_food_recipe_list" model="ir.ui.view">
+        <field name="name">clio.food.recipe.list</field>
+        <field name="model">clio.food.recipe</field>
+        <field name="arch" type="xml">
+            <list decoration-warning="not is_confirmed">
+                <field name="name"/>
+                <field name="source" optional="show"/>
+                <field name="like_count"/>
+                <field name="is_confirmed"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_clio_food_recipe_form" model="ir.ui.view">
+        <field name="name">clio.food.recipe.form</field>
+        <field name="model">clio.food.recipe</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_read_ingredients" type="object" string="Läs in ingredienser"
+                            class="btn-primary" invisible="not ingredient_text"/>
+                    <button name="action_confirm_ingredients" type="object"
+                            string="Ingredienserna stämmer" invisible="is_confirmed"/>
+                </header>
+                <sheet>
+                    <field name="unmatched_count" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name" placeholder="Rättens namn"/></h1></div>
+                    <div class="alert alert-warning" role="alert" invisible="is_confirmed">
+                        Inte kontrollerat. Receptet föreslås aldrig som säkert förrän du har gått
+                        igenom ingredienserna.
+                        <span invisible="not unmatched_count">
+                            <field name="unmatched_count" class="oe_inline"/> rader saknar träff.
+                        </span>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="source"/>
+                            <field name="url" widget="url"/>
+                        </group>
+                        <group>
+                            <field name="is_confirmed"/>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Ingredienser">
+                            <field name="ingredient_text" nolabel="1"
+                                   placeholder="Klistra in ingredienslistan, en per rad"/>
+                            <field name="line_ids">
+                                <list editable="bottom"
+                                      decoration-warning="not item_ids and not is_harmless">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="item_ids" widget="many2many_tags"/>
+                                    <field name="is_harmless"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Gör så här">
+                            <field name="instructions" nolabel="1"/>
+                        </page>
+                        <page string="Omdömen">
+                            <field name="rating_ids">
+                                <list editable="bottom">
+                                    <field name="partner_id"/>
+                                    <field name="rating"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_clio_food_recipe_kanban" model="ir.ui.view">
+        <field name="name">clio.food.recipe.kanban</field>
+        <field name="model">clio.food.recipe</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <templates>
+                    <t t-name="card">
+                        <field name="name" class="fw-bold"/>
+                        <field name="source"/>
+                        <span>Gillar: <field name="like_count"/></span>
+                        <field name="is_confirmed" widget="boolean"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_clio_food_recipe_pivot" model="ir.ui.view">
+        <field name="name">clio.food.recipe.pivot</field>
+        <field name="model">clio.food.recipe</field>
+        <field name="arch" type="xml">
+            <pivot string="Recept">
+                <field name="is_confirmed" type="row"/>
+                <field name="like_count" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_clio_food_recipe_graph" model="ir.ui.view">
+        <field name="name">clio.food.recipe.graph</field>
+        <field name="model">clio.food.recipe</field>
+        <field name="arch" type="xml">
+            <graph string="Recept" type="bar">
+                <field name="name"/>
+                <field name="like_count" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_clio_food_recipe_search" model="ir.ui.view">
+        <field name="name">clio.food.recipe.search</field>
+        <field name="model">clio.food.recipe</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="ingredient_text" string="Ingrediens"/>
+                <filter name="unconfirmed" string="Inte kontrollerade"
+                        domain="[('is_confirmed', '=', False)]"/>
+                <filter name="archived" string="Arkiverade" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_clio_food_recipe" model="ir.actions.act_window">
+        <field name="name">Recept</field>
+        <field name="res_model">clio.food.recipe</field>
+        <field name="view_mode">list,kanban,form,pivot,graph</field>
+    </record>
+
+</odoo>
