@@ -2,7 +2,10 @@
 
 Allergier och matpreferenser på `res.partner`, med födoämnesträd och gästlista
 (Odoo 19). Installeras i databasen `smakradgivaren`. Plan: `PLAN_clio_food_v1.md`
-(Dropbox, `Clio-projekt/Clio-Reco/`). NCC: #reco.
+och verksamhetsbeskrivningen `CLIO.md` (båda i Dropbox
+`Clio-projekt/Clio-Reco/`). NCC: #reco.
+
+Version 19.0.1.1.0, installerad i `smakradgivaren` 2026-12-25.
 
 ## Struktur
 
@@ -24,16 +27,35 @@ Allergier och matpreferenser på `res.partner`, med födoämnesträd och gästli
 - Tomt "bekräftade" betyder okänt, inte fritt fram.
 - Uppgifterna är hälsouppgifter: bara systemadministratörer får gruppen automatiskt,
   inget skrivs i kontaktens chatter och inga personuppgifter läggs i repot.
-
 - Portalanvändare har ingen modellrätt. Rutterna använder `sudo()` och tar aldrig
   kontaktens id från anropet.
+
+## Behörighet
+
+`group_clio_food_user` (ger även `base.group_partner_manager`) och
+`group_clio_food_manager`. `base.group_system` impliceras till manager.
+Portalen kräver ingen grupp: alla inloggade sköter sin egen kontakt.
+
+## Fallgropar
+
+- Appen öppnar första undermenyn. Den måste vara en lista, inte en `target=new`-wizard
+  (testas i `test_first_menu_is_a_list`).
+- Personvyerna på `res.partner` har `priority` 99 så att kontaktappens vyer förblir standard.
+- Startlistan är `noupdate`: ändringar i XML-filen når inte redan installerade databaser.
+
+## Deploy
+
+Endast `smakradgivaren`: merge till `19.0`, `git pull` på servern, `pg_dump` till `/tmp`,
+`-u clio_food`, omstart av `odoo19-odoo-1` (se `../CLAUDE.md`).
 
 ## Tester
 
 ```powershell
 python -m pytest clio_food/tests_lib
 ```
-Odoo-tester (`tests/`) körs i en engångsdatabas, se `../clio_reco/CLAUDE.md`.
+Odoo-tester (`tests/`) körs i en engångsdatabas, se `../clio_reco/CLAUDE.md`. Portaltesterna
+kräver HTTP (inte `--no-http`) och `--db-filter`. Ta bort databasen med `dropdb --force`:
+containerns cron kopplar upp sig mot alla databaser.
 
 ## ADR-001 (2026-12-25): egen modul, inte utbyggnad av clio_reco
 
