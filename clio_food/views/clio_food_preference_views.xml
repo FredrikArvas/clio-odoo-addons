@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_clio_food_preference_list" model="ir.ui.view">
+        <field name="name">clio.food.preference.list</field>
+        <field name="model">clio.food.preference</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="level in ('allergy', 'intolerance', 'avoid')"
+                  decoration-warning="level == 'dislike'"
+                  decoration-success="level in ('like', 'ok')">
+                <field name="partner_id"/>
+                <field name="item_id"/>
+                <field name="level"/>
+                <field name="source" optional="show"/>
+                <field name="note" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_clio_food_preference_form" model="ir.ui.view">
+        <field name="name">clio.food.preference.form</field>
+        <field name="model">clio.food.preference</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="item_id"/>
+                            <field name="level"/>
+                        </group>
+                        <group>
+                            <field name="source"/>
+                            <field name="note"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_clio_food_preference_kanban" model="ir.ui.view">
+        <field name="name">clio.food.preference.kanban</field>
+        <field name="model">clio.food.preference</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="level">
+                <templates>
+                    <t t-name="card">
+                        <field name="item_id" class="fw-bold"/>
+                        <field name="partner_id"/>
+                        <field name="note"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_clio_food_preference_pivot" model="ir.ui.view">
+        <field name="name">clio.food.preference.pivot</field>
+        <field name="model">clio.food.preference</field>
+        <field name="arch" type="xml">
+            <pivot string="Matpreferenser">
+                <field name="item_id" type="row"/>
+                <field name="level" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_clio_food_preference_graph" model="ir.ui.view">
+        <field name="name">clio.food.preference.graph</field>
+        <field name="model">clio.food.preference</field>
+        <field name="arch" type="xml">
+            <graph string="Matpreferenser" type="bar">
+                <field name="item_id"/>
+                <field name="level"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_clio_food_preference_search" model="ir.ui.view">
+        <field name="name">clio.food.preference.search</field>
+        <field name="model">clio.food.preference</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="item_id"/>
+                <filter name="excluding" string="Uteslutande"
+                        domain="[('level', 'in', ['allergy', 'intolerance', 'avoid'])]"/>
+                <filter name="allergy" string="Allergier" domain="[('level', '=', 'allergy')]"/>
+                <separator/>
+                <filter name="group_partner" string="Person" context="{'group_by': 'partner_id'}"/>
+                <filter name="group_item" string="Födoämne" context="{'group_by': 'item_id'}"/>
+                <filter name="group_level" string="Nivå" context="{'group_by': 'level'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_clio_food_preference" model="ir.actions.act_window">
+        <field name="name">Preferenser</field>
+        <field name="res_model">clio.food.preference</field>
+        <field name="view_mode">list,kanban,form,pivot,graph</field>
+    </record>
+
+</odoo>

@@ -1,0 +1,62 @@
+from odoo import api, fields, models
+from odoo.exceptions import ValidationError
+
+# EU:s 14 allergener (förordning 1169/2011, bilaga II)
+ALLERGENS = [
+    ('gluten', 'Spannmål som innehåller gluten'),
+    ('crustaceans', 'Kräftdjur'),
+    ('eggs', 'Ägg'),
+    ('fish', 'Fisk'),
+    ('peanuts', 'Jordnötter'),
+    ('soy', 'Sojabönor'),
+    ('milk', 'Mjölk'),
+    ('tree_nuts', 'Nötter'),
+    ('celery', 'Selleri'),
+    ('mustard', 'Senap'),
+    ('sesame', 'Sesam'),
+    ('sulphites', 'Svaveldioxid och sulfit'),
+    ('lupin', 'Lupin'),
+    ('molluscs', 'Blötdjur'),
+]
+
+
+class ClioFoodItem(models.Model):
+    _name = 'clio.food.item'
+    _description = 'Födoämne'
+    _inherit = ['mail.thread']
+    _parent_store = True
+    _order = 'complete_name'
+    _rec_name = 'complete_name'
+    _rec_names_search = ['name', 'synonyms']
+
+    name = fields.Char(string='Namn', required=True, tracking=True)
+    complete_name = fields.Char(
+        string='Födoämne', compute='_compute_complete_name', store=True, recursive=True)
+    parent_id = fields.Many2one(
+        'clio.food.item', string='Familj', index=True, ondelete='restrict', tracking=True)
+    parent_path = fields.Char(index=True)
+    child_ids = fields.One2many('clio.food.item', 'parent_id', string='I familjen')
+    allergen = fields.Selection(ALLERGENS, string='Allergen (EU)', tracking=True)
+    synonyms = fields.Char(string='Andra namn', help='Används vid sökning.')
+    active = fields.Boolean(default=True)
+
+    _name_uniq = models.UniqueIndex('(lower(name))', 'Födoämnet finns redan.')
+
+    @api.depends('name', 'parent_id.complete_name')
+    def _compute_complete_name(self):
+        for rec in self:
+            if rec.parent_id:
+                rec.complete_name = f'{rec.parent_id.complete_name} / {rec.name}'
+            else:
+                rec.complete_name = rec.name
+
+    @api.constrains('parent_id')
+    def _check_parent_id(self):
+        if self._has_cycle():
+            raise ValidationError('Ett födoämne kan inte ingå i sin egen familj.')
+
+    @api.model
+    def _parent_map(self):
+        """{id: parent_id} för hela trädet, även arkiverade."""
+        items = self.with_context(active_test=False).search([])
+        return {item.id: item.parent_id.id or None for item in items}

@@ -8,7 +8,7 @@ from odoo.addons.odoo_smakradgivaren import (LANG_CODE, TIMEZONE, post_init_hook
 class TestSmakradgivarenProfile(TransactionCase):
 
     def test_dependencies_installed(self):
-        modules = self.env['ir.module.module'].search([('name', 'in', ['clio_reco', 'clio_media'])])
+        modules = self.env['ir.module.module'].search([('name', 'in', ['clio_reco', 'clio_media', 'clio_food'])])
         self.assertEqual(set(modules.mapped('state')), {'installed'})
 
     def test_swedish_active_after_hook(self):
