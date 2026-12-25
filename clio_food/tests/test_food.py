@@ -18,7 +18,7 @@ class TestClioFood(TransactionCase):
         cls.almond = ref('clio_food.item_almond')
         cls.peanut = ref('clio_food.item_peanut')
         cls.host = new_test_user(
-            cls.env, login='food.host', groups='base.group_user,clio_food.group_clio_food_user')
+            cls.env, login='food.host', groups='base.group_user,clio_food.group_clio_food_manager')
         cls.outsider = new_test_user(cls.env, login='food.outsider', groups='base.group_user')
         cls.anna = cls.env['res.partner'].create({'name': 'Anna Gäst'})
         cls.bo = cls.env['res.partner'].create({'name': 'Bo Gäst'})

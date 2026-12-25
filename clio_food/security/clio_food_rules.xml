@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Användare: egna rader, rader de själva skrivit in och delade listor de får se.
+         Administratören får allt genom regeln längre ned. -->
+    <record id="rule_clio_food_preference_user" model="ir.rule">
+        <field name="name">Matpreferens: egna och delade</field>
+        <field name="model_id" ref="model_clio_food_preference"/>
+        <field name="groups" eval="[Command.link(ref('group_clio_food_user'))]"/>
+        <field name="domain_force">['|', '|',
+            ('partner_id', '=', user.partner_id.id),
+            ('create_uid', '=', user.id),
+            ('partner_id.food_membership_ids', 'any', [
+                ('is_shared', '=', True),
+                ('circle_id.active', '=', True),
+                '|', ('circle_id.end_date', '=', False), ('circle_id.end_date', '>=', 'today'),
+                '|', ('circle_id.host_ids', 'in', user.partner_id.ids),
+                     '&amp;', ('circle_id.visibility', '=', 'members'),
+                              ('circle_id.membership_ids.partner_id', '=', user.partner_id.id),
+            ])]</field>
+    </record>
+
+    <record id="rule_clio_food_preference_manager" model="ir.rule">
+        <field name="name">Matpreferens: administratören ser allt</field>
+        <field name="model_id" ref="model_clio_food_preference"/>
+        <field name="groups" eval="[Command.link(ref('group_clio_food_manager'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <record id="rule_clio_food_circle_user" model="ir.rule">
+        <field name="name">Sällskap: där jag är värd, medlem eller skapare</field>
+        <field name="model_id" ref="model_clio_food_circle"/>
+        <field name="groups" eval="[Command.link(ref('group_clio_food_user'))]"/>
+        <field name="domain_force">['|', '|',
+            ('host_ids', 'in', user.partner_id.ids),
+            ('membership_ids.partner_id', '=', user.partner_id.id),
+            ('create_uid', '=', user.id)]</field>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+        <field name="perm_create" eval="False"/>
+    </record>
+
+    <record id="rule_clio_food_circle_user_write" model="ir.rule">
+        <field name="name">Sällskap: bara värd eller skapare ändrar</field>
+        <field name="model_id" ref="model_clio_food_circle"/>
+        <field name="groups" eval="[Command.link(ref('group_clio_food_user'))]"/>
+        <field name="domain_force">['|',
+            ('host_ids', 'in', user.partner_id.ids), ('create_uid', '=', user.id)]</field>
+        <field name="perm_read" eval="False"/>
+    </record>
+
+    <record id="rule_clio_food_circle_manager" model="ir.rule">
+        <field name="name">Sällskap: administratören ser allt</field>
+        <field name="model_id" ref="model_clio_food_circle"/>
+        <field name="groups" eval="[Command.link(ref('group_clio_food_manager'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <!-- Namnet på en medlem som inte delar syns bara för värden, skaparen och personen. -->
+    <record id="rule_clio_food_membership_user" model="ir.rule">
+        <field name="name">Medlemskap: egna, mina sällskap och delade</field>
+        <field name="model_id" ref="model_clio_food_membership"/>
+        <field name="groups" eval="[Command.link(ref('group_clio_food_user'))]"/>
+        <field name="domain_force">['|', '|', '|',
+            ('partner_id', '=', user.partner_id.id),
+            ('circle_id.host_ids', 'in', user.partner_id.ids),
+            ('circle_id.create_uid', '=', user.id),
+            '&amp;', ('is_shared', '=', True),
+                     ('circle_id.membership_ids.partner_id', '=', user.partner_id.id)]</field>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+        <field name="perm_create" eval="False"/>
+    </record>
+
+    <record id="rule_clio_food_membership_user_write" model="ir.rule">
+        <field name="name">Medlemskap: eget, eller i sällskap jag leder</field>
+        <field name="model_id" ref="model_clio_food_membership"/>
+        <field name="groups" eval="[Command.link(ref('group_clio_food_user'))]"/>
+        <field name="domain_force">['|', '|',
+            ('partner_id', '=', user.partner_id.id),
+            ('circle_id.host_ids', 'in', user.partner_id.ids),
+            ('circle_id.create_uid', '=', user.id)]</field>
+        <field name="perm_read" eval="False"/>
+    </record>
+
+    <record id="rule_clio_food_membership_manager" model="ir.rule">
+        <field name="name">Medlemskap: administratören ser allt</field>
+        <field name="model_id" ref="model_clio_food_membership"/>
+        <field name="groups" eval="[Command.link(ref('group_clio_food_manager'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+</odoo>

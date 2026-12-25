@@ -5,3 +5,7 @@ access_clio_food_preference_user,clio.food.preference user,model_clio_food_prefe
 access_clio_food_preference_manager,clio.food.preference manager,model_clio_food_preference,group_clio_food_manager,1,1,1,1
 access_clio_food_guestlist_user,clio.food.guestlist user,model_clio_food_guestlist,group_clio_food_user,1,1,1,1
 access_clio_food_guestlist_line_user,clio.food.guestlist.line user,model_clio_food_guestlist_line,group_clio_food_user,1,1,1,1
+access_clio_food_circle_user,clio.food.circle user,model_clio_food_circle,group_clio_food_user,1,1,1,1
+access_clio_food_circle_manager,clio.food.circle manager,model_clio_food_circle,group_clio_food_manager,1,1,1,1
+access_clio_food_membership_user,clio.food.membership user,model_clio_food_membership,group_clio_food_user,1,1,1,1
+access_clio_food_membership_manager,clio.food.membership manager,model_clio_food_membership,group_clio_food_manager,1,1,1,1

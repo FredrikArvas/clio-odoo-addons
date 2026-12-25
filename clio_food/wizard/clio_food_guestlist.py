@@ -9,6 +9,7 @@ class ClioFoodGuestlist(models.TransientModel):
     _name = 'clio.food.guestlist'
     _description = 'Gästlista: vad kan jag servera?'
 
+    circle_id = fields.Many2one('clio.food.circle', string='Sällskap')
     partner_ids = fields.Many2many('res.partner', string='Gäster')
     state = fields.Selection([('draft', 'Val'), ('done', 'Resultat')], default='draft')
     excluded_ids = fields.One2many(
@@ -29,6 +30,11 @@ class ClioFoodGuestlist(models.TransientModel):
             values['partner_ids'] = [(6, 0, self.env.context.get('active_ids', []))]
         return values
 
+    @api.onchange('circle_id')
+    def _onchange_circle_id(self):
+        if self.circle_id:
+            self.partner_ids = self.circle_id.membership_ids.partner_id
+
     @api.depends('unknown_ids')
     def _compute_unknown_count(self):
         for rec in self:
@@ -39,8 +45,13 @@ class ClioFoodGuestlist(models.TransientModel):
         if not self.partner_ids:
             raise UserError('Välj minst en gäst.')
         self.env['clio.food.guestlist.line'].search([('guestlist_id', '=', self.id)]).unlink()
-        self.env['clio.food.guestlist.line'].create(self._line_values())
-        self.unknown_ids = self.partner_ids.filtered(lambda p: not p.food_confirmed_date)
+        self.env['clio.food.guestlist.line'].create(
+            [dict(values, guestlist_id=self.id)
+             for values in self._summary_values(self.partner_ids)])
+        # Det jag inte får se är okänt, aldrig riskfritt.
+        visible = self.partner_ids._food_visible_among()
+        self.unknown_ids = self.partner_ids.filtered(
+            lambda p: p not in visible or not p.food_confirmed_date)
         self.state = 'done'
         return self._reopen()
 
@@ -55,11 +66,13 @@ class ClioFoodGuestlist(models.TransientModel):
             'res_id': self.id, 'view_mode': 'form', 'target': 'new',
         }
 
-    def _line_values(self):
+    @api.model
+    def _summary_values(self, partners):
+        """Raderna för en grupp gäster. Används av wizarden och portalen."""
         items = self.env['clio.food.item']
         guest_rules = {
             partner: {p.item_id.id: p.level for p in partner.food_preference_ids}
-            for partner in self.partner_ids
+            for partner in partners
         }
         labels = dict(LEVELS)
         values = []
@@ -75,7 +88,6 @@ class ClioFoodGuestlist(models.TransientModel):
                     text += f'; {note}'
                 guests.append(text + ')')
             values.append({
-                'guestlist_id': self.id,
                 'section': row['section'],
                 'item_id': row['item_id'],
                 'guests': ', '.join(guests),

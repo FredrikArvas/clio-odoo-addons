@@ -5,7 +5,7 @@ Allergier och matpreferenser på `res.partner`, med födoämnesträd och gästli
 och verksamhetsbeskrivningen `CLIO.md` (båda i Dropbox
 `Clio-projekt/Clio-Reco/`). NCC: #reco.
 
-Version 19.0.1.1.0, installerad i `smakradgivaren` 2026-12-25.
+Version 19.0.1.2.0, installerad i `smakradgivaren` 2026-12-25.
 
 ## Struktur
 
@@ -18,6 +18,7 @@ Version 19.0.1.1.0, installerad i `smakradgivaren` 2026-12-25.
 | Personlista (Mat → Personer) | `views/clio_food_person_views.xml` |
 | Portal `/my/food` (egen lista) | `controllers/portal.py`, `views/portal_templates.xml` |
 | Arvsregeln (ren Python) | `lib/resolve.py` |
+| Sällskap och medlemskap | `models/clio_food_circle.py`, `security/clio_food_rules.xml` |
 
 ## Regler som inte får brytas
 
@@ -29,6 +30,17 @@ Version 19.0.1.1.0, installerad i `smakradgivaren` 2026-12-25.
   inget skrivs i kontaktens chatter och inga personuppgifter läggs i repot.
 - Portalanvändare har ingen modellrätt. Rutterna använder `sudo()` och tar aldrig
   kontaktens id från anropet.
+
+## Sällskap (delning)
+
+Varje medlem väljer per sällskap om namn och matlista ska synas (förval nej).
+`visibility`: `hosts` (förval) eller `members`. Efter `end_date` syns inget.
+
+- Bara personen själv eller en Mat-administratör kan slå på delningen.
+- Fler värdar eller byte till `members` nollställer all delning.
+- Det man inte får se räknas som **okänt** i gästlistan, aldrig som riskfritt.
+- Synlighetsregeln finns på två ställen och måste hållas lika: record rule
+  (`clio_food_rules.xml`) och `clio.food.circle._can_view_lists`.
 
 ## Behörighet
 

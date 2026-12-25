@@ -19,6 +19,12 @@
         action="action_clio_food_guestlist"
         sequence="2"/>
 
+    <menuitem id="menu_clio_food_circle"
+        name="Sällskap"
+        parent="menu_clio_food_root"
+        action="action_clio_food_circle"
+        sequence="3"/>
+
     <menuitem id="menu_clio_food_preference"
         name="Preferenser"
         parent="menu_clio_food_root"
