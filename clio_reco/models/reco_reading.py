@@ -43,6 +43,7 @@ class RecoReading(models.Model):
     is_hidden_signal = fields.Boolean(
         string='Dölj som smaksignal',
         help='Läsningen räknas inte som implicit gillande (t.ex. barn på fel profil).')
+    tag_ids = fields.Many2many('clio.reco.tag', string='Taggar')
     is_read = fields.Boolean(compute='_compute_is_read', store=True, string='Räknas som läst')
 
     # Omläsning stöds: unik per (person, verk, läsdatum), tomt datum räknas som ett värde.

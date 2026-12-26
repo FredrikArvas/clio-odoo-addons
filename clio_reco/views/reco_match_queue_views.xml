@@ -49,6 +49,7 @@
                             <field name="raw_author"/>
                             <field name="rating"/>
                             <field name="status"/>
+                            <field name="tag_ids" widget="many2many_tags"/>
                             <field name="date_read"/>
                             <field name="date_added"/>
                             <field name="work_type_id"/>

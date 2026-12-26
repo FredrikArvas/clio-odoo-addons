@@ -11,6 +11,7 @@
                 <field name="work_id"/>
                 <field name="work_type_id" optional="show"/>
                 <field name="status"/>
+                <field name="tag_ids" widget="many2many_tags" optional="show"/>
                 <field name="date_read"/>
                 <field name="date_added" optional="show"/>
                 <field name="format" optional="hide"/>
@@ -37,6 +38,7 @@
                             <field name="work_type_id"/>
                             <field name="format"/>
                             <field name="source"/>
+                            <field name="tag_ids" widget="many2many_tags"/>
                         </group>
                         <group string="Datum och omfattning">
                             <field name="date_read"/>
@@ -61,6 +63,7 @@
                     <t t-name="card">
                         <field name="work_id" class="fw-bold"/>
                         <field name="user_id"/>
+                        <field name="tag_ids" widget="many2many_tags"/>
                         <div class="d-flex justify-content-between">
                             <field name="date_read"/>
                             <field name="source" widget="badge"/>
@@ -100,7 +103,9 @@
             <search>
                 <field name="work_id"/>
                 <field name="user_id"/>
+                <field name="tag_ids"/>
                 <filter name="read" string="Läst/sett" domain="[('status', '=', 'read')]"/>
+                <filter name="reading" string="Pågår" domain="[('status', '=', 'reading')]"/>
                 <filter name="to_read" string="Vill läsa" domain="[('status', '=', 'to-read')]"/>
                 <filter name="dnf" string="Avbruten" domain="[('status', '=', 'dnf')]"/>
                 <separator/>
@@ -108,6 +113,7 @@
                 <filter name="group_work" string="Verk" context="{'group_by': 'work_id'}"/>
                 <filter name="group_source" string="Källa" context="{'group_by': 'source'}"/>
                 <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
+                <filter name="group_tag" string="Tagg" context="{'group_by': 'tag_ids'}"/>
                 <filter name="group_type" string="Verkstyp" context="{'group_by': 'work_type_id'}"/>
             </search>
         </field>

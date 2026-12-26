@@ -10,6 +10,8 @@ access_clio_reco_rating_stat_portal,clio.reco.rating.stat portal,model_clio_reco
 access_clio_reco_reading_curator,clio.reco.reading kurator,model_clio_reco_reading,group_clio_reco_curator,1,1,1,1
 access_clio_reco_reading_manager,clio.reco.reading manager,model_clio_reco_reading,group_clio_reco_manager,1,1,1,1
 access_clio_reco_reading_portal,clio.reco.reading portal,model_clio_reco_reading,base.group_portal,1,1,1,1
+access_clio_reco_tag_curator,clio.reco.tag kurator,model_clio_reco_tag,group_clio_reco_curator,1,1,1,0
+access_clio_reco_tag_manager,clio.reco.tag manager,model_clio_reco_tag,group_clio_reco_manager,1,1,1,1
 access_clio_reco_group_curator,clio.reco.group kurator,model_clio_reco_group,group_clio_reco_curator,1,0,0,0
 access_clio_reco_group_manager,clio.reco.group manager,model_clio_reco_group,group_clio_reco_manager,1,1,1,1
 access_clio_reco_person_map_manager,clio.reco.person.map manager,model_clio_reco_person_map,group_clio_reco_manager,1,1,1,1

@@ -50,14 +50,16 @@ odoo -c /etc/odoo/odoo.conf --addons-path=/tmp/reco_ci,<ordinarie path> -d reco_
 
 Källor per person i personfilen:
 - `goodreads_csv_key` + globalt `goodreads_csv_dir`: CSV från `clio-tools/clio-library/goodreads_fetch.py`
-  (`goodreads_<nyckel>_all.csv` / `_read.csv`, semikolon, utan hyllnamn). Read-filen avgör vad som
-  är läst; finns bara all-filen räknas betyg eller läsdatum som läst. Har företräde före xlsx.
+  (`goodreads_<nyckel>_all.csv` / `_read.csv`, semikolon). Kolumnen `status` styr (read, to-read,
+  currently-reading → Pågår, did-not-finish → Avbruten) och `hyllor` blir taggar på läsningen
+  (`clio.reco.tag`; importen lägger bara till taggar). Äldre filer utan `status`: read-filen avgör,
+  annars betyg eller läsdatum. Hämta med `--shelf all`. Har företräde före xlsx.
 - `goodreads_xlsx`: äldre kopia av Goodreads "My Books" (ankras på snittbetygscellen).
 - Globalt `notion_json` och `bokregister_csv` (+ `bokregister_rating_columns`).
 
 Importen är idempotent: läsningar matchas på (person, verk, läsdatum); en källa med datum fyller i
 en odaterad läsning, en källa utan datum uppdaterar den senaste, och en läst bok blir aldrig
-"vill läsa" igen. Manuella betyg skrivs aldrig över. Olika delnummer i titeln är olika verk.
+"vill läsa" igen. "Pågår"/"Avbruten" ersätter bara en odaterad "läst" från samma källa. Manuella betyg skrivs aldrig över. Olika delnummer i titeln är olika verk.
 
 Inloggningar och hemligheter som sätts via skript: läs värdena ur serverns egen `.env` — värden
 som skrivs ut av Python på Windows och pipas över ssh får ett osynligt `\r`. Verifiera i databasen.

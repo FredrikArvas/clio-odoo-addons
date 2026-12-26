@@ -98,8 +98,8 @@ class RecoImport(models.AbstractModel):
         date_read = entry.get('date_read') or False
         reading = self._find_reading(reading_model, user, work, date_read)
         status = entry.get('status') or 'read'
-        if reading and reading.is_read and status == 'to-read':
-            status = reading.status  # en läst bok blir aldrig "vill läsa" igen
+        if reading and self._keeps_status(reading, status, entry):
+            status = reading.status
         vals = {
             'status': status,
             'date_added': entry.get('date_added') or False,
@@ -108,6 +108,9 @@ class RecoImport(models.AbstractModel):
         }
         if entry.get('progress') is not None:
             vals['progress'] = entry['progress']
+        if entry.get('tags'):
+            # Bara tillägg: taggar satta i Odoo ska överleva en ny import.
+            vals['tag_ids'] = [(4, tag.id) for tag in self._tags(entry['tags'])]
         if reading:
             if date_read and not reading.date_read:
                 vals['date_read'] = date_read
@@ -118,6 +121,27 @@ class RecoImport(models.AbstractModel):
         if entry.get('rating'):
             written['rating'] = self._write_rating(user, work, entry)
         return written
+
+    @api.model
+    def _keeps_status(self, reading, status, entry):
+        """Sant när importen inte får ändra läsningens status.
+
+        En läst bok blir aldrig "vill läsa" igen. "Pågår"/"avbruten" rättar bara
+        en odaterad "läst" från samma källa (en tidigare gissning); en daterad
+        eller annanstans ifrån registrerad läsning står kvar (omläsning).
+        """
+        if status == 'to-read':
+            return reading.is_read
+        if status in ('reading', 'dnf') and reading.status == 'read':
+            return bool(reading.date_read) or reading.source != (entry.get('source') or 'manual')
+        return False
+
+    @api.model
+    def _tags(self, names):
+        tag_model = self.env['clio.reco.tag']
+        tags = tag_model.search([('name', 'in', names)])
+        missing = set(names) - set(tags.mapped('name'))
+        return tags | tag_model.create([{'name': name} for name in sorted(missing)])
 
     @api.model
     def _find_reading(self, reading_model, user, work, date_read):
@@ -219,7 +243,11 @@ class RecoImport(models.AbstractModel):
         queue = self.env['clio.reco.match.queue'].with_context(**NOLOG)
         domain = [('user_id', '=', user.id), ('source', '=', entry.get('source') or 'manual'),
                   ('raw_title', '=', entry['title']), ('raw_author', '=', entry.get('author') or False)]
-        if queue.search_count(domain):
+        tags = [(4, tag.id) for tag in self._tags(entry.get('tags') or [])]
+        queued = queue.search(domain, limit=1)
+        if queued:
+            if tags:
+                queued.write({'tag_ids': tags})
             return
         queue.create({
             'user_id': user.id,
@@ -234,4 +262,5 @@ class RecoImport(models.AbstractModel):
             'date_read': entry.get('date_read') or False,
             'date_added': entry.get('date_added') or False,
             'work_type_id': work_type.id,
+            'tag_ids': tags,
         })
