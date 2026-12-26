@@ -22,11 +22,17 @@
                 <header>
                     <button name="action_read_ingredients" type="object" string="Läs in ingredienser"
                             class="btn-primary" invisible="not ingredient_text"/>
+                    <button name="action_read_cards" type="object" string="Läs av korten"
+                            groups="clio_food_recipe.group_clio_food_ai"
+                            invisible="not card_ids or ingredient_text"
+                            confirm="Bilderna på receptkorten skickas till Anthropic för avläsning. Fortsätta?"/>
                     <button name="action_confirm_ingredients" type="object"
                             string="Ingredienserna stämmer" invisible="is_confirmed"/>
                 </header>
                 <sheet>
                     <field name="unmatched_count" invisible="1"/>
+                    <field name="image_1920" widget="image" class="oe_avatar"
+                           options="{'preview_image': 'image_128'}"/>
                     <div class="oe_title"><h1><field name="name" placeholder="Rättens namn"/></h1></div>
                     <div class="alert alert-warning" role="alert" invisible="is_confirmed">
                         Inte kontrollerat. Receptet föreslås aldrig som säkert förrän du har gått
@@ -59,6 +65,20 @@
                                 </list>
                             </field>
                         </page>
+                        <page string="Receptkort">
+                            <field name="card_ids">
+                                <kanban>
+                                    <templates>
+                                        <t t-name="card">
+                                            <field name="image" widget="image"/>
+                                        </t>
+                                    </templates>
+                                </kanban>
+                                <form>
+                                    <field name="image" widget="image"/>
+                                </form>
+                            </field>
+                        </page>
                         <page string="Gör så här">
                             <field name="instructions" nolabel="1"/>
                         </page>
@@ -84,6 +104,7 @@
             <kanban>
                 <templates>
                     <t t-name="card">
+                        <field name="image_128" widget="image"/>
                         <field name="name" class="fw-bold"/>
                         <field name="source"/>
                         <span>Gillar: <field name="like_count"/></span>

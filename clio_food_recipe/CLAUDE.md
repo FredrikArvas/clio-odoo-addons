@@ -15,6 +15,23 @@ Plan: `PLAN_clio_food_v1.md` (Dropbox `Clio-projekt/Clio-Reco/`). NCC: #reco.
 | Bedömning mot gästernas regler (ren Python) | `lib/evaluate.py` |
 | Extra födoämnen för recept (noupdate) | `data/clio_food_item_data.xml` |
 
+## Receptkort och AI-avläsning
+
+Foton läggs under fliken Receptkort (`clio.food.recipe.card`). "Läs av korten"
+kräver gruppen **Mat: AI-avläsning** (`group_clio_food_ai`, system­administratörer får
+den automatiskt), eftersom varje avläsning kostar pengar. Fråga och svarstolkning:
+`lib/card_reader.py`; anropet: `models/clio_food_recipe_card.py`.
+
+- Direkt HTTP mot Messages API, som i `clio_reco`.
+- Modell: förval `claude-haiku-5-5`, den enklaste (Fredriks princip: börja smått,
+  spara tokens och miljö). Admin byter under **Mat → AI-modell**; listan hämtas
+  från Anthropics Models API. Systemparameter `clio_food_recipe.llm_model`.
+  Nyckel: miljövariabeln `ANTHROPIC_API_KEY` (`clio_food_recipe.llm_api_key_env`).
+- `effort` och `fallbacks` skickas bara till modeller som tar emot dem.
+- Modell och tokenåtgång skrivs i receptets logg, så att modeller kan jämföras.
+- Bilderna skickas till Anthropic. Oläsliga ord märks `[?]` och stoppar bekräftelsen.
+- Avläsningen skriver aldrig över en ifylld ingredienslista.
+
 ## Regler som inte får brytas
 
 - Ett recept utan kontrollerade ingredienser hamnar aldrig under "Inget registrerat krockar".
@@ -52,7 +69,7 @@ Endast `smakradgivaren`: merge till `19.0`, `git pull` på servern, `pg_dump` ti
 och andra namn, och en människa bekräftar.
 
 **Förkastat:** att välja varje ingrediens för hand (för arbetsamt för att bli gjort)
-och AI-tolkning (onödigt i första steget, plan steg 4). `clio.media.work` återanvänds
+och AI-tolkning (onödigt i första steget, plan steg 4, infört för receptkort i 19.0.1.1.0). `clio.media.work` återanvänds
 inte: omdömena där hör till användare och recept behöver ingredienser.
 
 **Påverkan:** ny modul, ett tillagt fält på `clio.food.item`. Inga ändringar i `clio_food`.

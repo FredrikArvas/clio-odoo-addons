@@ -112,6 +112,7 @@ class ClioFoodRecipeChooseLine(models.TransientModel):
     choose_id = fields.Many2one('clio.food.recipe.choose', required=True, ondelete='cascade')
     recipe_id = fields.Many2one(
         'clio.food.recipe', string='Recept', required=True, ondelete='cascade')
+    image = fields.Image(related='recipe_id.image_128', string='Bild')
     verdict = fields.Selection(VERDICTS, required=True)
     score = fields.Integer(string='Poäng')
     liked_by = fields.Char(string='Gillas av')

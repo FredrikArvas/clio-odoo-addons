@@ -1,3 +1,11 @@
+import base64
+import io
+import json
+from unittest.mock import patch
+
+import requests
+from PIL import Image
+
 from odoo import Command
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import Form, new_test_user
@@ -81,10 +89,12 @@ class TestClioFoodRecipe(TransactionCase):
         self.env['clio.food.recipe.rating'].create(
             {'recipe_id': salmon.id, 'partner_id': self.bo.id})
         wizard = self._choose(self.anna | self.bo)
-        self.assertEqual(wizard.blocked_ids.recipe_id, sauce)
-        self.assertEqual(wizard.check_ids.recipe_id, unchecked)
-        self.assertEqual(wizard.ok_ids.mapped('recipe_id'), salmon | cod)
-        self.assertEqual(wizard.ok_ids[0].recipe_id, salmon)
+        # Databasen kan ha andra recept (importerade), så jämför bara testets egna.
+        mine = sauce | cod | salmon | unchecked
+        ok = [line.recipe_id for line in wizard.ok_ids if line.recipe_id in mine]
+        self.assertEqual(wizard.blocked_ids.recipe_id & mine, sauce)
+        self.assertEqual(wizard.check_ids.recipe_id & mine, unchecked)
+        self.assertEqual(ok, [salmon, cod])
         self.assertEqual(wizard.unknown_ids, self.anna | self.bo)
 
     def test_choose_requires_guests(self):
@@ -102,3 +112,95 @@ class TestClioFoodRecipe(TransactionCase):
         self.assertTrue(form.save())
         Form(self.cream.with_user(self.host))
         Form(self.env['clio.food.recipe.choose'].with_user(self.host))
+
+    def _with_card(self, **values):
+        buffer = io.BytesIO()
+        Image.new('RGB', (60, 40), 'white').save(buffer, 'PNG')
+        card = base64.b64encode(buffer.getvalue())
+        return self.env['clio.food.recipe'].with_user(self.host).create(
+            dict(values, card_ids=[Command.create({'image': card})]))
+
+    def _read(self, recipe, ingredients=('2 dl grädde',), error=None):
+        response = requests.Response()
+        response.status_code = 200
+        answer = {'title': 'Gräddsås', 'ingredients': list(ingredients), 'instructions': 'Koka.'}
+        response._content = json.dumps({
+            'stop_reason': 'end_turn',
+            'content': [{'type': 'text', 'text': json.dumps(answer)}]}).encode()
+        with patch.dict('os.environ', {'ANTHROPIC_API_KEY': 'test-key'}), \
+                patch('requests.post', return_value=response, side_effect=error) as post:
+            recipe.action_read_cards()
+        return post
+
+    def _grant_ai(self):
+        self.host.group_ids = [Command.link(
+            self.env.ref('clio_food_recipe.group_clio_food_ai').id)]
+
+    def test_reading_cards_needs_the_extra_group(self):
+        recipe = self._with_card()
+        with self.assertRaises(AccessError):
+            self._read(recipe)
+
+    def test_cards_fill_the_recipe_unconfirmed(self):
+        self._grant_ai()
+        recipe = self._with_card()
+        post = self._read(recipe)
+        sent = post.call_args.kwargs['json']['messages'][0]['content'][0]
+        self.assertEqual(sent['source']['media_type'], 'image/jpeg')
+        self.assertEqual(recipe.name, 'Gräddsås')
+        self.assertEqual(recipe.instructions, 'Koka.')
+        self.assertEqual(recipe.line_ids.item_ids, self.cream)
+        self.assertFalse(recipe.is_confirmed)
+        with self.assertRaises(UserError):
+            self._read(recipe)
+
+    def test_unreadable_words_block_confirmation(self):
+        self._grant_ai()
+        recipe = self._with_card(name='Mormors')
+        self._read(recipe, ingredients=['2 dl [?]', '1 ägg'])
+        self.assertEqual(recipe.name, 'Mormors')
+        recipe.line_ids[0].is_harmless = True
+        with self.assertRaises(UserError):
+            recipe.action_confirm_ingredients()
+
+    def test_timeout_becomes_a_user_error(self):
+        self._grant_ai()
+        recipe = self._with_card()
+        with self.assertRaises(UserError):
+            self._read(recipe, error=requests.Timeout())
+        self.assertFalse(recipe.ingredient_text)
+
+    def test_default_model_is_the_simplest_and_admin_can_change_it(self):
+        self._grant_ai()
+        recipe = self._with_card()
+        post = self._read(recipe)
+        self.assertEqual(post.call_args.kwargs['json']['model'], 'claude-haiku-5-5')
+        self.assertIn('claude-haiku-5-5', recipe.message_ids[0].body)
+
+        admin = new_test_user(self.env, login='recipe.admin', groups='base.group_system')
+        response = requests.Response()
+        response.status_code = 200
+        yes = {'supported': True}
+        response._content = json.dumps({'data': [
+            {'id': name, 'display_name': name,
+             'capabilities': {'image_input': yes, 'structured_outputs': yes}}
+            for name in ('claude-haiku-5-5', 'claude-sonnet-5-6')]}).encode()
+        settings = self.env['clio.food.ai.settings'].with_user(admin)
+        with patch.dict('os.environ', {'ANTHROPIC_API_KEY': 'test-key'}), \
+                patch('requests.get', return_value=response):
+            wizard = settings.browse(settings.action_open()['res_id'])
+        self.assertEqual(wizard.model_id.model_id, 'claude-haiku-5-5')
+        wizard.model_id = wizard.model_ids.filtered(
+            lambda m: m.model_id == 'claude-sonnet-5-6')
+        wizard.action_save()
+        self.assertEqual(settings._current_model(), 'claude-sonnet-5-6')
+
+    def test_only_admin_can_open_model_settings(self):
+        with self.assertRaises(AccessError):
+            self.env['clio.food.ai.settings'].with_user(self.host).action_open()
+
+    def test_model_list_failure_is_a_user_error(self):
+        with patch.dict('os.environ', {'ANTHROPIC_API_KEY': 'test-key'}), \
+                patch('requests.get', side_effect=requests.ConnectionError()):
+            with self.assertRaises(UserError):
+                self.env['clio.food.ai.settings'].action_open()

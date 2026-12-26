@@ -4,3 +4,6 @@ access_clio_food_recipe_line_user,clio.food.recipe.line user,model_clio_food_rec
 access_clio_food_recipe_rating_user,clio.food.recipe.rating user,model_clio_food_recipe_rating,clio_food.group_clio_food_user,1,1,1,1
 access_clio_food_recipe_choose_user,clio.food.recipe.choose user,model_clio_food_recipe_choose,clio_food.group_clio_food_user,1,1,1,1
 access_clio_food_recipe_choose_line_user,clio.food.recipe.choose.line user,model_clio_food_recipe_choose_line,clio_food.group_clio_food_user,1,1,1,1
+access_clio_food_recipe_card_user,clio.food.recipe.card user,model_clio_food_recipe_card,clio_food.group_clio_food_user,1,1,1,1
+access_clio_food_ai_settings_admin,clio.food.ai.settings admin,model_clio_food_ai_settings,base.group_system,1,1,1,1
+access_clio_food_ai_model_admin,clio.food.ai.model admin,model_clio_food_ai_model,base.group_system,1,1,1,1

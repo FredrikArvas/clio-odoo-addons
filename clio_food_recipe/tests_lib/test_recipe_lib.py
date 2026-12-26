@@ -5,10 +5,14 @@ Kör: python -m pytest clio_food_recipe/tests_lib -q
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'clio_food_recipe' / 'lib'))
 sys.path.insert(0, str(ROOT / 'clio_food' / 'lib'))
 
+from card_reader import (  # noqa: E402
+    CardError, build_headers, build_request, parse_response, usable_models)
 from evaluate import evaluate, expand  # noqa: E402
 from ingredients import build_vocabulary, is_harmless, match_line, split_lines  # noqa: E402
 from resolve import EXCLUDING, effective_rule  # noqa: E402
@@ -81,3 +85,54 @@ def test_dislike_is_reported_but_does_not_block():
     found = _evaluate([2], {2: 'dislike'})
     assert found['avoid'] == [('g', 2, 'dislike')]
     assert not found['blocked']
+
+
+def _answer(payload, stop='end_turn'):
+    return {'stop_reason': stop, 'content': [{'type': 'text', 'text': payload}]}
+
+
+def test_card_request_has_images_and_schema():
+    body = build_request([b'abc'], 'modell')
+    image, text = body['messages'][0]['content']
+    assert image['source'] == {'type': 'base64', 'media_type': 'image/jpeg', 'data': 'YWJj'}
+    assert text['type'] == 'text'
+    assert body['output_config']['format']['schema']['additionalProperties'] is False
+
+
+def test_card_answer_is_parsed():
+    payload = '{"title": " Sås ", "ingredients": ["2 dl grädde", " "], "instructions": "Koka."}'
+    assert parse_response(_answer(payload)) == {
+        'title': 'Sås', 'ingredients': ['2 dl grädde'], 'instructions': 'Koka.'}
+
+
+@pytest.mark.parametrize('data', [
+    _answer('', 'refusal'), _answer('{', 'max_tokens'), _answer('inte json'),
+    _answer('{"title": "x"}'), _answer('{"title": "", "ingredients": [], "instructions": ""}'),
+])
+def test_unusable_card_answers_raise(data):
+    with pytest.raises(CardError):
+        parse_response(data)
+
+
+@pytest.mark.parametrize('model, effort, fallbacks', [
+    ('claude-haiku-5-5', True, False),
+    ('claude-haiku-4-5-20251001', False, False),
+    ('claude-sonnet-5-6', True, True),
+    ('claude-opus-4-8', True, False),
+])
+def test_card_request_follows_the_model(model, effort, fallbacks):
+    body = build_request([b'abc'], model)
+    assert ('effort' in body['output_config']) is effort
+    assert ('fallbacks' in body) is fallbacks
+    assert ('anthropic-beta' in build_headers('k', body)) is fallbacks
+
+
+def test_only_models_that_can_do_the_job_are_offered():
+    yes, no = {'supported': True}, {'supported': False}
+    data = {'data': [
+        {'id': 'a', 'display_name': 'A',
+         'capabilities': {'image_input': yes, 'structured_outputs': yes}},
+        {'id': 'b', 'capabilities': {'image_input': no, 'structured_outputs': yes}},
+        {'id': 'c', 'capabilities': None},
+    ]}
+    assert usable_models(data) == [('a', 'A')]

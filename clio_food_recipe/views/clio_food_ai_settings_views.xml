@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_clio_food_ai_settings_form" model="ir.ui.view">
+        <field name="name">clio.food.ai.settings.form</field>
+        <field name="model">clio.food.ai.settings</field>
+        <field name="arch" type="xml">
+            <form string="AI-modell">
+                <p>Modellen som läser av receptkort. Börja med en enkel och liten modell
+                   (Haiku). Byt till en större bara om den läser fel.</p>
+                <field name="model_ids" invisible="1"/>
+                <group>
+                    <field name="model_id" options="{'no_create': True, 'no_open': True}"/>
+                </group>
+                <footer>
+                    <button name="action_save" type="object" string="Spara" class="btn-primary"/>
+                    <button special="cancel" string="Avbryt"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_clio_food_ai_settings" model="ir.actions.server">
+        <field name="name">AI-modell</field>
+        <field name="model_id" ref="model_clio_food_ai_settings"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open()</field>
+        <field name="group_ids" eval="[Command.link(ref('base.group_system'))]"/>
+    </record>
+
+    <menuitem id="menu_clio_food_ai_settings"
+        name="AI-modell"
+        parent="clio_food.menu_clio_food_root"
+        action="action_clio_food_ai_settings"
+        groups="base.group_system"
+        sequence="40"/>
+
+</odoo>
