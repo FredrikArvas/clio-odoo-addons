@@ -1,1 +1,1 @@
-from . import test_recipe
+from . import test_portal, test_recipe

@@ -63,8 +63,8 @@ class ClioFoodRecipeChoose(models.TransientModel):
         }
 
     @api.model
-    def _verdicts(self, partners):
-        """En rad per recept för de här gästerna."""
+    def _verdicts(self, partners, recipes=None):
+        """En rad per recept för de här gästerna. Utan ``recipes`` bedöms alla."""
         items = self.env['clio.food.item']
         parents, contains = items._parent_map(), items._contains_map()
         guest_rules = {
@@ -72,7 +72,9 @@ class ClioFoodRecipeChoose(models.TransientModel):
             for partner in partners
         }
         values = []
-        for recipe in self.env['clio.food.recipe'].search([]):
+        if recipes is None:
+            recipes = self.env['clio.food.recipe'].search([])
+        for recipe in recipes:
             found = evaluate(
                 recipe.line_ids.item_ids.ids, guest_rules, parents, contains,
                 resolve.effective_rule, resolve.EXCLUDING)

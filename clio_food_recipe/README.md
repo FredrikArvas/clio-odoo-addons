@@ -46,6 +46,18 @@ Välj gäster eller ett sällskap. Recepten delas i tre grupper:
 Gäster vars uppgifter inte är bekräftade, eller inte får visas för dig, listas
 för sig. Fråga dem.
 
+## Recepten i portalen
+
+På `/my/recipes` kan en inloggad användare söka och läsa recept, se om de krockar
+med den egna matlistan och sätta sitt omdöme. Sidan nås också från `/my`.
+
+Portalanvändare ser ingenting förrän de får gruppen **Får se recepten i portalen**
+(Inställningar → Användare och företag → Grupper). Interna Mat-användare har den
+redan.
+
+"Inget registrerat krockar" visas bara när både receptet och den egna listan är
+bekräftade.
+
 ## Viktigt om säkerheten
 
 Modulen är ett stöd, ingen garanti.
@@ -61,6 +73,7 @@ Modulen är ett stöd, ingen garanti.
 |---|---|
 | Matpreferenser (användare) | Recept, omdömen, "Vad kan jag laga?" |
 | Mat: AI-avläsning | Knappen **Läs av korten**. Delas ut per person, eftersom varje avläsning kostar pengar |
+| Mat: Receptportal | Läsa recept och sätta omdöme på `/my/recipes`. Delas ut per portalanvändare |
 | Systemadministratör | Allt ovan och **Mat → AI-modell** |
 
 ## AI-modell
@@ -86,7 +99,7 @@ Bilderna skickas till Anthropics API. Fotografera inget annat än receptet.
 
 ## Begränsningar
 
-- Omdömen registreras i backend, inte i portalen.
+- Recept kan inte läggas in eller ändras i portalen, och receptkorten visas inte där.
 - Ett foto i taget per recept, ingen massuppladdning.
 - "Innehåller" på sammansatta födoämnen (till exempel pesto) används för recept,
   inte i gästlistan.
