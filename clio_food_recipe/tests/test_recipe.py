@@ -49,6 +49,10 @@ class TestClioFoodRecipe(TransactionCase):
         self.assertIn(self.env.ref('clio_food.item_lactose'), self.cream.contains_ids)
 
     def test_read_matches_and_flags_unknown_line(self):
+        # En databas med riktig data kan redan ha salt och saffran som födoämnen
+        for item in self.env['clio.food.item'].search(['|', ('name', '=ilike', 'salt'),
+                                                       ('name', '=ilike', 'saffran')]):
+            item.name = f'Omdöpt i testet {item.id}'
         recipe = self._recipe('Sås', '2 dl vispgrädde\nsalt\n1 nypa saffran', confirm=False)
         cream, salt, saffron = recipe.line_ids
         self.assertEqual(cream.item_ids, self.cream)

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Smakrådgivaren — Installationsprofil',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'summary': 'Meta-modul: installerar alla moduler för databasen smakradgivaren',
     'description': """
 Smakrådgivaren — Installationsprofil
@@ -24,6 +24,7 @@ inga personuppgifter finns i den här modulen.
         'clio_reco',   # Smakrådgivaren: betyg, läsningar, grupper, motor och wizard
         'clio_food',   # Matpreferenser och gästlista
         'clio_food_recipe',  # Recept och vad kan jag laga
+        'odoo_smakradgivaren_web',  # Webbplatsen; drar även in portalen för boktips
         'web',         # Odoo webbklient (explicit beroende)
     ],
     'post_init_hook': 'post_init_hook',

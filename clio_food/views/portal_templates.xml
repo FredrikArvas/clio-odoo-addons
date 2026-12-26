@@ -4,7 +4,16 @@
     <template id="portal_my_home_food" name="Min matlista på /my"
               inherit_id="portal.portal_my_home" priority="31">
         <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
-            <a href="/my/food" class="btn btn-outline-primary w-100 mb-3">Min matlista</a>
+            <t t-set="portal_client_category_enable" t-value="True"/>
+        </xpath>
+        <xpath expr="//div[@id='portal_client_category']" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/clio_food/static/src/img/portal_food.svg'"/>
+                <t t-set="title">Min matlista</t>
+                <t t-set="text">Allergier och sådant du inte gärna äter</t>
+                <t t-set="url" t-value="'/my/food'"/>
+                <t t-set="config_card" t-value="True"/>
+            </t>
         </xpath>
     </template>
 

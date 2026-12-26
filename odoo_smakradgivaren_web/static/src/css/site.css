@@ -1,0 +1,10 @@
+.sr-intro { background-color: #F7F2E8; }
+.sr-lead { max-width: 34rem; }
+.sr-card { border: 1px solid #E3D6B5; border-radius: 12px; }
+
+/* Med website installerad laddas portalikonerna lazy och får annars bredden 0. */
+.o_portal_icon img {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+}

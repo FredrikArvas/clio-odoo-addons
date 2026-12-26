@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Ärver Odoos egen startsida: modulens innehåll vinner vid varje uppgradering. -->
+    <template id="homepage" inherit_id="website.homepage" name="Smakrådgivaren — Start" priority="30">
+        <xpath expr="//div[@id='wrap']" position="replace">
+            <div id="wrap">
+                <section class="sr-intro py-5">
+                    <div class="container text-center">
+                        <h1>Smakrådgivaren</h1>
+                        <p class="lead mx-auto sr-lead">
+                            Familjens egen hjälp med vad vi ska läsa och vad vi kan äta tillsammans.
+                        </p>
+                        <a href="/my" class="btn btn-primary btn-lg">Till mina tjänster</a>
+                    </div>
+                </section>
+                <section class="py-5">
+                    <div class="container">
+                        <div class="row g-4">
+                            <div class="col-md-4">
+                                <div class="sr-card h-100 p-4 text-center">
+                                    <img src="/clio_reco_web/static/src/img/portal_reco.svg" alt="" width="96" height="96"/>
+                                    <h2 class="h4 mt-3">Vad ska vi läsa härnäst?</h2>
+                                    <p>Boktips utifrån vad du och andra i din smakgrupp har läst och betygsatt, med en motivering till varje förslag.</p>
+                                    <a href="/my/reco">Få ett boktips</a>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="sr-card h-100 p-4 text-center">
+                                    <img src="/clio_food/static/src/img/portal_food.svg" alt="" width="96" height="96"/>
+                                    <h2 class="h4 mt-3">Matlista</h2>
+                                    <p>Skriv in allergier och sådant du inte gärna äter, och välj vilka sällskap som får se det.</p>
+                                    <a href="/my/food">Öppna min matlista</a>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="sr-card h-100 p-4 text-center">
+                                    <img src="/clio_food_recipe/static/src/img/portal_recipes.svg" alt="" width="96" height="96"/>
+                                    <h2 class="h4 mt-3">Recept</h2>
+                                    <p>Se vilka recept som fungerar för dem som ska äta. För den som fått tillgång till recepten.</p>
+                                    <a href="/my/recipes">Bläddra bland recepten</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </xpath>
+    </template>
+
+</odoo>

@@ -4,8 +4,16 @@
     <template id="portal_my_home_recipes" name="Recept på /my"
               inherit_id="portal.portal_my_home" priority="32">
         <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
-            <a t-if="request.env.user.has_group('clio_food_recipe.group_clio_food_recipe_portal')"
-               href="/my/recipes" class="btn btn-outline-primary w-100 mb-3">Recept</a>
+            <t t-set="portal_client_category_enable" t-value="True"/>
+        </xpath>
+        <xpath expr="//div[@id='portal_client_category']" position="inside">
+            <t t-if="request.env.user.has_group('clio_food_recipe.group_clio_food_recipe_portal')" t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/clio_food_recipe/static/src/img/portal_recipes.svg'"/>
+                <t t-set="title">Recept</t>
+                <t t-set="text">Vad kan jag laga till dem som kommer?</t>
+                <t t-set="url" t-value="'/my/recipes'"/>
+                <t t-set="config_card" t-value="True"/>
+            </t>
         </xpath>
     </template>
 
