@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_import_source_list" model="ir.ui.view">
+        <field name="name">clio.food.recipe.import.source.list</field>
+        <field name="model">clio.food.recipe.import.source</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="sitemap_url"/>
+                <field name="recipe_count"/>
+                <field name="last_run"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_import_source_form" model="ir.ui.view">
+        <field name="name">clio.food.recipe.import.source.form</field>
+        <field name="model">clio.food.recipe.import.source</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_fetch" type="object" string="Hämta nya" class="btn-primary"
+                            groups="clio_food.group_clio_food_manager"/>
+                    <button name="action_open_recipes" type="object" string="Visa recepten"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="sitemap_url" widget="url"/>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                        <group>
+                            <field name="recipe_count"/>
+                            <field name="last_run"/>
+                            <field name="is_requested"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Senaste körningen">
+                            <field name="last_log" nolabel="1"/>
+                        </page>
+                        <page string="Sidor">
+                            <field name="page_ids">
+                                <list><field name="url" widget="url"/></list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_import_source_kanban" model="ir.ui.view">
+        <field name="name">clio.food.recipe.import.source.kanban</field>
+        <field name="model">clio.food.recipe.import.source</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <templates>
+                    <t t-name="card">
+                        <field name="name" class="fw-bold"/>
+                        <field name="sitemap_url"/>
+                        <field name="last_run"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_import_source_pivot" model="ir.ui.view">
+        <field name="name">clio.food.recipe.import.source.pivot</field>
+        <field name="model">clio.food.recipe.import.source</field>
+        <field name="arch" type="xml">
+            <pivot string="Receptwebbplatser"><field name="name" type="row"/></pivot>
+        </field>
+    </record>
+
+    <record id="view_import_source_graph" model="ir.ui.view">
+        <field name="name">clio.food.recipe.import.source.graph</field>
+        <field name="model">clio.food.recipe.import.source</field>
+        <field name="arch" type="xml">
+            <graph string="Receptwebbplatser"><field name="name"/></graph>
+        </field>
+    </record>
+
+    <record id="action_import_source" model="ir.actions.act_window">
+        <field name="name">Receptimport</field>
+        <field name="res_model">clio.food.recipe.import.source</field>
+        <field name="view_mode">list,kanban,form,pivot,graph</field>
+    </record>
+
+    <menuitem id="menu_import_source" name="Receptimport"
+        parent="clio_food.menu_clio_food_root" action="action_import_source"
+        groups="clio_food.group_clio_food_manager" sequence="6"/>
+
+    <record id="view_recipe_form_import" model="ir.ui.view">
+        <field name="name">clio.food.recipe.form.import</field>
+        <field name="model">clio.food.recipe</field>
+        <field name="inherit_id" ref="clio_food_recipe.view_clio_food_recipe_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('oe_title')]" position="after">
+                <field name="is_missing_in_source" invisible="1"/>
+                <div class="alert alert-info" role="alert" invisible="not is_missing_in_source">
+                    Receptet hittas inte längre på webbplatsen.
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

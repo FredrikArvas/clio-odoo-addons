@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_import_source_user,import.source user,model_clio_food_recipe_import_source,clio_food.group_clio_food_user,1,0,0,0
+access_import_source_manager,import.source manager,model_clio_food_recipe_import_source,clio_food.group_clio_food_manager,1,1,1,1
+access_import_page_user,import.page user,model_clio_food_recipe_import_page,clio_food.group_clio_food_user,1,0,0,0
+access_import_page_manager,import.page manager,model_clio_food_recipe_import_page,clio_food.group_clio_food_manager,1,1,1,1
