@@ -11,6 +11,7 @@ Plan: `PLAN_clio_food_v1.md` (Dropbox `Clio-projekt/Clio-Reco/`). NCC: #reco.
 | Recept, ingrediensrader, omdömen | `models/clio_food_recipe.py` |
 | Sammansatta födoämnen (`contains_ids`) | `models/clio_food_item.py` |
 | "Vad kan jag laga?" | `wizard/clio_food_recipe_choose.py` |
+| Portal `/my/recipes` | `controllers/portal.py`, `views/portal_templates.xml` |
 | Tolkning och matchning av text (ren Python) | `lib/ingredients.py` |
 | Bedömning mot gästernas regler (ren Python) | `lib/evaluate.py` |
 | Extra födoämnen för recept (noupdate) | `data/clio_food_item_data.xml` |
@@ -32,6 +33,13 @@ den automatiskt), eftersom varje avläsning kostar pengar. Fråga och svarstolkn
 - Bilderna skickas till Anthropic. Oläsliga ord märks `[?]` och stoppar bekräftelsen.
 - Avläsningen skriver aldrig över en ifylld ingredienslista.
 
+## Portalen
+
+Kräver gruppen `group_clio_food_recipe_portal` (förval ingen portalanvändare):
+samlingen har familjekort och recept hämtade från andras webbplatser. Ingen
+modellrätt; rutterna använder `sudo()` och tar aldrig kontaktens id från anropet.
+Plan: `PLAN_clio_food_receptportal_v1.md` (Dropbox).
+
 ## Regler som inte får brytas
 
 - Ett recept utan kontrollerade ingredienser hamnar aldrig under "Inget registrerat krockar".
@@ -46,7 +54,7 @@ den automatiskt), eftersom varje avläsning kostar pengar. Fråga och svarstolkn
 - En rad där bara en del av innehållet känns igen ("pestosås med vitlök") ser löst
   ut. Därför krävs att en människa kontrollerar listan.
 - `contains_ids` används bara för recept, inte i gästlistan.
-- Ingen portalvy: omdömen registreras i backend.
+- Portalen kan läsa och betygsätta, inte lägga in recept.
 
 ## Tester
 

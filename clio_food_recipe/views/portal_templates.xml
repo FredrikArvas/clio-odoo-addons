@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="portal_my_home_recipes" name="Recept på /my"
+              inherit_id="portal.portal_my_home" priority="32">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
+            <a t-if="request.env.user.has_group('clio_food_recipe.group_clio_food_recipe_portal')"
+               href="/my/recipes" class="btn btn-outline-primary w-100 mb-3">Recept</a>
+        </xpath>
+    </template>
+
+    <!-- "Inget registrerat krockar" kräver att både receptet och den egna listan är bekräftade. -->
+    <template id="portal_recipe_verdict" name="Bedömning mot egen matlista">
+        <div t-if="verdict['verdict'] == 'blocked'" class="small text-danger fw-bold">
+            Går inte för dig: <t t-out="verdict['reason']"/>
+        </div>
+        <div t-elif="verdict['verdict'] == 'check'" class="small text-warning-emphasis">
+            Kontrollera först: <t t-out="verdict['reason']"/>
+        </div>
+        <div t-elif="list_confirmed" class="small text-success">Inget registrerat krockar.</div>
+        <div t-else="" class="small text-muted">Din matlista är inte bekräftad.</div>
+        <div t-if="verdict['avoid']" class="small text-muted">
+            Undvik helst: <t t-out="verdict['avoid']"/>
+        </div>
+    </template>
+
+    <template id="portal_recipes" name="Receptlista">
+        <t t-call="portal.portal_layout">
+            <div class="mx-auto py-3" style="max-width: 40rem;">
+                <h2>Recept</h2>
+                <form action="/my/recipes" method="get" class="d-flex gap-2 mb-3">
+                    <input class="form-control" type="search" name="search" t-att-value="search"
+                           maxlength="60" placeholder="Sök rätt eller ingrediens"
+                           aria-label="Sök rätt eller ingrediens"/>
+                    <button type="submit" class="btn btn-primary">Sök</button>
+                </form>
+                <div t-if="not list_confirmed" class="alert alert-info">
+                    <a href="/my/food">Bekräfta din matlista</a> för att se vad som går bra för dig.
+                </div>
+                <div t-if="not recipes" class="alert alert-info">Inga recept hittades.</div>
+                <div t-foreach="recipes" t-as="recipe" class="card mb-2 o_food_recipe">
+                    <div class="card-body d-flex gap-3 py-2">
+                        <img t-if="recipe.image_128" t-attf-src="/my/recipes/#{recipe.id}/image"
+                             alt="" class="rounded" style="width: 4rem; height: 4rem; object-fit: cover;"/>
+                        <div>
+                            <a t-attf-href="/my/recipes/#{recipe.id}" class="fw-bold stretched-link"
+                               t-out="recipe.name"/>
+                            <span t-if="recipe.id in own_ratings" class="badge text-bg-light ms-1"
+                                  t-out="rating_labels[own_ratings[recipe.id]]"/>
+                            <t t-call="clio_food_recipe.portal_recipe_verdict">
+                                <t t-set="verdict" t-value="verdicts[recipe.id]"/>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_recipe" name="Recept">
+        <t t-call="portal.portal_layout">
+            <div class="mx-auto py-3" style="max-width: 40rem;">
+                <a href="/my/recipes" class="btn btn-link p-0 mb-2">Alla recept</a>
+                <h2 t-out="recipe.name"/>
+                <img t-if="recipe.image_1024" t-attf-src="/my/recipes/#{recipe.id}/image"
+                     t-att-alt="recipe.name" class="img-fluid rounded mb-3"/>
+                <div t-if="not recipe.is_confirmed" class="alert alert-warning" role="alert">
+                    Ingredienserna är inte kontrollerade. Jämför med originalet innan du serverar.
+                </div>
+                <div class="mb-3">
+                    <t t-call="clio_food_recipe.portal_recipe_verdict"/>
+                </div>
+                <h5>Ingredienser</h5>
+                <ul>
+                    <li t-foreach="ingredients" t-as="ingredient" t-out="ingredient"/>
+                </ul>
+                <t t-if="recipe.instructions">
+                    <h5>Gör så här</h5>
+                    <p style="white-space: pre-line;" t-out="recipe.instructions"/>
+                </t>
+                <p t-if="recipe.source or link" class="small text-muted">
+                    Källa: <span t-out="recipe.source or ''"/>
+                    <a t-if="link" t-att-href="link" target="_blank" rel="noopener noreferrer"
+                       class="ms-1">Originalet</a>
+                </p>
+                <form t-attf-action="/my/recipes/#{recipe.id}/rate" method="post" class="my-3">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="mb-1">Vad tycker du?</div>
+                    <button t-foreach="ratings" t-as="choice" type="submit" name="rating"
+                            t-att-value="choice[0]" t-out="choice[1]"
+                            t-att-aria-pressed="'true' if own_rating == choice[0] else 'false'"
+                            t-attf-class="btn btn-sm me-1 #{'btn-primary' if own_rating == choice[0] else 'btn-outline-primary'}"/>
+                </form>
+                <div class="small text-muted">
+                    Bedömningen är ett stöd, ingen garanti. Läs förpackningar och fråga vid tvekan.
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>
