@@ -35,6 +35,34 @@ SSH-nycklar: `~/.ssh/github_clio` → FredrikArvas, `~/.ssh/examensbyran_deploy`
 
 ---
 
+## Utgående mail — `installera_mailserver.ps1`
+
+Kopierar mailserverinställningen (inklusive lösenord) för ett eller flera
+konton från en databas till andra. Körs från Windows i repots rot.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\installera_mailserver.ps1 -source-db uap -target-db "db1,db2" -accounts "info@arvas.international" -dry-run
+```
+
+| Parameter | Betydelse |
+|---|---|
+| `-source-db` | Databas där kontot redan fungerar (standard `uap`) |
+| `-target-db` | Måldatabaser, kommaseparerade |
+| `-accounts` | SMTP-användare, kommaseparerade |
+| `-dry-run` | Testar inloggningen men sparar inget |
+
+- **Nytt konto:** lägg in det i Odoo i källdatabasen, testa anslutningen där,
+  kör sedan scriptet med `-dry-run` och därefter skarpt.
+- **Designval:** hemligheterna finns bara i databaserna. Scriptet innehåller
+  inga och kan därför ligga i repot.
+- En befintlig post med samma konto och värd skrivs över. Varje konto sparas
+  bara om inloggningen lyckas. Inget mail skickas.
+- Gäller databaserna i `odoo19-odoo-1`.
+- Filen har UTF-8 **med** BOM, annars visar Windows PowerShell 5.1 åäö fel.
+  Regeln om BOM nedan gäller Python- och XML-filer på servern.
+
+---
+
 ## Vykrav — alla Odoo-moduler
 
 Varje modul som exponerar data ska ha **fyra vyer** i XML:
