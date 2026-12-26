@@ -32,6 +32,16 @@ Nyckel: `ANTHROPIC_API_KEY` (`clio_food_recipe_import.llm_api_key_env`).
 - Sidläsningen förutsätter N.nu:s `div.entry-content` och `h2.entry-title`.
   Andra webbplatser kräver en egen läsare.
 
+## Kända saker på paula.n.nu (2026-12-26)
+
+- **Surdegsbrödet** (`/surdeg`): vildjästens ingredienser står i en mening, så Haiku och
+  kontrollen kan stoppa hela receptet. Fredrik valde att **inte** ändra kontrollen utan
+  lägger in brödet för hand. Loggraden om `/surdeg` varje vecka är därför väntad.
+- Ett handinlagt recept är inte kopplat till importen. Läser en senare körning in
+  "Surdegsbröd" uppstår en dubblett: arkivera den importerade.
+- **Focaccia** (`/enkeljast`): jäst saknas i ingredienslistan på sidan men nämns i texten.
+- Utfall vid driftsättningen: 30 recept, 15 sidor utan anmärkning, 1 med.
+
 ## Tester
 
 ```powershell
