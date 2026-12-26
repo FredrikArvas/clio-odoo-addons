@@ -1,1 +1,1 @@
-from . import clio_food_item, clio_food_recipe
+from . import clio_food_item, clio_food_recipe, clio_food_recipe_card, clio_food_ai_settings

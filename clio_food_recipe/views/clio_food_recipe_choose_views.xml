@@ -20,6 +20,7 @@
                     <separator string="Inget registrerat krockar"/>
                     <field name="ok_ids" readonly="1">
                         <list>
+                            <field name="image" widget="image" options="{'size': [48, 48]}"/>
                             <field name="recipe_id"/>
                             <field name="liked_by"/>
                             <field name="avoid"/>
@@ -30,6 +31,7 @@
                     <separator string="Kontrollera först"/>
                     <field name="check_ids" readonly="1">
                         <list decoration-warning="1">
+                            <field name="image" widget="image" options="{'size': [48, 48]}"/>
                             <field name="recipe_id"/>
                             <field name="reason"/>
                             <field name="liked_by"/>
@@ -40,6 +42,7 @@
                     <separator string="Går inte"/>
                     <field name="blocked_ids" readonly="1">
                         <list decoration-danger="1">
+                            <field name="image" widget="image" options="{'size': [48, 48]}"/>
                             <field name="recipe_id"/>
                             <field name="reason"/>
                         </list>

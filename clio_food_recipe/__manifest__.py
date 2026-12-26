@@ -1,6 +1,6 @@
 {
     'name': 'Clio Food — Recept',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.2.0',
     'summary': 'Recept med ingredienser kopplade till matpreferenserna: vad kan jag laga?',
     'author': 'Arvas International AB',
     'website': 'https://github.com/FredrikArvas/clio-odoo-addons/tree/19.0/clio_food_recipe',
@@ -8,12 +8,15 @@
     'category': 'Extra Tools',
     'depends': ['clio_food'],
     'data': [
+        'security/security.xml',
         'security/ir.model.access.csv',
         'data/clio_food_item_data.xml',
+        'data/ai_config_data.xml',
         'views/clio_food_recipe_views.xml',
         'views/clio_food_item_views.xml',
         'views/clio_food_recipe_choose_views.xml',
         'views/menu.xml',
+        'views/clio_food_ai_settings_views.xml',
     ],
     'installable': True,
     'auto_install': False,

@@ -2,6 +2,9 @@ from odoo import Command, api, fields, models
 from odoo.exceptions import UserError
 
 from ..lib import ingredients
+from ..lib.card_reader import UNREADABLE
+
+DEFAULT_NAME = 'Nytt recept'
 
 RATINGS = [('like', 'Gillar'), ('ok', 'Okej'), ('dislike', 'Gillar inte')]
 
@@ -9,10 +12,12 @@ RATINGS = [('like', 'Gillar'), ('ok', 'Okej'), ('dislike', 'Gillar inte')]
 class ClioFoodRecipe(models.Model):
     _name = 'clio.food.recipe'
     _description = 'Recept'
-    _inherit = ['mail.thread']
+    _inherit = ['mail.thread', 'image.mixin']
     _order = 'name'
 
-    name = fields.Char(string='Namn', required=True, tracking=True)
+    name = fields.Char(
+        string='Namn', required=True, tracking=True, default=lambda self: DEFAULT_NAME)
+    card_ids = fields.One2many('clio.food.recipe.card', 'recipe_id', string='Receptkort')
     source = fields.Char(string='Källa', help='Bok, person eller webbplats.')
     url = fields.Char(string='Länk')
     ingredient_text = fields.Text(string='Ingredienslista', help='Klistra in, en per rad.')
@@ -66,6 +71,11 @@ class ClioFoodRecipe(models.Model):
         for rec in self:
             if not rec.line_ids:
                 raise UserError('Receptet har inga ingredienser. Läs in listan först.')
+            unreadable = rec.line_ids.filtered(lambda l: UNREADABLE in l.name)
+            if unreadable or UNREADABLE in (rec.ingredient_text or ''):
+                raise UserError(
+                    f'Det finns oläsliga ord, märkta {UNREADABLE}. Titta på kortet, rätta '
+                    'i ingredienslistan och läs in den igen.')
             listed = set(rec.line_ids.mapped('name'))
             missing = [n for n in ingredients.split_lines(rec.ingredient_text) if n not in listed]
             if missing:
