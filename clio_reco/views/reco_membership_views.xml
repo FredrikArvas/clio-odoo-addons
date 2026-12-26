@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_clio_reco_membership_kanban" model="ir.ui.view">
+        <field name="name">clio.reco.membership.kanban</field>
+        <field name="model">clio.reco.membership</field>
+        <field name="arch" type="xml">
+            <kanban records_draggable="0" groups_draggable="0" group_create="0"
+                    group_delete="0" group_edit="0" quick_create="0" create="0">
+                <templates>
+                    <t t-name="card">
+                        <field name="user_id" class="fw-bold"/>
+                        <field name="group_id" class="text-muted"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_clio_reco_membership_list" model="ir.ui.view">
+        <field name="name">clio.reco.membership.list</field>
+        <field name="model">clio.reco.membership</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="group_id"/>
+                <field name="user_id"/>
+                <field name="kind"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_clio_reco_membership_form" model="ir.ui.view">
+        <field name="name">clio.reco.membership.form</field>
+        <field name="model">clio.reco.membership</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <sheet>
+                    <group>
+                        <field name="user_id"/>
+                        <field name="group_id"/>
+                        <field name="kind"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_clio_reco_membership_pivot" model="ir.ui.view">
+        <field name="name">clio.reco.membership.pivot</field>
+        <field name="model">clio.reco.membership</field>
+        <field name="arch" type="xml">
+            <pivot string="Medlemmar">
+                <field name="group_id" type="row"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_clio_reco_membership_graph" model="ir.ui.view">
+        <field name="name">clio.reco.membership.graph</field>
+        <field name="model">clio.reco.membership</field>
+        <field name="arch" type="xml">
+            <graph string="Medlemmar" type="bar">
+                <field name="group_id"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_clio_reco_membership_search" model="ir.ui.view">
+        <field name="name">clio.reco.membership.search</field>
+        <field name="model">clio.reco.membership</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="user_id"/>
+                <field name="group_id"/>
+                <filter name="group_group" string="Smakgrupp" context="{'group_by': 'group_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_clio_reco_membership" model="ir.actions.act_window">
+        <field name="name">Medlemmar</field>
+        <field name="res_model">clio.reco.membership</field>
+        <field name="view_mode">kanban,list,form,pivot,graph</field>
+        <field name="context">{'search_default_group_group': 1}</field>
+    </record>
+
+</odoo>

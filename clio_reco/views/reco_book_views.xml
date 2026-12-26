@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_clio_reco_book_list" model="ir.ui.view">
+        <field name="name">clio.reco.book.list</field>
+        <field name="model">clio.media.work</field>
+        <field name="priority">40</field>
+        <field name="arch" type="xml">
+            <list string="Böcker">
+                <field name="name"/>
+                <field name="author"/>
+                <field name="year" optional="show"/>
+                <field name="genre_ids" widget="many2many_tags" optional="show"/>
+                <field name="rating_count"/>
+                <field name="reading_count"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_clio_reco_book_search" model="ir.ui.view">
+        <field name="name">clio.reco.book.search</field>
+        <field name="model">clio.media.work</field>
+        <field name="priority">40</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="author"/>
+                <field name="genre_ids"/>
+                <filter name="group_author" string="Författare" context="{'group_by': 'author'}"/>
+                <filter name="group_year" string="År" context="{'group_by': 'year'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_clio_reco_book" model="ir.actions.act_window">
+        <field name="name">Böcker</field>
+        <field name="res_model">clio.media.work</field>
+        <field name="view_mode">list,kanban,form,pivot,graph</field>
+        <field name="domain">[('work_type_id.code', '=', 'book')]</field>
+        <field name="search_view_id" ref="view_clio_reco_book_search"/>
+    </record>
+
+    <record id="action_clio_reco_book_view_list" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_clio_reco_book_list"/>
+        <field name="act_window_id" ref="action_clio_reco_book"/>
+    </record>
+
+</odoo>

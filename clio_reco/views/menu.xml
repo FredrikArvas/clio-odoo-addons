@@ -64,4 +64,30 @@
         sequence="42"
         groups="clio_reco.group_clio_reco_manager"/>
 
+    <menuitem id="menu_clio_reco_person"
+        name="Personer"
+        parent="menu_clio_reco_root"
+        action="action_clio_reco_person"
+        sequence="5"
+        groups="clio_reco.group_clio_reco_manager"/>
+
+    <menuitem id="menu_clio_reco_book"
+        name="Böcker"
+        parent="menu_clio_reco_root"
+        action="action_clio_reco_book"
+        sequence="8"/>
+
+    <menuitem id="menu_clio_reco_tag"
+        name="Taggar"
+        parent="menu_clio_reco_root"
+        action="action_clio_reco_tag"
+        sequence="18"/>
+
+    <menuitem id="menu_clio_reco_membership"
+        name="Medlemmar"
+        parent="menu_clio_reco_root"
+        action="action_clio_reco_membership"
+        sequence="40"
+        groups="clio_reco.group_clio_reco_manager"/>
+
 </odoo>

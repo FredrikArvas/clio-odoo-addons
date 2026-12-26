@@ -15,3 +15,10 @@ class ClioMediaWork(models.Model):
         counts = {work.id: count for work, count in data}
         for rec in self:
             rec.reading_count = counts.get(rec.id, 0)
+
+    def action_view_readings(self):
+        self.ensure_one()
+        action = self.env['ir.actions.act_window']._for_xml_id('clio_reco.action_clio_reco_reading')
+        action['domain'] = [('work_id', '=', self.id)]
+        action['context'] = {'default_work_id': self.id}
+        return action

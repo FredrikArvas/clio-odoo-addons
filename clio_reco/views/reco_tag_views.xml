@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_clio_reco_tag_list" model="ir.ui.view">
+        <field name="name">clio.reco.tag.list</field>
+        <field name="model">clio.reco.tag</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="reading_count"/>
+                <button name="action_view_readings" type="object" string="Visa läsningar" icon="fa-book"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_clio_reco_tag_kanban" model="ir.ui.view">
+        <field name="name">clio.reco.tag.kanban</field>
+        <field name="model">clio.reco.tag</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <templates>
+                    <t t-name="card">
+                        <field name="name" class="fw-bold"/>
+                        <span>Läsningar: <field name="reading_count"/></span>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_clio_reco_tag_form" model="ir.ui.view">
+        <field name="name">clio.reco.tag.form</field>
+        <field name="model">clio.reco.tag</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div name="button_box" class="oe_button_box">
+                        <button name="action_view_readings" type="object" class="oe_stat_button" icon="fa-book">
+                            <field name="reading_count" widget="statinfo" string="Läsningar"/>
+                        </button>
+                    </div>
+                    <group>
+                        <field name="name"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_clio_reco_tag_search" model="ir.ui.view">
+        <field name="name">clio.reco.tag.search</field>
+        <field name="model">clio.reco.tag</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_clio_reco_tag" model="ir.actions.act_window">
+        <field name="name">Taggar</field>
+        <field name="res_model">clio.reco.tag</field>
+        <field name="view_mode">list,kanban,form</field>
+    </record>
+
+</odoo>

@@ -10,5 +10,7 @@ from . import reco_person_map
 from . import reco_tag
 from . import reco_reading
 from . import reco_match_queue
+from . import reco_person
+from . import reco_membership
 from . import reco_engine
 from . import reco_import
