@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_clio_food_membership_kanban" model="ir.ui.view">
+        <field name="name">clio.food.membership.kanban</field>
+        <field name="model">clio.food.membership</field>
+        <field name="arch" type="xml">
+            <kanban records_draggable="0" groups_draggable="0" group_create="0"
+                    group_delete="0" group_edit="0" quick_create="0">
+                <templates>
+                    <t t-name="card">
+                        <field name="partner_id" class="fw-bold"/>
+                        <field name="circle_id" class="text-muted"/>
+                        <span t-if="record.is_shared.raw_value">Delar matlista</span>
+                        <span t-if="record.is_pending.raw_value" class="text-warning">Väntar på godkännande</span>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_clio_food_membership_list" model="ir.ui.view">
+        <field name="name">clio.food.membership.list</field>
+        <field name="model">clio.food.membership</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="circle_id"/>
+                <field name="partner_id"/>
+                <field name="is_shared"/>
+                <field name="is_pending"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_clio_food_membership_form" model="ir.ui.view">
+        <field name="name">clio.food.membership.form</field>
+        <field name="model">clio.food.membership</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="circle_id" readonly="id"/>
+                        <field name="partner_id" readonly="id"/>
+                        <field name="is_shared"/>
+                        <field name="shared_date"/>
+                        <field name="is_pending"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_clio_food_membership_search" model="ir.ui.view">
+        <field name="name">clio.food.membership.search</field>
+        <field name="model">clio.food.membership</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="circle_id"/>
+                <filter name="pending" string="Väntar på godkännande" domain="[('is_pending', '=', True)]"/>
+                <filter name="shared" string="Delar matlista" domain="[('is_shared', '=', True)]"/>
+                <filter name="group_circle" string="Sällskap" context="{'group_by': 'circle_id'}"/>
+                <filter name="group_partner" string="Person" context="{'group_by': 'partner_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_clio_food_membership_pivot" model="ir.ui.view">
+        <field name="name">clio.food.membership.pivot</field>
+        <field name="model">clio.food.membership</field>
+        <field name="arch" type="xml">
+            <pivot string="Medlemmar">
+                <field name="circle_id" type="row"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_clio_food_membership_graph" model="ir.ui.view">
+        <field name="name">clio.food.membership.graph</field>
+        <field name="model">clio.food.membership</field>
+        <field name="arch" type="xml">
+            <graph string="Medlemmar" type="bar">
+                <field name="circle_id"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_clio_food_membership" model="ir.actions.act_window">
+        <field name="name">Medlemmar</field>
+        <field name="res_model">clio.food.membership</field>
+        <field name="view_mode">kanban,list,form,pivot,graph</field>
+        <field name="context">{'search_default_group_circle': 1}</field>
+    </record>
+
+</odoo>
