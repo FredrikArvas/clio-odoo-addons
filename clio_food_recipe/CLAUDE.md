@@ -11,6 +11,7 @@ Plan: `PLAN_clio_food_v1.md` (Dropbox `Clio-projekt/Clio-Reco/`). NCC: #reco.
 | Recept, ingrediensrader, omdömen | `models/clio_food_recipe.py` |
 | Sammansatta födoämnen (`contains_ids`) | `models/clio_food_item.py` |
 | "Vad kan jag laga?" | `wizard/clio_food_recipe_choose.py` |
+| Omdömen (kanban per recept) | `views/clio_food_recipe_rating_views.xml` |
 | Portal `/my/recipes` | `controllers/portal.py`, `views/portal_templates.xml` |
 | Tolkning och matchning av text (ren Python) | `lib/ingredients.py` |
 | Bedömning mot gästernas regler (ren Python) | `lib/evaluate.py` |

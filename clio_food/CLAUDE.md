@@ -14,6 +14,7 @@ Version 19.0.1.4.0, installerad i `smakradgivaren` 2026-12-25.
 | Födoämnesträd | `models/clio_food_item.py`, startlista `data/clio_food_item_data.xml` (noupdate) |
 | Preferensrad (person + födoämne + nivå) | `models/clio_food_preference.py` |
 | Fält och knappar på kontakten | `models/res_partner.py` |
+| Medlemmar (kanban per sällskap) | `views/clio_food_membership_views.xml` |
 | Gästlista | `wizard/clio_food_guestlist.py` |
 | Personlista (Mat → Personer) | `views/clio_food_person_views.xml` |
 | Portal `/my/food` (egen lista) | `controllers/portal.py`, `views/portal_templates.xml` |

@@ -13,4 +13,11 @@
         action="action_clio_food_recipe_choose"
         sequence="5"/>
 
+    <menuitem id="menu_clio_food_recipe_rating"
+        name="Omdömen"
+        parent="clio_food.menu_clio_food_root"
+        action="action_clio_food_recipe_rating"
+        sequence="6"/>
+
 </odoo>
+

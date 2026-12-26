@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_clio_food_recipe_rating_kanban" model="ir.ui.view">
+        <field name="name">clio.food.recipe.rating.kanban</field>
+        <field name="model">clio.food.recipe.rating</field>
+        <field name="arch" type="xml">
+            <kanban records_draggable="0" groups_draggable="0" group_create="0"
+                    group_delete="0" group_edit="0" quick_create="0">
+                <templates>
+                    <t t-name="card">
+                        <field name="partner_id" class="fw-bold"/>
+                        <field name="recipe_id" class="text-muted"/>
+                        <field name="rating"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_clio_food_recipe_rating_list" model="ir.ui.view">
+        <field name="name">clio.food.recipe.rating.list</field>
+        <field name="model">clio.food.recipe.rating</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="recipe_id"/>
+                <field name="partner_id"/>
+                <field name="rating"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_clio_food_recipe_rating_form" model="ir.ui.view">
+        <field name="name">clio.food.recipe.rating.form</field>
+        <field name="model">clio.food.recipe.rating</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="recipe_id"/>
+                        <field name="partner_id"/>
+                        <field name="rating"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_clio_food_recipe_rating_search" model="ir.ui.view">
+        <field name="name">clio.food.recipe.rating.search</field>
+        <field name="model">clio.food.recipe.rating</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="recipe_id"/>
+                <field name="partner_id"/>
+                <filter name="liked" string="Gillar" domain="[('rating', '=', 'like')]"/>
+                <filter name="okay" string="Okej" domain="[('rating', '=', 'ok')]"/>
+                <filter name="disliked" string="Gillar inte" domain="[('rating', '=', 'dislike')]"/>
+                <filter name="group_recipe" string="Recept" context="{'group_by': 'recipe_id'}"/>
+                <filter name="group_partner" string="Person" context="{'group_by': 'partner_id'}"/>
+                <filter name="group_rating" string="Omdöme" context="{'group_by': 'rating'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_clio_food_recipe_rating_pivot" model="ir.ui.view">
+        <field name="name">clio.food.recipe.rating.pivot</field>
+        <field name="model">clio.food.recipe.rating</field>
+        <field name="arch" type="xml">
+            <pivot string="Omdömen">
+                <field name="recipe_id" type="row"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_clio_food_recipe_rating_graph" model="ir.ui.view">
+        <field name="name">clio.food.recipe.rating.graph</field>
+        <field name="model">clio.food.recipe.rating</field>
+        <field name="arch" type="xml">
+            <graph string="Omdömen" type="bar">
+                <field name="recipe_id"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_clio_food_recipe_rating" model="ir.actions.act_window">
+        <field name="name">Omdömen</field>
+        <field name="res_model">clio.food.recipe.rating</field>
+        <field name="view_mode">kanban,list,form,pivot,graph</field>
+        <field name="context">{'search_default_group_recipe': 1, 'search_default_liked': 1}</field>
+    </record>
+
+</odoo>
