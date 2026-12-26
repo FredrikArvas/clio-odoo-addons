@@ -13,3 +13,8 @@ class TestMembershipOverview(TransactionCase):
         # Ett draget kort skulle flytta raden till en annan kolumn.
         self.assertIn('records_draggable="0"', views['views']['kanban']['arch'])
         self.assertIn('name="group_circle"', views['views']['search']['arch'])
+
+    def test_has_chatter(self):
+        self.assertIn('message_ids', self.env['clio.food.membership']._fields)
+        arch = self.env['clio.food.membership'].get_views([(False, 'form')])['views']['form']['arch']
+        self.assertIn('<chatter', arch)

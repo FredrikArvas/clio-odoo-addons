@@ -17,9 +17,11 @@ class FoodPortal(http.Controller):
 
     @http.route('/my/food', type='http', auth='user', website=True, methods=['GET'])
     def food_page(self, **kw):
-        partner = self._own_partner()
+        return request.render('clio_food.portal_food', self._food_values(self._own_partner()))
+
+    def _food_values(self, partner):
         items = request.env['clio.food.item'].sudo().search([])
-        return request.render('clio_food.portal_food', {
+        return {
             'page_name': 'food',
             'preferences': partner.food_preference_ids.sorted(lambda p: p.item_id.complete_name),
             'confirmed_date': partner.food_confirmed_date,
@@ -30,7 +32,7 @@ class FoodPortal(http.Controller):
             'memberships': self._memberships(partner),
             'hosted': self._hosted_circles(partner),
             'saved': request.params.get('saved'),
-        })
+        }
 
     @http.route('/my/food/add', type='http', auth='user', website=True, methods=['POST'])
     def food_add(self, item_id=None, level=None, note='', new_name='', parent_id=None, **post):

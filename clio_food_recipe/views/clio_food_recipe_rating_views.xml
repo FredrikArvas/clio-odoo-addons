@@ -42,6 +42,7 @@
                         <field name="rating"/>
                     </group>
                 </sheet>
+                <chatter/>
             </form>
         </field>
     </record>

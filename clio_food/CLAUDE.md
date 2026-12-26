@@ -15,6 +15,7 @@ Version 19.0.1.4.0, installerad i `smakradgivaren` 2026-12-25.
 | Preferensrad (person + födoämne + nivå) | `models/clio_food_preference.py` |
 | Fält och knappar på kontakten | `models/res_partner.py` |
 | Medlemmar (kanban per sällskap) | `views/clio_food_membership_views.xml` |
+| Förhandsvisning `/my/preview/<id>/…` (bara systemadministratör, skrivskyddad) | `controllers/portal_preview.py` |
 | Gästlista | `wizard/clio_food_guestlist.py` |
 | Personlista (Mat → Personer) | `views/clio_food_person_views.xml` |
 | Portal `/my/food` (egen lista) | `controllers/portal.py`, `views/portal_templates.xml` |
@@ -31,6 +32,19 @@ Version 19.0.1.4.0, installerad i `smakradgivaren` 2026-12-25.
   inget skrivs i kontaktens chatter och inga personuppgifter läggs i repot.
 - Portalanvändare har ingen modellrätt. Rutterna använder `sudo()` och tar aldrig
   kontaktens id från anropet.
+
+## Diskussion per sällskap
+
+`models/clio_food_discussion.py`: en `discuss.channel` av typen `group` per sällskap,
+skapad första gången någon öppnar den. Bara värdar och godkända medlemmar **med
+konto** (Fredriks val 2026-12-26). Medlemmarna synkas från sällskapet, och en
+constraint på `discuss.channel.member` stoppar inbjudningar och gästlänkar förbi det.
+Portalanvändare kommer till `/discuss/channel/<id>`.
+
+## Chatter
+
+Alla formulär för sparade poster har chatter. Preferensraderna loggar i sin egen
+post; inget om mat spåras till kontaktens logg.
 
 ## Sällskap (delning)
 

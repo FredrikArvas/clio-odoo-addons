@@ -17,6 +17,16 @@
         </xpath>
     </template>
 
+    <template id="portal_preview_banner_recipes" name="Recept i förhandsvisningen"
+              inherit_id="clio_food.portal_preview_banner">
+        <xpath expr="//div[hasclass('o_food_preview_links')]" position="inside">
+            <a t-attf-href="#{preview_base}/recipes">Recept</a>
+            <div t-if="has_recipes is False" class="small">
+                Personen har inte gruppen för receptportalen och ser alltså inte recepten.
+            </div>
+        </xpath>
+    </template>
+
     <!-- "Inget registrerat krockar" kräver att både receptet och den egna listan är bekräftade. -->
     <template id="portal_recipe_verdict" name="Bedömning mot egen matlista">
         <div t-if="verdict['verdict'] == 'blocked'" class="small text-danger fw-bold">
@@ -35,15 +45,16 @@
     <template id="portal_recipes" name="Receptlista">
         <t t-call="portal.portal_layout">
             <div class="mx-auto py-3" style="max-width: 40rem;">
+                <t t-call="clio_food.portal_preview_banner"/>
                 <h2>Recept</h2>
-                <form action="/my/recipes" method="get" class="d-flex gap-2 mb-3">
+                <form t-attf-action="#{preview_base or '/my'}/recipes" method="get" class="d-flex gap-2 mb-3">
                     <input class="form-control" type="search" name="search" t-att-value="search"
                            maxlength="60" placeholder="Sök rätt eller ingrediens"
                            aria-label="Sök rätt eller ingrediens"/>
                     <button type="submit" class="btn btn-primary">Sök</button>
                 </form>
                 <div t-if="not list_confirmed" class="alert alert-info">
-                    <a href="/my/food">Bekräfta din matlista</a> för att se vad som går bra för dig.
+                    <a t-attf-href="#{preview_base or '/my'}/food">Bekräfta din matlista</a> för att se vad som går bra för dig.
                 </div>
                 <div t-if="not recipes" class="alert alert-info">Inga recept hittades.</div>
                 <div t-foreach="recipes" t-as="recipe" class="card mb-2 o_food_recipe">
@@ -51,7 +62,7 @@
                         <img t-if="recipe.image_128" t-attf-src="/my/recipes/#{recipe.id}/image"
                              alt="" class="rounded" style="width: 4rem; height: 4rem; object-fit: cover;"/>
                         <div>
-                            <a t-attf-href="/my/recipes/#{recipe.id}" class="fw-bold stretched-link"
+                            <a t-attf-href="#{preview_base or '/my'}/recipes/#{recipe.id}" class="fw-bold stretched-link"
                                t-out="recipe.name"/>
                             <span t-if="recipe.id in own_ratings" class="badge text-bg-light ms-1"
                                   t-out="rating_labels[own_ratings[recipe.id]]"/>
@@ -68,7 +79,8 @@
     <template id="portal_recipe" name="Recept">
         <t t-call="portal.portal_layout">
             <div class="mx-auto py-3" style="max-width: 40rem;">
-                <a href="/my/recipes" class="btn btn-link p-0 mb-2">Alla recept</a>
+                <t t-call="clio_food.portal_preview_banner"/>
+                <a t-attf-href="#{preview_base or '/my'}/recipes" class="btn btn-link p-0 mb-2">Alla recept</a>
                 <h2 t-out="recipe.name"/>
                 <img t-if="recipe.image_1024" t-attf-src="/my/recipes/#{recipe.id}/image"
                      t-att-alt="recipe.name" class="img-fluid rounded mb-3"/>
@@ -92,12 +104,14 @@
                        class="ms-1">Originalet</a>
                 </p>
                 <form t-attf-action="/my/recipes/#{recipe.id}/rate" method="post" class="my-3">
+                    <fieldset t-att-disabled="'disabled' if preview else None">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                     <div class="mb-1">Vad tycker du?</div>
                     <button t-foreach="ratings" t-as="choice" type="submit" name="rating"
                             t-att-value="choice[0]" t-out="choice[1]"
                             t-att-aria-pressed="'true' if own_rating == choice[0] else 'false'"
                             t-attf-class="btn btn-sm me-1 #{'btn-primary' if own_rating == choice[0] else 'btn-outline-primary'}"/>
+                    </fieldset>
                 </form>
                 <div class="small text-muted">
                     Bedömningen är ett stöd, ingen garanti. Läs förpackningar och fråga vid tvekan.
