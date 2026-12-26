@@ -36,6 +36,14 @@ class ResPartner(models.Model):
         viewable = shared.filtered(lambda m: m.circle_id._can_view_lists(me))
         return self.filtered(lambda p: p == me or p in viewable.partner_id)
 
+    def action_food_portal_preview(self):
+        """Öppna portalen som den här personen ser den, skrivskyddad."""
+        self.ensure_one()
+        if not self.env.user.has_group('base.group_system'):
+            raise AccessError('Bara systemadministratörer får förhandsvisa portalen.')
+        return {'type': 'ir.actions.act_url', 'target': 'new',
+                'url': f'/my/preview/{self.id}/food'}
+
     def action_food_confirm(self):
         self._check_food_visible()
         self.write({'food_confirmed_date': fields.Date.context_today(self)})

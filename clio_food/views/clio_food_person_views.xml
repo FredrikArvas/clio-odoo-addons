@@ -24,6 +24,8 @@
                 <header>
                     <button name="action_food_confirm" type="object" string="Bekräftat i dag"
                             class="btn-primary"/>
+                    <button name="action_food_portal_preview" type="object" string="Portal"
+                            icon="fa-external-link" groups="base.group_system" invisible="not id"/>
                     <button name="action_food_clear" type="object" string="Ta bort matuppgifter"
                             confirm="Alla matuppgifter om personen tas bort, även historiken. Det går inte att ångra."/>
                 </header>
@@ -64,6 +66,7 @@
                         </list>
                     </field>
                 </sheet>
+                <chatter/>
             </form>
         </field>
     </record>

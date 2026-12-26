@@ -15,6 +15,15 @@ VISIBILITIES = ('hosts', 'members')
 
 class FoodCirclePortal(FoodPortal):
 
+    @http.route('/my/food/circle/<int:circle_id>/discussion', type='http', auth='user',
+                website=True, methods=['POST'])
+    def circle_discussion(self, circle_id, **post):
+        circle = request.env['clio.food.circle'].sudo().browse(circle_id).exists()
+        if not circle or not circle.active \
+                or self._own_partner() not in circle._discussion_partners():
+            return request.not_found()
+        return request.redirect(f'/discuss/channel/{circle._ensure_discussion().id}')
+
     @http.route('/my/food/circle/new', type='http', auth='user', website=True, methods=['POST'])
     def circle_new(self, **post):
         values = self._circle_values(**post)

@@ -127,6 +127,7 @@ class ClioFoodRecipeLine(models.Model):
 class ClioFoodRecipeRating(models.Model):
     _name = 'clio.food.recipe.rating'
     _description = 'Omdöme om recept'
+    _inherit = ['mail.thread']
     _order = 'recipe_id, partner_id'
     _rec_name = 'partner_id'
 
@@ -134,7 +135,13 @@ class ClioFoodRecipeRating(models.Model):
         'clio.food.recipe', string='Recept', required=True, index=True, ondelete='cascade')
     partner_id = fields.Many2one(
         'res.partner', string='Person', required=True, index=True, ondelete='cascade')
-    rating = fields.Selection(RATINGS, string='Omdöme', required=True, default='like')
+    rating = fields.Selection(
+        RATINGS, string='Omdöme', required=True, default='like', tracking=True)
 
     _recipe_partner_uniq = models.Constraint(
         'UNIQUE(recipe_id, partner_id)', 'Personen har redan ett omdöme om receptet.')
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        return super(ClioFoodRecipeRating, self.with_context(mail_create_nosubscribe=True)).create(
+            vals_list)

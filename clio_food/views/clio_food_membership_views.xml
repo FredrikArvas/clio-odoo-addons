@@ -46,6 +46,7 @@
                         <field name="is_pending"/>
                     </group>
                 </sheet>
+                <chatter/>
             </form>
         </field>
     </record>

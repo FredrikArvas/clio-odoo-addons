@@ -77,6 +77,7 @@ class ClioFoodCircle(models.Model):
 class ClioFoodMembership(models.Model):
     _name = 'clio.food.membership'
     _description = 'Medlemskap i sällskap'
+    _inherit = ['mail.thread']
     _order = 'circle_id, partner_id'
     _rec_name = 'partner_id'
 
@@ -85,11 +86,11 @@ class ClioFoodMembership(models.Model):
     partner_id = fields.Many2one(
         'res.partner', string='Person', required=True, index=True, ondelete='cascade')
     is_shared = fields.Boolean(
-        string='Delar namn och matlista',
+        string='Delar namn och matlista', tracking=True,
         help='Bara personen själv eller en Mat-administratör kan slå på det.')
     shared_date = fields.Date(string='Delar sedan', readonly=True, copy=False)
     is_pending = fields.Boolean(
-        string='Väntar på godkännande',
+        string='Väntar på godkännande', tracking=True,
         help='Har bett att få gå med via länken. Ser inget förrän en värd godkänt.')
 
     _circle_partner_uniq = models.Constraint(
@@ -101,7 +102,9 @@ class ClioFoodMembership(models.Model):
             if vals.get('is_shared'):
                 self._check_may_share(self.env['res.partner'].browse(vals.get('partner_id')))
                 vals['shared_date'] = fields.Date.context_today(self)
-        return super().create(vals_list)
+        # Medlemmen ska inte bli följare bara för att raden skapas.
+        return super(ClioFoodMembership, self.with_context(mail_create_nosubscribe=True)).create(
+            vals_list)
 
     def write(self, vals):
         if any(key in vals and any(rec[key].id != vals[key] for rec in self)

@@ -21,6 +21,10 @@
         <field name="model">clio.food.circle</field>
         <field name="arch" type="xml">
             <form>
+                <header>
+                    <button name="action_open_discussion" type="object" string="Diskussion"
+                            icon="fa-comments" invisible="not id"/>
+                </header>
                 <sheet>
                     <group>
                         <group>

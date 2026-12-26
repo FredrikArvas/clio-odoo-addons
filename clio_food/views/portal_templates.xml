@@ -17,9 +17,23 @@
         </xpath>
     </template>
 
+    <template id="portal_preview_banner" name="Förhandsvisning av portalen">
+        <div t-if="preview" class="alert alert-warning o_food_preview" role="status">
+            <strong>Förhandsvisning:</strong> så här ser portalen ut för
+            <t t-out="preview.name"/>. Inget går att ändra.
+            <div t-if="not preview.user_ids" class="small">Personen har inget inloggningskonto än.</div>
+            <div class="o_food_preview_links">
+                <a t-attf-href="#{preview_base}/food" class="me-3">Matlistan</a>
+            </div>
+        </div>
+    </template>
+
     <template id="portal_food" name="Min matlista">
         <t t-call="portal.portal_layout">
             <div class="mx-auto py-3" style="max-width: 40rem;">
+                <t t-call="clio_food.portal_preview_banner"/>
+                <!-- fieldset disabled stänger av alla formulär i förhandsvisningen. -->
+                <fieldset t-att-disabled="'disabled' if preview else None">
                 <h2>Min matlista</h2>
                 <p class="text-muted">
                     Uppgifterna används för att veta vad vi kan servera dig. Du och de som
@@ -151,9 +165,14 @@
                                     <t t-else="">Dela mitt namn och min matlista</t>
                                 </button>
                             </form>
-                            <a t-if="membership.circle_id._can_view_lists(partner)"
+                            <a t-if="not preview and membership.circle_id._can_view_lists(partner)"
                                t-attf-href="/my/food/circle/#{membership.circle_id.id}"
                                class="btn btn-sm btn-link mt-1">Vad behöver vi tänka på?</a>
+                            <form t-if="not membership.is_pending" method="post" class="d-inline"
+                                  t-attf-action="/my/food/circle/#{membership.circle_id.id}/discussion">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <button type="submit" class="btn btn-sm btn-link mt-1">Diskussion</button>
+                            </form>
                             <form action="/my/food/circle/leave" method="post" class="d-inline">
                                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                                 <input type="hidden" name="membership_id" t-att-value="membership.id"/>
@@ -161,11 +180,19 @@
                             </form>
                         </div>
                     </div>
-                    <t t-foreach="hosted" t-as="circle">
+                    <t t-foreach="[] if preview else hosted" t-as="circle">
                         <a t-attf-href="/my/food/circle/#{circle.id}/manage"
                            class="btn btn-outline-secondary w-100 mb-2">
                             Hantera <t t-out="circle.name"/>
                         </a>
+                        <!-- Värd utan eget medlemskap har inget kort ovan. -->
+                        <form t-if="circle not in memberships.circle_id" method="post" class="mb-2"
+                              t-attf-action="/my/food/circle/#{circle.id}/discussion">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <button type="submit" class="btn btn-outline-secondary w-100">
+                                Diskussion i <t t-out="circle.name"/>
+                            </button>
+                        </form>
                         <a t-if="circle._can_view_lists(partner)" t-attf-href="/my/food/circle/#{circle.id}"
                            class="btn btn-outline-primary w-100 mb-2">
                             Värd för <t t-out="circle.name"/>: vad behöver jag tänka på?
@@ -199,6 +226,7 @@
                         Ta bort alla mina matuppgifter
                     </button>
                 </form>
+                </fieldset>
             </div>
         </t>
     </template>
