@@ -125,6 +125,17 @@ def test_goodreads_csv_read_file_alone_means_all_read(tmp_path):
     assert [(e['title'], e['status'], e['rating']) for e in entries] == [('Bok utan betyg', 'read', None)]
 
 
+def test_goodreads_csv_status_and_tags(tmp_path):
+    head = 'book_id;titel;forfattare;betyg;datum_last;status;hyllor'
+    rows = ('1;Pågående;Ek, Erik;;;currently-reading;currently-reading, bokkalender-2026',
+            '2;Avbruten;Ek, Erik;3;;did-not-finish;did-not-finish',
+            '3;Okänd hylla;Ek, Erik;;;pausad;pausad')
+    (tmp_path / 'goodreads_dan_all.csv').write_text('\n'.join((head,) + rows) + '\n', encoding='utf-8')
+    _works, entries = parsers.read_goodreads_csv(tmp_path, 'dan', 'Dan')
+    assert [(e['status'], e['tags']) for e in entries] == [
+        ('reading', ['bokkalender-2026']), ('dnf', []), ('to-read', ['pausad'])]
+
+
 def test_goodreads_csv_missing_files_raise(tmp_path):
     import pytest
     with pytest.raises(FileNotFoundError):

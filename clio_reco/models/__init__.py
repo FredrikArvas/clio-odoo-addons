@@ -7,6 +7,7 @@ from . import clio_media_work_identifier
 from . import clio_media_work_reading
 from . import reco_group
 from . import reco_person_map
+from . import reco_tag
 from . import reco_reading
 from . import reco_match_queue
 from . import reco_engine

@@ -129,6 +129,32 @@ class TestRecoReadingImport(TransactionCase):
         self.importer.import_entries([self._entry(status='to-read', rating=None)])
         self.assertEqual(self._readings_a().status, 'read')
 
+    def test_dnf_corrects_undated_read_but_not_dated(self):
+        self.importer.import_works(self.works)
+        self.importer.import_entries([self._entry(status='read')])
+        self.importer.import_entries([self._entry(status='dnf')])
+        self.assertEqual(self._readings_a().status, 'dnf')
+        self.importer.import_entries([self._entry(status='read', date_read='2024-03-01')])
+        self.importer.import_entries([self._entry(status='reading')])
+        self.assertEqual(self._readings_a().status, 'read')
+
+    def test_tags_are_added_and_never_removed(self):
+        self.importer.import_works(self.works)
+        self.importer.import_entries([self._entry(tags=['bokkalender-2025'])])
+        self.importer.import_entries([self._entry(tags=['bokkalender-2026'])])
+        self.importer.import_entries([self._entry(tags=[])])
+        self.assertEqual(sorted(self._readings_a().tag_ids.mapped('name')),
+                         ['bokkalender-2025', 'bokkalender-2026'])
+
+    def test_queued_entry_keeps_tags(self):
+        self.importer.import_works(self.works)
+        self.importer.import_entries([self._entry(
+            person='TestB', title='Systrarna', author='Berg, Bo', tags=['bokklubb'])])
+        queue = self.env['clio.reco.match.queue'].search([('user_id', '=', self.user_b.id)])
+        queue.action_accept()
+        reading = self.env['clio.reco.reading'].search([('user_id', '=', self.user_b.id)])
+        self.assertEqual(reading.tag_ids.mapped('name'), ['bokklubb'])
+
     def test_manual_rating_is_not_overwritten(self):
         self.importer.import_works(self.works)
         work = self.importer._find_by_isbn('9789100000001')

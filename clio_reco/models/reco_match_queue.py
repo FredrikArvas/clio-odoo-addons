@@ -26,6 +26,7 @@ class RecoMatchQueue(models.Model):
     status = fields.Selection(
         [('read', 'Läst/sett'), ('reading', 'Pågår'), ('to-read', 'Vill läsa'), ('dnf', 'Avbruten')],
         string='Status i källan')
+    tag_ids = fields.Many2many('clio.reco.tag', string='Taggar')
     date_read = fields.Date(string='Läst')
     date_added = fields.Date(string='Tillagd')
     work_type_id = fields.Many2one('clio.media.work.type', string='Verkstyp')
@@ -65,5 +66,6 @@ class RecoMatchQueue(models.Model):
             'date_read': self.date_read and fields.Date.to_string(self.date_read),
             'date_added': self.date_added and fields.Date.to_string(self.date_added),
             'source': self.source,
+            'tags': self.tag_ids.mapped('name'),
         })
         self.write({'state': state, 'resolved_work_id': work.id})

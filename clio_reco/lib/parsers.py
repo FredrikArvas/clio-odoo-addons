@@ -154,14 +154,31 @@ def _goodreads_rating(value) -> int | None:
     return int(text) if text in ('1', '2', '3', '4', '5') else None
 
 
+# Goodreads exklusiva hyllor → läsningens status.
+GOODREADS_SHELF_STATUS = {
+    'read': 'read',
+    'to-read': 'to-read',
+    'currently-reading': 'reading',
+    'did-not-finish': 'dnf',
+    'dnf': 'dnf',
+}
+
+
+def _goodreads_tags(row) -> list[str]:
+    """Egna taggar ur ``hyllor``: allt utom de hyllor som redan blir status."""
+    names = (name.strip() for name in (row.get('hyllor') or '').split(','))
+    return [name for name in names if name and name not in GOODREADS_SHELF_STATUS]
+
+
 def parse_goodreads_csv_rows(rows, person: str, read_ids: set[str] | None = None
                              ) -> tuple[list[dict], list[dict]]:
     """Rader från goodreads_fetch.py (clio-library) → (works, entries).
 
-    Filerna saknar hyllnamn. Med ``read_ids`` (book_id från profilens
-    read-fil) blir de raderna lästa; övriga räknas som lästa vid betyg eller
-    läsdatum och annars som "vill läsa". Utan ``read_ids`` är filen själv en
-    read-fil och alla rader är lästa.
+    Kolumnen ``status`` (Goodreads exklusiva hylla) styr när den finns och är
+    känd, och ``hyllor`` ger taggarna. Äldre filer saknar båda: med
+    ``read_ids`` (book_id från profilens read-fil) blir de raderna lästa;
+    övriga räknas som lästa vid betyg eller läsdatum och annars som "vill
+    läsa". Utan ``read_ids`` är filen själv en read-fil och alla rader är lästa.
     """
     works, entries = [], []
     for row in rows:
@@ -172,7 +189,10 @@ def parse_goodreads_csv_rows(rows, person: str, read_ids: set[str] | None = None
         author = author_display(_clean(row.get('forfattare')))
         rating = _goodreads_rating(row.get('betyg'))
         date_read = parse_date(row.get('datum_last'))
-        if read_ids is None or (book_id and book_id in read_ids):
+        shelf_status = GOODREADS_SHELF_STATUS.get(_clean(row.get('status')))
+        if shelf_status:
+            status = shelf_status
+        elif read_ids is None or (book_id and book_id in read_ids):
             status = 'read'
         else:
             status = 'read' if (rating or date_read) else 'to-read'
@@ -187,6 +207,7 @@ def parse_goodreads_csv_rows(rows, person: str, read_ids: set[str] | None = None
             'status': status, 'date_read': date_read,
             'date_added': parse_date(row.get('datum_tillagd')),
             'source': 'goodreads', 'external_id': book_id,
+            'tags': _goodreads_tags(row),
         })
     return works, entries
 
