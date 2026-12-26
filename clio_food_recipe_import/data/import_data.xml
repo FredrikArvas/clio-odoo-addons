@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <record id="source_paula" model="clio.food.recipe.import.source">
+        <field name="name">Paula</field>
+        <field name="sitemap_url">https://paula.n.nu/sitemap.xml</field>
+    </record>
+
+    <!-- Körs varje vecka för alla källor, och direkt när någon trycker Hämta nya. -->
+    <record id="cron_fetch" model="ir.cron">
+        <field name="name">Receptimport: hämta beställda</field>
+        <field name="model_id" ref="model_clio_food_recipe_import_source"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_fetch()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+
+    <record id="cron_weekly" model="ir.cron">
+        <field name="name">Receptimport: veckans hämtning</field>
+        <field name="model_id" ref="model_clio_food_recipe_import_source"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_fetch(requested_only=False)</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">weeks</field>
+    </record>
+
+</odoo>
