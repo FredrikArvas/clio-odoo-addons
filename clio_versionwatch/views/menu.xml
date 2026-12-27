@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+  <menuitem id="menu_versionwatch" name="🛡️ Säkerhet" parent="clio_cockpit.menu_clio_cockpit_root"
+            groups="clio_cockpit.group_clio_admin" sequence="45"/>
+
+  <menuitem id="menu_versionwatch_items" name="Göralista" parent="menu_versionwatch" action="action_clio_versionwatch_item"
+            groups="clio_cockpit.group_clio_admin" sequence="10"/>
+
+  <menuitem id="menu_versionwatch_found" name="Hittade" parent="menu_versionwatch" action="action_clio_versionwatch_stats"
+            groups="clio_cockpit.group_clio_admin" sequence="20"/>
+
+  <menuitem id="menu_versionwatch_resolved" name="Lösta" parent="menu_versionwatch" action="action_clio_versionwatch_resolved"
+            groups="clio_cockpit.group_clio_admin" sequence="30"/>
+
+  <menuitem id="menu_versionwatch_runs" name="Bevakning över tid" parent="menu_versionwatch" action="action_clio_versionwatch_run"
+            groups="clio_cockpit.group_clio_admin" sequence="40"/>
+
+</odoo>

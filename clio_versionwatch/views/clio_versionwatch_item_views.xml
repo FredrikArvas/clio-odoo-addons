@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+  <record id="view_clio_versionwatch_item_list" model="ir.ui.view">
+    <field name="name">item.list</field>
+    <field name="model">clio.versionwatch.item</field>
+    <field name="arch" type="xml">
+      <list string="Göralista" create="0" delete="0" edit="0"
+            decoration-danger="status == 'open' and severity == 'high'"
+            decoration-warning="status == 'open' and severity == 'medium'"
+            decoration-muted="status == 'resolved'">
+        <header>
+          <button name="action_sync" type="object" string="Uppdatera nu" class="btn-primary" display="always"/>
+        </header>
+        <field name="severity"/>
+        <field name="name"/>
+        <field name="category"/>
+        <field name="status"/>
+        <field name="first_seen"/>
+        <field name="days_open"/>
+        <field name="resolved_on"/>
+      </list>
+    </field>
+  </record>
+
+  <record id="view_clio_versionwatch_item_form" model="ir.ui.view">
+    <field name="name">item.form</field>
+    <field name="model">clio.versionwatch.item</field>
+    <field name="arch" type="xml">
+      <form string="Punkt" create="0" delete="0" edit="0">
+        <header><field name="status" widget="statusbar"/></header>
+        <sheet>
+          <div class="oe_title"><h2><field name="name"/></h2></div>
+          <group>
+            <group string="Fynd">
+              <field name="service"/>
+              <field name="category"/>
+              <field name="severity"/>
+              <field name="url" widget="url"/>
+              <field name="item_key"/>
+            </group>
+            <group string="Förlopp">
+              <field name="first_seen"/>
+              <field name="last_seen"/>
+              <field name="resolved_on"/>
+              <field name="days_open"/>
+            </group>
+          </group>
+          <group string="Åtgärd">
+            <field name="action_text"/>
+            <field name="note_log"/>
+          </group>
+        </sheet>
+        <chatter/>
+      </form>
+    </field>
+  </record>
+
+  <record id="view_clio_versionwatch_item_kanban" model="ir.ui.view">
+    <field name="name">item.kanban</field>
+    <field name="model">clio.versionwatch.item</field>
+    <field name="arch" type="xml">
+      <kanban default_group_by="status" create="0" records_draggable="0">
+        <templates>
+          <t t-name="card">
+            <field name="name" class="fw-bold"/>
+            <field name="category"/>
+            <div><field name="severity"/> · <field name="days_open"/> dagar</div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+
+  <record id="view_clio_versionwatch_item_search" model="ir.ui.view">
+    <field name="name">item.search</field>
+    <field name="model">clio.versionwatch.item</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="name"/>
+        <field name="service"/>
+        <filter name="open" string="Öppna" domain="[('status', '=', 'open')]"/>
+        <filter name="resolved" string="Lösta" domain="[('status', '=', 'resolved')]"/>
+        <filter name="security" string="Säkerhet" domain="[('category', '=', 'säkerhet')]"/>
+        <group>
+          <filter name="by_category" string="Kategori" context="{'group_by': 'category'}"/>
+          <filter name="by_status" string="Status" context="{'group_by': 'status'}"/>
+          <filter name="by_found" string="Hittad (månad)" context="{'group_by': 'first_seen:month'}"/>
+        </group>
+      </search>
+    </field>
+  </record>
+
+  <record id="view_clio_versionwatch_item_pivot" model="ir.ui.view">
+    <field name="name">item.pivot</field>
+    <field name="model">clio.versionwatch.item</field>
+    <field name="arch" type="xml">
+      <pivot string="Statistik">
+        <field name="category" type="row"/>
+        <field name="status" type="col"/>
+      </pivot>
+    </field>
+  </record>
+
+  <record id="view_clio_versionwatch_item_graph" model="ir.ui.view">
+    <field name="name">item.graph</field>
+    <field name="model">clio.versionwatch.item</field>
+    <field name="arch" type="xml">
+      <graph string="Hittade per månad" type="bar" stacked="1">
+        <field name="first_seen" interval="month"/>
+        <field name="category"/>
+      </graph>
+    </field>
+  </record>
+
+  <record id="view_clio_versionwatch_item_graph_resolved" model="ir.ui.view">
+    <field name="name">item.graph.resolved</field>
+    <field name="model">clio.versionwatch.item</field>
+    <field name="arch" type="xml">
+      <graph string="Lösta per månad" type="bar" stacked="1">
+        <field name="resolved_on" interval="month"/>
+        <field name="category"/>
+      </graph>
+    </field>
+  </record>
+
+  <record id="action_clio_versionwatch_item" model="ir.actions.act_window">
+    <field name="name">Göralista</field>
+    <field name="res_model">clio.versionwatch.item</field>
+    <field name="view_mode">list,kanban,form,pivot,graph</field>
+    <field name="context">{'search_default_open': 1}</field>
+  </record>
+
+  <record id="action_clio_versionwatch_stats" model="ir.actions.act_window">
+    <field name="name">Hittade</field>
+    <field name="res_model">clio.versionwatch.item</field>
+    <field name="view_mode">graph,pivot,list,form</field>
+  </record>
+
+  <record id="action_clio_versionwatch_resolved" model="ir.actions.act_window">
+    <field name="name">Lösta</field>
+    <field name="res_model">clio.versionwatch.item</field>
+    <field name="view_mode">graph,pivot,list,form</field>
+    <field name="context">{'search_default_resolved': 1}</field>
+    <field name="view_ids" eval="[(5, 0, 0),
+        (0, 0, {'view_mode': 'graph', 'view_id': ref('view_clio_versionwatch_item_graph_resolved')})]"/>
+  </record>
+
+</odoo>
