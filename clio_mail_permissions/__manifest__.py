@@ -9,4 +9,5 @@
         "security/ir.model.access.csv",
         "views/clio_mail_permission_views.xml",
     ],
+    "license":  "AGPL-3",
 }

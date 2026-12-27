@@ -4,7 +4,7 @@
     "category": "Extra Tools",
     "summary": "Förvärvs- och försäljningsdatum samt ägarandel per period för fastighetsägare.",
     "author": "Fredrik Arvas / Arvas International AB",
-    "license": "LGPL-3",
+    "license": "AGPL-3",
     "depends": ["property_mgmt"],
     "data": [
         "views/property_stakeholder_views.xml",

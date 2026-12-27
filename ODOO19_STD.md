@@ -156,3 +156,8 @@ Fastställd 2026-05-18.
 | 2026-04-25 | Kodstandard fastställd | Enhetlig struktur gör moduler utbytbara och granskningsbara |
 | 2026-05-18 | OCA-konvention för brancher | Följer ekosystemets standard, gör OCA-moduler enkla att spåra |
 | 2026-08-08 | Standarderna brutna ur versionskorten | Gäller oavsett version, låg tidigare inbäddade i Odoo 18-kortet |
+
+## Licens
+
+All egen kod är AGPL-3 (`LICENSE`). Varje `__manifest__.py` har `'license': 'AGPL-3'`.
+Kod som bygger på andras behåller deras upphovsnotis och licens.

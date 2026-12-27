@@ -5,7 +5,7 @@
     'summary': 'Startsida, meny och sidfot för smakrådgivaren; innehållet styrs av modulen',
     'author': 'Arvas International AB',
     'website': 'https://github.com/FredrikArvas/clio-odoo-addons/tree/19.0/odoo_smakradgivaren_web',
-    'license': 'LGPL-3',
+    'license': 'AGPL-3',
     'category': 'Website',
     'depends': ['website', 'clio_reco_web', 'clio_food', 'clio_food_recipe'],
     'data': [

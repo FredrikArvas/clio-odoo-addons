@@ -4,7 +4,7 @@
     "category":    "Extra Tools",
     "summary":     "Insamling av fastighetshistorier till Guldboda 80-årsjubileum.",
     "author":      "Fredrik Arvas / Arvas International AB",
-    "license":     "LGPL-3",
+    "license":     "AGPL-3",
     "website": "https://github.com/FredrikArvas/clio-odoo-addons/tree/19.0/gsf_jubileum",
     "depends":     ["base", "mail", "web", "portal", "website", "property_mgmt"],
     "external_dependencies": {"python": ["numpy"]},

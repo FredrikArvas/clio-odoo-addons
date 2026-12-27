@@ -4,7 +4,7 @@
     'summary': 'Adds social media fields to res.partner',
     'category': 'Contacts',
     'author': 'Fredrik Arvas / Arvas International AB',
-    'license': 'LGPL-3',
+    'license': 'AGPL-3',
     'website': 'https://github.com/FredrikArvas/clio-odoo-addons/tree/19.0/partner_social_media',
     'depends': ['contacts'],
     'data': [

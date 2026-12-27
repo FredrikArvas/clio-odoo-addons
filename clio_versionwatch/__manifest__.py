@@ -4,7 +4,7 @@
     "category":    "Extra Tools",
     "summary":     "Göralista och statistik från clio-versionwatch: bevakat, hittat och löst.",
     "author":      "Fredrik Arvas / Arvas International AB",
-    "license":     "LGPL-3",
+    "license":     "AGPL-3",
     "website":     "https://github.com/FredrikArvas/clio-odoo-addons/tree/19.0/clio_versionwatch",
     "depends":     ["mail", "clio_cockpit"],
     "data": [

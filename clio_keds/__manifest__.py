@@ -12,7 +12,7 @@
     'author': 'Arvas International AB',
     'website': 'https://github.com/FredrikArvas/clio-odoo-addons/tree/19.0/clio_keds',
     'category': 'Extra Tools',
-    'license': 'LGPL-3',
+    'license': 'AGPL-3',
     'depends': ['base', 'mail', 'web'],
     'data': [
         'security/clio_keds_security.xml',
