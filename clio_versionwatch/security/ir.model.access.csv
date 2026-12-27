@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_clio_versionwatch_item_admin,clio.versionwatch.item (admin),model_clio_versionwatch_item,clio_cockpit.group_clio_admin,1,1,1,1
+access_clio_versionwatch_run_admin,clio.versionwatch.run (admin),model_clio_versionwatch_run,clio_cockpit.group_clio_admin,1,1,1,1

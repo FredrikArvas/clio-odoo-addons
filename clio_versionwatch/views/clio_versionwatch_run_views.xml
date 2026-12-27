@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+  <record id="view_clio_versionwatch_run_graph" model="ir.ui.view">
+    <field name="name">run.graph</field>
+    <field name="model">clio.versionwatch.run</field>
+    <field name="arch" type="xml">
+      <graph string="Öppna punkter över tid" type="line">
+        <field name="date" interval="day"/>
+        <field name="open_count" type="measure"/>
+      </graph>
+    </field>
+  </record>
+
+  <record id="view_clio_versionwatch_run_list" model="ir.ui.view">
+    <field name="name">run.list</field>
+    <field name="model">clio.versionwatch.run</field>
+    <field name="arch" type="xml">
+      <list create="0" delete="0" edit="0">
+        <field name="date"/>
+        <field name="services"/>
+        <field name="found" sum="Hittade"/>
+        <field name="resolved" sum="Lösta"/>
+        <field name="open_count"/>
+        <field name="watching"/>
+        <field name="failed_checks"/>
+      </list>
+    </field>
+  </record>
+
+  <record id="view_clio_versionwatch_run_pivot" model="ir.ui.view">
+    <field name="name">run.pivot</field>
+    <field name="model">clio.versionwatch.run</field>
+    <field name="arch" type="xml">
+      <pivot>
+        <field name="date" interval="month" type="row"/>
+        <field name="found" type="measure"/>
+        <field name="resolved" type="measure"/>
+        <field name="services" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+
+  <record id="action_clio_versionwatch_run" model="ir.actions.act_window">
+    <field name="name">Bevakning över tid</field>
+    <field name="res_model">clio.versionwatch.run</field>
+    <field name="view_mode">graph,pivot,list</field>
+  </record>
+
+</odoo>
