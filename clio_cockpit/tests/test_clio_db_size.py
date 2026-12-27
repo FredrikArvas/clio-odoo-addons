@@ -18,6 +18,17 @@ class TestClioDbSize(TransactionCase):
             self.assertGreaterEqual(rec.total_size_bytes, rec.pg_size_bytes,
                                     f'{rec.db_name}: total < pg')
 
+    def test_sync_removes_records_for_dropped_databases(self):
+        DbSize = self.env['clio.db.size']
+        DbSize.create({'db_name': 'finns_inte_längre_xyz'})
+        DbSize.action_sync_db_sizes()
+        self.assertFalse(DbSize.search([('db_name', '=', 'finns_inte_längre_xyz')]),
+                         'Rad för borttagen databas ska rensas vid sync')
+
+    def test_filestore_path_comes_from_odoo_config(self):
+        from odoo.tools import config
+        self.assertTrue(config.filestore('abc').endswith('/filestore/abc'))
+
     def test_action_sync_and_open_returns_act_window(self):
         DbSize = self.env['clio.db.size']
         result = DbSize.action_sync_and_open()

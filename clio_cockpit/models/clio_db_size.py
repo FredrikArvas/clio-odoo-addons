@@ -3,10 +3,9 @@ import os
 import subprocess
 
 from odoo import api, fields, models
+from odoo.tools import config
 
 _logger = logging.getLogger(__name__)
-
-FILESTORE_BASE = '/var/lib/odoo/filestore'
 
 
 def _pretty_size(size_bytes):
@@ -48,7 +47,7 @@ class ClioDbSize(models.Model):
 
         for db_name, pg_bytes in pg_sizes.items():
             fs_bytes = 0
-            db_path = os.path.join(FILESTORE_BASE, db_name)
+            db_path = config.filestore(db_name)
             if os.path.isdir(db_path):
                 try:
                     r = subprocess.run(
@@ -76,6 +75,8 @@ class ClioDbSize(models.Model):
             else:
                 vals['db_name'] = db_name
                 self.create(vals)
+
+        self.search([('db_name', 'not in', list(pg_sizes))]).unlink()
 
         return {'type': 'ir.actions.client', 'tag': 'reload'}
 
