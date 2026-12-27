@@ -19,7 +19,7 @@ inga personuppgifter finns i den här modulen.
     """,
     'author': 'Arvas International AB',
     'website': 'https://github.com/FredrikArvas/clio-odoo-addons/tree/19.0/odoo_smakradgivaren',
-    'license': 'LGPL-3',
+    'license': 'AGPL-3',
     'depends': [
         'clio_reco',   # Smakrådgivaren: betyg, läsningar, grupper, motor och wizard
         'clio_food',   # Matpreferenser och gästlista

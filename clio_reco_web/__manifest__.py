@@ -4,7 +4,7 @@
     'summary': 'Smakrådgivaren i portalen: förslag på nästa bok för inloggade i samma smakgrupp',
     'author': 'Arvas International AB',
     'website': 'https://github.com/FredrikArvas/clio-odoo-addons/tree/19.0/clio_reco_web',
-    'license': 'LGPL-3',
+    'license': 'AGPL-3',
     'category': 'Extra Tools',
     'depends': ['clio_reco', 'portal', 'clio_magic_login'],
     'data': [

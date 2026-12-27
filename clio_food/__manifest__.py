@@ -4,7 +4,7 @@
     'summary': 'Allergier och matpreferenser på kontakten, med födoämnesfamiljer och gästlista',
     'author': 'Arvas International AB',
     'website': 'https://github.com/FredrikArvas/clio-odoo-addons/tree/19.0/clio_food',
-    'license': 'LGPL-3',
+    'license': 'AGPL-3',
     'category': 'Extra Tools',
     'depends': ['base', 'mail', 'portal'],
     'data': [

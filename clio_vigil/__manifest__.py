@@ -19,6 +19,6 @@
     ],
     'installable': True,
     'auto_install': False,
-    'license': 'LGPL-3',
+    'license': 'AGPL-3',
     'website': 'https://github.com/FredrikArvas/clio-odoo-addons/tree/19.0/clio_vigil',
 }

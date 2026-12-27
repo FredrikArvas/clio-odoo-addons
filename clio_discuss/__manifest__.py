@@ -11,6 +11,6 @@
     'post_init_hook': 'post_init_hook',
     'installable': True,
     'application': False,
-    'license': 'LGPL-3',
+    'license': 'AGPL-3',
     'website': 'https://github.com/FredrikArvas/clio-odoo-addons/tree/19.0/clio_discuss',
 }

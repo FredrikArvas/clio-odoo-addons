@@ -4,7 +4,7 @@
     'summary': 'Betyg, läsningar, smakgrupper och smakrådgivare (smaktvillingar) för böcker och film',
     'author': 'Arvas International AB',
     'website': 'https://github.com/FredrikArvas/clio-odoo-addons/tree/19.0/clio_reco',
-    'license': 'LGPL-3',
+    'license': 'AGPL-3',
     'category': 'Extra Tools',
     'depends': ['base', 'mail', 'clio_media'],
     'external_dependencies': {'python': ['requests']},
