@@ -40,6 +40,27 @@ odoo -c /etc/odoo/odoo.conf --addons-path=/tmp/reco_ci,<ordinarie path> -d reco_
      --http-port=18069 --gevent-port=18072      # --no-http räcker inte i 19.0
 ```
 
+## Utvärdering av motorn (`scripts/evaluate.py`)
+
+Systematisk variant av gömt-bok-testet, lokalt och utan Odoo (`lib/evaluation.py`).
+Underlag och `loggbok.csv` ligger i Dropbox `Clio-Reco/utvardering/`, aldrig i git.
+
+```powershell
+python clio_reco/scripts/evaluate.py frys --csv <goodreads-mapp> --ut <datamapp> --slakt <nycklar>
+python clio_reco/scripts/evaluate.py kor --underlag <fil.json> --andra shrinkage=3
+python clio_reco/scripts/evaluate.py kor --underlag <fil.json> --andra shrinkage=3 --kontroll
+```
+
+Regler: ändra en sak i taget på justeringshalvan och pröva vinnaren en gång på
+kontrollhalvan. Halvan följer boken, så nya ögonblicksbilder delar likadant.
+`--metod rostning|popular` och `--grupp slakt` ger alternativen.
+
+Grupper (`lib/group_evaluation.py`, logg `grupplogg.csv`):
+`evaluate.py grupper --underlag <fil.json> --storlekar 3 4 5 6 --strategi medel|turas|popular`.
+Alla släktkombinationer, stabilt urval (`--max-forsok`). "Avvikare" är medlemmen med minst lik smak.
+Försöken överlappar kraftigt, så inget signifikanstest räknas för grupper. Genrer saknas i
+underlaget (Goodreads-CSV har inga), så genrejusteringen mäts inte.
+
 ## Import (persondata stannar utanför repo)
 
 1. Lokalt: `python clio_reco/scripts/normalize_sources.py --people <personfil> --out <fil>`.
