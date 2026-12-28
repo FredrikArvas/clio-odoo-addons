@@ -25,7 +25,7 @@ class TestFoodPreview(HttpCase):
         page = self.url_open(self.url).text
         self.assertIn('Gästens anteckning', page)
         self.assertIn('Förhandsvisning', page)
-        self.assertIn('<fieldset disabled="disabled">', page)
+        self.assertIn('<fieldset id="o_food_content" disabled="disabled">', page)
 
     def test_only_system_administrators(self):
         for login in ('preview.manager',):
@@ -40,4 +40,4 @@ class TestFoodPreview(HttpCase):
         self.authenticate('preview.admin', PASSWORD)
         page = self.url_open('/my/food').text
         self.assertNotIn('Förhandsvisning', page)
-        self.assertNotIn('<fieldset disabled', page)
+        self.assertNotIn('disabled="disabled"', page)

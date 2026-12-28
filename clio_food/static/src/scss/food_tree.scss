@@ -1,0 +1,22 @@
+// Födoämnesträdet på /my/food: nivåerna ska synas även på en mobil.
+.o_food_tree {
+    .o_food_node + .o_food_node {
+        border-top: 1px solid $border-color;
+    }
+
+    .o_food_group > ul {
+        margin-left: .35rem;
+        padding-left: 1.25rem;
+        border-left: 4px solid $primary;
+        background-color: rgba($primary, .06);
+    }
+
+    // Ett steg mörkare gräns för varje nivå längre in.
+    .o_food_group .o_food_group > ul {
+        border-left-color: rgba($primary, .55);
+    }
+
+    .o_food_group .o_food_group .o_food_group > ul {
+        border-left-color: rgba($primary, .3);
+    }
+}

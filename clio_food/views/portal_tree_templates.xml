@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Fråga innan ett skydd tas bort eller mildras. -->
+    <template id="portal_food_ask" name="Bekräfta mildring">
+        <div class="alert alert-warning py-2 my-1 o_food_ask" role="alert">
+            <form action="/my/food/set" method="post">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <input type="hidden" name="item_id" t-att-value="ask['item_id']"/>
+                <input type="hidden" name="note" t-att-value="ask['note']"/>
+                <input type="hidden" name="origin" t-att-value="ask['origin']"/>
+                <input type="hidden" name="confirmed" value="1"/>
+                <div class="mb-2">
+                    <strong t-out="ask['name']"/>: skyddet blir svagare. Är du säker?
+                </div>
+                <button type="submit" class="btn btn-sm btn-danger me-2" name="level"
+                        t-att-value="ask['level']">
+                    <t t-if="ask['level']">Ja, ändra till <t t-out="level_labels[ask['level']]"/></t>
+                    <t t-else="">Ja, ta bort</t>
+                </button>
+                <a href="/my/food" class="btn btn-sm btn-outline-secondary o_food_cancel">Nej</a>
+            </form>
+        </div>
+    </template>
+
+    <!-- En knapp. Klick på den valda nivån tar bort valet. -->
+    <template id="portal_food_button" name="Nivåknapp">
+        <button type="submit" name="level"
+                t-att-value="'' if node['own'] == level else level"
+                t-att-aria-pressed="'true' if node['own'] == level else 'false'"
+                t-attf-class="btn btn-sm me-1 mb-1 #{('btn-' if node['own'] == level else 'btn-outline-') + color}"
+                t-out="level_labels[level]"/>
+    </template>
+
+    <template id="portal_food_node" name="Nod i trädet">
+        <li class="o_food_node" t-attf-id="food-item-#{node['id']}" t-att-data-search="node['search']">
+            <form action="/my/food/set" method="post" class="py-1">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <input type="hidden" name="item_id" t-att-value="node['id']"/>
+                <!-- Enter i anteckningen ska inte råka välja en annan nivå. -->
+                <button type="submit" name="level" t-att-value="node['own'] or ''"
+                        class="visually-hidden" tabindex="-1" aria-hidden="true">Spara</button>
+                <div class="d-flex flex-wrap align-items-center">
+                    <span t-attf-class="me-auto pe-2 #{'fw-bold' if node['own'] else ''}" t-out="node['name']"/>
+                    <!-- Knapparna bryts tillsammans när namnet är långt. -->
+                    <span class="text-nowrap ms-auto">
+                        <t t-if="not node['is_excluded'] or node['own'] == 'like'">
+                            <t t-call="clio_food.portal_food_button">
+                                <t t-set="level" t-value="'like'"/>
+                                <t t-set="color" t-value="'success'"/>
+                            </t>
+                        </t>
+                        <t t-if="not node['is_excluded'] or node['own'] == 'dislike'">
+                            <t t-call="clio_food.portal_food_button">
+                                <t t-set="level" t-value="'dislike'"/>
+                                <t t-set="color" t-value="'warning'"/>
+                            </t>
+                        </t>
+                        <t t-call="clio_food.portal_food_button">
+                            <t t-set="level" t-value="'avoid'"/>
+                            <t t-set="color" t-value="'danger'"/>
+                        </t>
+                    </span>
+                </div>
+                <div t-if="node['inherited']" class="small text-muted">
+                    Ärvt: <t t-out="level_labels[node['inherited'][0]]"/>
+                    (<t t-out="node['inherited'][1]"/>)
+                </div>
+                <t t-set="in_more" t-value="node['own'] in ('allergy', 'intolerance', 'ok')"/>
+                <details class="small o_food_more" t-attf-id="food-more-#{node['id']}">
+                    <summary>
+                        Allergisk?<t t-if="in_more">: <strong t-out="level_labels[node['own']]"/></t>
+                        <t t-if="node['note']"> · <t t-out="node['note']"/></t>
+                    </summary>
+                    <div class="pt-1">
+                        <t t-call="clio_food.portal_food_button">
+                            <t t-set="level" t-value="'allergy'"/>
+                            <t t-set="color" t-value="'danger'"/>
+                        </t>
+                        <t t-call="clio_food.portal_food_button">
+                            <t t-set="level" t-value="'intolerance'"/>
+                            <t t-set="color" t-value="'danger'"/>
+                        </t>
+                        <t t-if="node['is_excluded'] or node['own'] == 'ok'"
+                           t-call="clio_food.portal_food_button">
+                            <t t-set="level" t-value="'ok'"/>
+                            <t t-set="color" t-value="'primary'"/>
+                        </t>
+                        <input class="form-control form-control-sm my-1" type="text" name="note"
+                               maxlength="200" placeholder="Anteckning (valfri)"
+                               aria-label="Anteckning" t-att-value="node['note']"/>
+                        <button t-if="node['own']" type="submit" name="level"
+                                t-att-value="node['own']" class="btn btn-sm btn-link p-0">
+                            Spara anteckningen
+                        </button>
+                    </div>
+                </details>
+            </form>
+            <t t-if="ask and ask['origin'] == 'tree' and ask['item_id'] == node['id']"
+               t-call="clio_food.portal_food_ask"/>
+            <details t-if="node['children']" class="o_food_group"
+                     t-attf-id="food-group-#{node['id']}"
+                     t-att-open="'open' if node['id'] in open_ids else None">
+                <summary>
+                    Visa <t t-out="len(node['children'])"/> i <t t-out="node['name']"/>
+                    <span t-if="node['count']" class="badge text-bg-secondary ms-1">
+                        <t t-out="node['count']"/> val
+                    </span>
+                </summary>
+                <ul class="list-unstyled mb-1">
+                    <t t-foreach="node['children']" t-as="child">
+                        <t t-set="node" t-value="child"/>
+                        <t t-call="clio_food.portal_food_node"/>
+                    </t>
+                </ul>
+            </details>
+        </li>
+    </template>
+
+    <template id="portal_food_tree" name="Födoämnesträdet">
+        <div class="border rounded p-3 my-4 o_food_tree">
+            <h5>Gå igenom och klicka i</h5>
+            <div class="small text-muted mb-2">
+                Varje klick sparas direkt. Allergi och Intolerans finns under "Allergisk?".
+            </div>
+            <input type="search" class="form-control mb-2 o_food_search d-none"
+                   placeholder="Sök födoämne" aria-label="Sök födoämne" autocomplete="off"/>
+            <ul class="list-unstyled mb-0">
+                <t t-foreach="tree" t-as="root">
+                    <t t-set="node" t-value="root"/>
+                    <t t-call="clio_food.portal_food_node"/>
+                </t>
+            </ul>
+            <details class="mt-3 o_food_new" id="food-new">
+                <summary>Saknas något?</summary>
+                <form action="/my/food/add" method="post" class="mt-2">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <label class="form-label" for="new_name">Nytt födoämne</label>
+                    <input class="form-control mb-2" type="text" name="new_name" id="new_name"
+                           maxlength="60" required="required" autocomplete="off" list="food-suggestions"
+                           placeholder="Skriv, eller välj bland förslagen"/>
+                    <datalist id="food-suggestions">
+                        <option t-foreach="suggestions" t-as="suggestion" t-att-value="suggestion[0]"
+                                t-att-data-parent="suggestion[1].id" t-out="suggestion[1].name"/>
+                    </datalist>
+                    <label class="form-label" for="parent_id">Hör till familjen (valfritt)</label>
+                    <select class="form-select mb-2" name="parent_id" id="parent_id">
+                        <option value="">Ingen</option>
+                        <option t-foreach="items" t-as="item" t-att-value="item.id"
+                                t-out="item.complete_name"/>
+                    </select>
+                    <label class="form-label" for="level">Nivå</label>
+                    <select class="form-select mb-2" name="level" id="level" required="required">
+                        <option value="">Välj…</option>
+                        <option t-foreach="levels" t-as="level" t-att-value="level[0]"
+                                t-out="level[1]"/>
+                    </select>
+                    <button type="submit" class="btn btn-primary w-100">Lägg till</button>
+                    <div class="form-text">
+                        Namnet syns för alla som använder listan. Skriv bara födoämnet.
+                    </div>
+                </form>
+            </details>
+        </div>
+    </template>
+
+</odoo>

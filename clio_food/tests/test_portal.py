@@ -37,8 +37,18 @@ class TestFoodPortal(HttpCase):
         self.assertNotIn('Bos hemlighet', page.text)
 
     def test_add_then_change_same_item(self):
-        self._post('/my/food/add', item_id=self.nuts.id, level='allergy')
-        self._post('/my/food/add', item_id=self.nuts.id, level='intolerance')
+        self._post('/my/food/set', item_id=self.nuts.id, level='intolerance')
+        self._post('/my/food/set', item_id=self.nuts.id, level='allergy')
+        rows = self._rows(self.anna)
+        self.assertEqual((len(rows), rows.level, rows.source), (1, 'allergy', 'self'))
+
+    def test_weakening_needs_confirmation(self):
+        self._post('/my/food/set', item_id=self.nuts.id, level='allergy', note='Sedan barn')
+        for level in ('', 'intolerance', 'like'):
+            page = self._post('/my/food/set', item_id=self.nuts.id, level=level)
+            self.assertIn('skyddet blir svagare', page.text)
+            self.assertEqual(self._rows(self.anna).level, 'allergy')
+        self._post('/my/food/set', item_id=self.nuts.id, level='intolerance', confirmed='1')
         rows = self._rows(self.anna)
         self.assertEqual((len(rows), rows.level, rows.source), (1, 'intolerance', 'self'))
 
@@ -47,10 +57,22 @@ class TestFoodPortal(HttpCase):
         self._post('/my/food/add', item_id=self.nuts.id, level='hittepå')
         self.assertFalse(self._rows(self.anna))
 
-    def test_cannot_delete_someone_elses_row(self):
-        response = self._post('/my/food/delete', preference_id=self.bos_row.id)
-        self.assertEqual(response.status_code, 404)
-        self.assertTrue(self.bos_row.exists())
+    def test_removing_never_touches_someone_elses_row(self):
+        self._post('/my/food/set', item_id=self.fish.id, level='', confirmed='1')
+        self.env.invalidate_all()
+        self.assertEqual(self.bos_row.level, 'allergy')
+
+    def test_missing_level_removes_nothing(self):
+        self._post('/my/food/set', item_id=self.nuts.id, level='like')
+        self._post('/my/food/set', item_id=self.nuts.id, confirmed='1')
+        self.assertEqual(self._rows(self.anna).level, 'like')
+
+    def test_like_does_not_go_under_an_allergy(self):
+        almond = self.env.ref('clio_food.item_almond')
+        self._post('/my/food/set', item_id=self.nuts.id, level='allergy')
+        page = self._post('/my/food/set', item_id=almond.id, level='like')
+        self.assertIn('Ärvt: Allergi', page.text)
+        self.assertEqual(self._rows(self.anna).item_id, self.nuts)
 
     def test_confirm_and_clear_only_own(self):
         self._post('/my/food/add', item_id=self.nuts.id, level='allergy')
@@ -61,6 +83,13 @@ class TestFoodPortal(HttpCase):
         self.assertFalse(self._rows(self.anna))
         self.assertFalse(self.anna.partner_id.food_confirmed_date)
         self.assertTrue(self.bos_row.exists())
+
+    def test_suggested_item_gets_its_family(self):
+        self._post('/my/food/add', new_name='rotselleri', level='allergy')
+        item = self._rows(self.anna).item_id
+        self.assertEqual((item.name, item.parent_id),
+                         ('Rotselleri', self.env.ref('clio_food.item_celery')))
+        self.assertEqual(item.allergen, 'celery')
 
     def test_anonymous_is_sent_to_login(self):
         self.authenticate(None, None)

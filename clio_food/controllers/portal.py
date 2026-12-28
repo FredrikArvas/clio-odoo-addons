@@ -19,9 +19,16 @@ class FoodPortal(http.Controller):
     def food_page(self, **kw):
         return request.render('clio_food.portal_food', self._food_values(self._own_partner()))
 
-    def _food_values(self, partner):
-        items = request.env['clio.food.item'].sudo().search([])
+    def _food_values(self, partner, ask=None, focus=None, message=None):
+        Item = request.env['clio.food.item'].sudo()
+        items = Item.search([])
+        # Familjerna ovanför det man just rörde ska vara öppna.
+        focused = Item.browse(focus).exists() if focus else Item
         return {
+            'tree': Item._tree_for(partner),
+            'suggestions': Item._suggestions(),
+            'open_ids': {int(i) for i in (focused.parent_path or '').split('/')[:-2]},
+            'ask': ask,
             'page_name': 'food',
             'preferences': partner.food_preference_ids.sorted(lambda p: p.item_id.complete_name),
             'confirmed_date': partner.food_confirmed_date,
@@ -31,12 +38,20 @@ class FoodPortal(http.Controller):
             'partner': partner,
             'memberships': self._memberships(partner),
             'hosted': self._hosted_circles(partner),
-            'saved': request.params.get('saved'),
+            'saved': message or request.params.get('saved'),
         }
 
+    @http.route('/my/food/set', type='http', auth='user', website=True, methods=['POST'])
+    def food_set(self, item_id=None, level=None, note=None, confirmed=None, origin=None, **post):
+        item = request.env['clio.food.item'].sudo().browse(self._to_int(item_id)).exists()
+        # Utan nivå i anropet görs inget: tom nivå betyder ta bort.
+        if not item or level is None:
+            return request.redirect('/my/food?saved=invalid')
+        return self._apply(item, level, note, confirmed == '1',
+                           'list' if origin == 'list' else 'tree')
+
     @http.route('/my/food/add', type='http', auth='user', website=True, methods=['POST'])
-    def food_add(self, item_id=None, level=None, note='', new_name='', parent_id=None, **post):
-        partner = self._own_partner()
+    def food_add(self, item_id=None, level=None, new_name='', parent_id=None, **post):
         # Nivån kontrolleras först, så att ett ofullständigt formulär inte skapar födoämnen.
         if level not in dict(LEVELS):
             return request.redirect('/my/food?saved=invalid')
@@ -45,24 +60,23 @@ class FoodPortal(http.Controller):
                 else request.env['clio.food.item'].sudo().browse(self._to_int(item_id)).exists())
         if not item or not item.active:
             return request.redirect('/my/food?saved=invalid')
-        values = {'level': level, 'note': (note or '').strip()[:NOTE_MAX_LENGTH], 'source': 'self'}
-        existing = partner.food_preference_ids.filtered(lambda p: p.item_id == item)
-        if existing:
-            existing.write(values)
-        else:
-            request.env['clio.food.preference'].sudo().with_context(
-                mail_create_nosubscribe=True).create(
-                    dict(values, partner_id=partner.id, item_id=item.id))
-        return request.redirect('/my/food?saved=added')
+        return self._apply(item, level, None, False, 'tree')
 
-    @http.route('/my/food/delete', type='http', auth='user', website=True, methods=['POST'])
-    def food_delete(self, preference_id=None, **post):
-        preference = self._own_partner().food_preference_ids.filtered(
-            lambda p: p.id == self._to_int(preference_id))
-        if not preference:
-            return request.not_found()
-        preference.unlink()
-        return request.redirect('/my/food?saved=deleted')
+    def _apply(self, item, level, note, confirmed, origin):
+        """Spara valet och rita sidan direkt, så att inget om mat hamnar i adressen."""
+        partner = self._own_partner()
+        if note is not None:
+            note = note.strip()[:NOTE_MAX_LENGTH]
+        result = item._set_level(partner, level or False, note=note, confirmed=confirmed)
+        ask = None
+        if result == 'confirm':
+            row = partner.food_preference_ids.filtered(lambda p: p.item_id == item)
+            ask = {'item_id': item.id, 'name': item.name, 'level': level or '',
+                   'note': row.note or '' if note is None else note,
+                   'origin': origin if item.active else 'list'}
+        return request.render('clio_food.portal_food', self._food_values(
+            partner, ask=ask, focus=item.id,
+            message={'refused': 'refused', 'confirm': None}.get(result, 'saved')))
 
     @http.route('/my/food/confirm', type='http', auth='user', website=True, methods=['POST'])
     def food_confirm(self, **post):
@@ -128,6 +142,11 @@ class FoodPortal(http.Controller):
         if existing:
             return existing
         parent = Item.browse(parent_id).exists()
+        if not parent:
+            # Ett förslag ur bruttolistan har en given familj.
+            for suggestion, family in Item._suggestions():
+                if suggestion.casefold() == name.casefold():
+                    name, parent = suggestion, family
         return Item.with_context(mail_create_nosubscribe=True).create({
             'name': name, 'parent_id': parent.id, 'is_user_added': True,
             'allergen': parent.allergen,

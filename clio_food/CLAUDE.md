@@ -5,7 +5,7 @@ Allergier och matpreferenser på `res.partner`, med födoämnesträd och gästli
 och verksamhetsbeskrivningen `CLIO.md` (båda i Dropbox
 `Clio-projekt/Clio-Reco/`). NCC: #reco.
 
-Version 19.0.1.8.0 i repot.
+Version 19.0.1.9.0 i repot.
 
 ## Struktur
 
@@ -19,6 +19,7 @@ Version 19.0.1.8.0 i repot.
 | Gästlista | `wizard/clio_food_guestlist.py` |
 | Personlista (Mat → Personer) | `views/clio_food_person_views.xml` |
 | Portal `/my/food` (egen lista) | `controllers/portal.py`, `views/portal_templates.xml` |
+| Klickbart träd (val, arv, mildring kräver ja) | `models/clio_food_item_prefs.py`, `views/portal_tree_templates.xml`, `static/src/js/food_tree.js` |
 | Arvsregeln (ren Python) | `lib/resolve.py` |
 | Sällskap och medlemskap | `models/clio_food_circle.py`, `security/clio_food_rules.xml` |
 
@@ -78,6 +79,8 @@ inget och räknas inte som medlemmar (gäller både record rules och portalrutte
 Portalen kräver ingen grupp: alla inloggade sköter sin egen kontakt.
 
 ## Nya födoämnen
+
+Förslagen i "Saknas något?" kommer ur `lib/suggestions.py`; det som redan finns visas inte.
 
 Portalanvändare kan lägga till födoämnen (`is_user_added`); samma namn eller annat
 namn återanvänds. Utan familj träffas det inte av någon familjeallergi, så

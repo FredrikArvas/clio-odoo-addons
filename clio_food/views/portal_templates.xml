@@ -33,7 +33,7 @@
             <div class="mx-auto py-3" style="max-width: 40rem;">
                 <t t-call="clio_food.portal_preview_banner"/>
                 <!-- fieldset disabled stänger av alla formulär i förhandsvisningen. -->
-                <fieldset t-att-disabled="'disabled' if preview else None">
+                <fieldset t-att-disabled="'disabled' if preview else None" id="o_food_content">
                 <h2>Min matlista</h2>
                 <p class="text-muted">
                     Uppgifterna används för att veta vad vi kan servera dig. Du och de som
@@ -47,8 +47,8 @@
                     <summary class="fw-bold">Så här fungerar det</summary>
                     <ol class="mt-3 mb-2">
                         <li class="mb-2">
-                            <strong>Lägg till det som gäller dig</strong> under "Lägg till eller ändra".
-                            Välj ett födoämne eller en hel familj, till exempel Nötter.
+                            <strong>Klicka i det som gäller dig</strong> under "Gå igenom och klicka i".
+                            Du kan välja ett födoämne eller en hel familj, till exempel Nötter.
                         </li>
                         <li class="mb-2">
                             <strong>Välj nivå:</strong>
@@ -80,59 +80,34 @@
                 <div t-if="saved == 'invalid'" class="alert alert-danger" role="alert">
                     Välj både födoämne och nivå. Gick det inte, säg till den som förvaltar tjänsten.
                 </div>
+                <div t-elif="saved == 'refused'" class="alert alert-danger" role="alert">
+                    Det finns en strängare regel för familjen. Gillar och Ogillar häver den inte.
+                </div>
                 <div t-elif="saved" class="alert alert-success" role="status">Sparat.</div>
 
                 <div t-if="not preferences" class="alert alert-info">Du har inga rader än.</div>
                 <div t-foreach="preferences" t-as="preference" class="card mb-2 o_food_row">
-                    <div class="card-body d-flex justify-content-between align-items-center py-2">
-                        <div>
-                            <strong t-out="preference.item_id.complete_name"/>:
-                            <t t-out="level_labels[preference.level]"/>
-                            <div t-if="preference.note" class="small text-muted" t-out="preference.note"/>
+                    <div class="card-body py-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong t-out="preference.item_id.complete_name"/>:
+                                <t t-out="level_labels[preference.level]"/>
+                                <div t-if="preference.note" class="small text-muted" t-out="preference.note"/>
+                            </div>
+                            <form action="/my/food/set" method="post">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <input type="hidden" name="item_id" t-att-value="preference.item_id.id"/>
+                                <input type="hidden" name="origin" value="list"/>
+                                <button type="submit" name="level" value=""
+                                        class="btn btn-sm btn-outline-danger">Ta bort</button>
+                            </form>
                         </div>
-                        <form action="/my/food/delete" method="post">
-                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                            <input type="hidden" name="preference_id" t-att-value="preference.id"/>
-                            <button type="submit" class="btn btn-sm btn-outline-danger">Ta bort</button>
-                        </form>
+                        <t t-if="ask and ask['origin'] == 'list' and ask['item_id'] == preference.item_id.id"
+                           t-call="clio_food.portal_food_ask"/>
                     </div>
                 </div>
 
-                <form action="/my/food/add" method="post" class="border rounded p-3 my-4">
-                    <h5>Lägg till eller ändra</h5>
-                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                    <label class="form-label" for="item_id">Födoämne</label>
-                    <select class="form-select mb-2" name="item_id" id="item_id">
-                        <option value="">Välj…</option>
-                        <option t-foreach="items" t-as="item" t-att-value="item.id"
-                                t-out="item.complete_name"/>
-                    </select>
-                    <details class="mb-2 o_food_new">
-                        <summary>Finns det inte i listan?</summary>
-                        <label class="form-label mt-2" for="new_name">Nytt födoämne</label>
-                        <input class="form-control mb-2" type="text" name="new_name" id="new_name"
-                               maxlength="60" placeholder="Till exempel Kiwi"/>
-                        <label class="form-label" for="parent_id">Hör till familjen (valfritt)</label>
-                        <select class="form-select" name="parent_id" id="parent_id">
-                            <option value="">Ingen</option>
-                            <option t-foreach="items" t-as="item" t-att-value="item.id"
-                                    t-out="item.complete_name"/>
-                        </select>
-                        <div class="form-text">
-                            Namnet syns för alla som använder listan. Skriv bara födoämnet.
-                        </div>
-                    </details>
-
-                    <label class="form-label" for="level">Nivå</label>
-                    <select class="form-select mb-2" name="level" id="level" required="required">
-                        <option value="">Välj…</option>
-                        <option t-foreach="levels" t-as="level" t-att-value="level[0]"
-                                t-out="level[1]"/>
-                    </select>
-                    <label class="form-label" for="note">Anteckning (valfri)</label>
-                    <input class="form-control mb-3" type="text" name="note" id="note" maxlength="200"/>
-                    <button type="submit" class="btn btn-primary w-100">Spara</button>
-                </form>
+                <t t-call="clio_food.portal_food_tree"/>
 
                 <div class="mb-4">
                     <h5>Mina sällskap</h5>
