@@ -16,6 +16,7 @@
                     decoration-muted="consent == 'unset'"
                     decoration-danger="consent == 'withdrawn'"/>
                 <field name="origin" widget="badge"/>
+                <field name="entered_by_id" optional="show"/>
                 <field name="date"/>
             </list>
         </field>
@@ -39,7 +40,8 @@
                         <group>
                             <field name="visibility"/>
                             <field name="consent"/>
-                            <field name="origin"/>
+                            <field name="origin" readonly="1"/>
+                            <field name="entered_by_id"/>
                             <field name="source"
                                 invisible="origin == 'manual'"/>
                         </group>

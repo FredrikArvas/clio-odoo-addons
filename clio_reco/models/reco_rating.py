@@ -31,6 +31,7 @@ class RecoRating(models.Model):
         required=True,
     )
     source = fields.Char()
+    entered_by_id = fields.Many2one('res.users', string='Ifyllt av', readonly=True, index=True)
 
     _unique_work_context_user = models.Constraint(
         'UNIQUE(work_id, context_id, user_id)',
@@ -64,7 +65,22 @@ class RecoRating(models.Model):
                             f'Du saknar behörighet att betygsätta i sammanhanget "{ctx.name}".'
                         )
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        vals_list = [dict(vals, entered_by_id=self.env.uid) for vals in vals_list]
+        if not self.env.su:
+            # Import går via sudo(). Allt annat är en människa som svarar.
+            vals_list = [dict(vals, origin='manual') for vals in vals_list]
+        return super().create(vals_list)
+
     def write(self, vals):
+        vals = dict(vals)
+        if not self.env.su:
+            vals.pop('origin', None)
+            vals.pop('entered_by_id', None)
         if 'score' in vals:
-            vals = dict(vals, date=fields.Datetime.now())
+            vals.update(date=fields.Datetime.now(), entered_by_id=self.env.uid)
+            if not self.env.su:
+                # Även samma siffra: annars skriver nästa import över svaret.
+                vals['origin'] = 'manual'
         return super().write(vals)

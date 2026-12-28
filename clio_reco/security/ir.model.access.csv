@@ -22,3 +22,6 @@ access_clio_reco_advisor_curator,clio.reco.advisor kurator,model_clio_reco_advis
 access_clio_reco_advisor_line_curator,clio.reco.advisor.line kurator,model_clio_reco_advisor_line,group_clio_reco_curator,1,1,1,1
 access_clio_reco_hidden_test_curator,clio.reco.hidden.test kurator,model_clio_reco_hidden_test,group_clio_reco_curator,1,1,1,1
 access_clio_reco_hidden_test_line_curator,clio.reco.hidden.test.line kurator,model_clio_reco_hidden_test_line,group_clio_reco_curator,1,1,1,1
+access_clio_reco_skip_curator,clio.reco.skip curator,model_clio_reco_skip,group_clio_reco_curator,1,1,1,1
+access_clio_reco_skip_manager,clio.reco.skip manager,model_clio_reco_skip,group_clio_reco_manager,1,1,1,1
+access_clio_reco_skip_portal,clio.reco.skip portal,model_clio_reco_skip,base.group_portal,1,1,1,1

@@ -204,9 +204,13 @@ class RecoEngine(models.AbstractModel):
         rows = self.env['clio.reco.reading'].sudo().search_read([
             ('user_id', 'in', persons.ids), ('work_type_id', 'in', types.ids),
         ], ['user_id', 'work_id', 'status'])
+        not_read = {(s.user_id.id, s.work_id.id) for s in
+                    self.env['clio.reco.skip'].sudo().search([('user_id', 'in', persons.ids)])}
         seen = set()
         for row in rows:
             key = (row['user_id'][0], row['work_id'][0])
+            if key in not_read:
+                continue
             if row['status'] in READ_STATUSES and key not in seen:
                 seen.add(key)
                 read_by[key[1]] = read_by.get(key[1], 0) + 1

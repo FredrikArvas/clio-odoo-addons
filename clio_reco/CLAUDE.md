@@ -26,6 +26,21 @@ Smakrådgivaren är en familjetjänst med egen databas `smakradgivaren`
 | — | `views/reco_book_views.xml`, `reco_tag_views.xml` | Menyerna Böcker och Taggar (kurator; räknar det användaren får se) |
 | — | `scripts/` | `normalize_sources.py` (lokalt), `setup_people.py` + `run_import.py` (odoo shell) |
 
+## Betygskön (`models/reco_queue.py` + `lib/queue.py`)
+
+Gemensam för portal och backoffice. Metoderna börjar med `_` (inte nåbara via RPC):
+`_queue(person, kind, skip_ids)`, `_answer(person, verk, 1–5 | 'wish' | 'not_read')`,
+`_search_works(term, kind)`.
+
+- Först egna lästa utan betyg, sedan tre "vanliga" (≥ 2 andra läsare i mina smakgrupper)
+  och två "delade" (≥ 3 betyg, störst spridning). Visa aldrig vem eller hur många.
+- "Inte läst" sparas i `clio.reco.skip`; läsningen behålls men döljs som smaksignal.
+- `entered_by_id` ("Ifyllt av") sätts alltid i modellen. Utan `sudo()` blir `origin`
+  `manual`; import går via `sudo()` och behåller `import`.
+- Ombud kräver reco-administratör och sker med `sudo()` i metoden: administratörer har
+  ingen ORM-rätt till andras privata betyg, och det är avsiktligt oförändrat. Ett betyg
+  som personen själv fyllt i kan ombudet inte ändra via kön.
+
 ## Tester
 
 ```powershell
