@@ -1,6 +1,6 @@
 import base64
 
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import TransactionCase, new_test_user, tagged
 
 
@@ -75,3 +75,84 @@ class TestGsfStamma(TransactionCase):
         fullmakt = self.env["gsf.fullmakt"].create(self._fullmakt_vals())
         with self.assertRaises(AccessError):
             fullmakt.with_user(self.funk).unlink()
+
+    def _rad(self, medlem):
+        return self.stamma.rad_ids.filtered(lambda r: r.medlem_id == medlem)
+
+    def _agarbyte(self):
+        """Som synken gör: avsluta medlemmen, skapa en ny och ändra andelstalet."""
+        self.medlem.write({"active": False, "date_to": "2027-05-01"})
+        self.fastighet.write({"gsf_andelstal": 2.5})
+        ny_agare = self.env["res.partner"].create({"name": "Test Köpare"})
+        return self.env["gsf.medlem"].create(
+            {"property_ids": [(6, 0, self.fastighet.ids)], "partner_ids": [(6, 0, ny_agare.ids)]}
+        )
+
+    def test_skapa_rostlangd(self):
+        stamma = self.stamma.with_user(self.funk)
+        stamma.action_skapa_rostlangd()
+        aktiva = self.env["gsf.medlem"].search([])
+        self.assertEqual(self.stamma.rad_ids.medlem_id, aktiva)
+        rad = self._rad(self.medlem)
+        self.assertEqual(rad.property_ids, self.fastighet)
+        self.assertEqual(rad.partner_ids, self.agare)
+        self.assertEqual(rad.andelstal, 1.0)
+
+        rad.with_user(self.funk).write({"sparrad": True})
+        stamma.action_skapa_rostlangd()
+        self.assertEqual(len(self.stamma.rad_ids), len(aktiva))
+        self.assertTrue(self._rad(self.medlem).sparrad)
+
+    def test_agarbyte_fore_start_kommer_med(self):
+        self.stamma.action_skapa_rostlangd()
+        ny = self._agarbyte()
+        self.stamma.with_user(self.funk).write({"state": "pagar"})
+        self.assertFalse(self._rad(self.medlem))
+        self.assertEqual(self._rad(ny).andelstal, 2.5)
+
+    def test_start_utan_knapptryck_skapar_raderna(self):
+        self.stamma.with_user(self.funk).write({"state": "pagar"})
+        self.assertTrue(self._rad(self.medlem))
+
+    def test_fryst_rostlangd_overlever_agarbyte(self):
+        self.stamma.write({"state": "pagar"})
+        antal = len(self.stamma.rad_ids)
+        self._agarbyte()
+        self.env.invalidate_all()
+        rad = self._rad(self.medlem)
+        self.assertEqual(len(self.stamma.rad_ids), antal)
+        self.assertEqual(rad.partner_ids, self.agare)
+        self.assertEqual(rad.andelstal, 1.0)
+        self.stamma.write({"state": "stangd"})
+        self.stamma.write({"state": "pagar"})
+        self.assertEqual(self._rad(self.medlem).andelstal, 1.0)
+
+    def test_fryst_rad(self):
+        self.stamma.write({"state": "pagar"})
+        rad = self._rad(self.medlem).with_user(self.funk)
+        for vals in ({"andelstal": 9.0}, {"partner_ids": [(5, 0, 0)]}, {"property_ids": [(5, 0, 0)]}):
+            with self.assertRaises(UserError):
+                rad.write(vals)
+        with self.assertRaises(UserError):
+            rad.sudo().unlink()
+        with self.assertRaises(UserError):
+            self.stamma.with_user(self.funk).action_skapa_rostlangd()
+        ny = self._agarbyte()
+        with self.assertRaises(UserError):
+            self.env["gsf.stamma.rad"].create({"stamma_id": self.stamma.id, "medlem_id": ny.id})
+        rad.write({"narvaro": "sjalv", "sparrad": True})
+
+    def test_statusbyten(self):
+        with self.assertRaises(UserError):
+            self.stamma.write({"state": "stangd"})
+        with self.assertRaises(UserError):
+            self.env["gsf.stamma"].create({"name": "X", "date": "2027-06-27", "state": "pagar"})
+        # Felklick går att ångra så länge ingen närvaro är registrerad.
+        self.stamma.write({"state": "pagar"})
+        self.stamma.write({"state": "forberedelse"})
+        self.stamma.write({"state": "pagar"})
+        self._rad(self.medlem).write({"narvaro": "sjalv"})
+        with self.assertRaises(UserError):
+            self.stamma.write({"state": "forberedelse"})
+        with self.assertRaises(UserError):
+            self.stamma.unlink()

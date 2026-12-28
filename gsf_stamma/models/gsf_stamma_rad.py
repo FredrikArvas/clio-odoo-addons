@@ -1,4 +1,8 @@
-from odoo import fields, models
+from odoo import api, fields, models
+from odoo.exceptions import UserError
+
+# Kopian av medlemsuppgifterna. Fryses när stämman har börjat.
+FRYSTA_FALT = {"stamma_id", "medlem_id", "property_ids", "partner_ids", "andelstal"}
 
 
 class GsfStammaRad(models.Model):
@@ -9,7 +13,7 @@ class GsfStammaRad(models.Model):
 
     stamma_id = fields.Many2one("gsf.stamma", string="Stämma", required=True, ondelete="cascade", index=True)
     medlem_id = fields.Many2one("gsf.medlem", string="Medlem", required=True, ondelete="restrict", index=True)
-    # Egna värden, inga related-fält: raden ska kunna frysas (steg 3).
+    # Egna värden, inga related-fält: en senare synk får inte ändra en fryst rad.
     property_ids = fields.Many2many("property.property", string="Fastigheter")
     partner_ids = fields.Many2many("res.partner", string="Ägare")
     andelstal = fields.Float(string="Andelstal", digits=(10, 4))
@@ -24,3 +28,28 @@ class GsfStammaRad(models.Model):
     _medlem_per_stamma = models.Constraint(
         "UNIQUE (stamma_id, medlem_id)", "Medlemmen finns redan i röstlängden."
     )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        records = super().create(vals_list)
+        records._kontrollera_ej_fryst()
+        return records
+
+    def write(self, vals):
+        if FRYSTA_FALT & vals.keys():
+            self._kontrollera_ej_fryst()
+        res = super().write(vals)
+        # En rad får inte heller flyttas in i en fryst röstlängd.
+        if "stamma_id" in vals:
+            self._kontrollera_ej_fryst()
+        return res
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_ej_fryst(self):
+        self._kontrollera_ej_fryst()
+
+    def _kontrollera_ej_fryst(self):
+        if any(rad.stamma_id.state != "forberedelse" for rad in self):
+            raise UserError(
+                "Röstlängden är fryst: medlemmar, fastigheter, ägare och andelstal kan inte ändras."
+            )
