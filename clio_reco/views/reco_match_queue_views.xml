@@ -12,6 +12,7 @@
                 <field name="raw_title"/>
                 <field name="raw_author"/>
                 <field name="suggested_work_id"/>
+                <field name="suggested_author"/>
                 <field name="similarity"/>
                 <field name="reason"/>
                 <field name="rating" optional="show"/>
@@ -56,6 +57,7 @@
                         </group>
                         <group string="Matchning">
                             <field name="suggested_work_id"/>
+                            <field name="suggested_author"/>
                             <field name="similarity"/>
                             <field name="reason"/>
                             <field name="resolved_work_id"/>
@@ -77,6 +79,7 @@
                         <field name="raw_title" class="fw-bold"/>
                         <field name="raw_author"/>
                         <div>→ <field name="suggested_work_id"/></div>
+                        <field name="suggested_author"/>
                         <field name="similarity"/>
                     </t>
                 </templates>
