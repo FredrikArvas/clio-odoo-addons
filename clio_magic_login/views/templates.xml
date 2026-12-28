@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <template id="login" name="Clio Magic Login">
+    <template id="login" name="Logga in">
         <t t-call="web.login_layout">
             <div style="max-width: 420px; margin: 0 auto; padding: 1rem 0;">
 
