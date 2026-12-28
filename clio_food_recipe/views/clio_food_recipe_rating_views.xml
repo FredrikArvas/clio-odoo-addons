@@ -12,6 +12,7 @@
                         <field name="partner_id" class="fw-bold"/>
                         <field name="recipe_id" class="text-muted"/>
                         <field name="rating"/>
+                        <field name="interest"/>
                     </t>
                 </templates>
             </kanban>
@@ -26,6 +27,7 @@
                 <field name="recipe_id"/>
                 <field name="partner_id"/>
                 <field name="rating"/>
+                <field name="interest"/>
             </list>
         </field>
     </record>
@@ -40,6 +42,7 @@
                         <field name="recipe_id"/>
                         <field name="partner_id"/>
                         <field name="rating"/>
+                        <field name="interest"/>
                     </group>
                 </sheet>
                 <chatter/>
@@ -57,6 +60,7 @@
                 <filter name="liked" string="Gillar" domain="[('rating', '=', 'like')]"/>
                 <filter name="okay" string="Okej" domain="[('rating', '=', 'ok')]"/>
                 <filter name="disliked" string="Gillar inte" domain="[('rating', '=', 'dislike')]"/>
+                <filter name="tempting" string="Lockar" domain="[('interest', '=', 'tempting')]"/>
                 <filter name="group_recipe" string="Recept" context="{'group_by': 'recipe_id'}"/>
                 <filter name="group_partner" string="Person" context="{'group_by': 'partner_id'}"/>
                 <filter name="group_rating" string="Omdöme" context="{'group_by': 'rating'}"/>

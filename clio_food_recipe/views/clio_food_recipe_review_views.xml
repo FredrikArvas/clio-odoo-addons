@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_clio_food_recipe_review_form" model="ir.ui.view">
+        <field name="name">clio.food.recipe.review.form</field>
+        <field name="model">clio.food.recipe.review</field>
+        <field name="arch" type="xml">
+            <form string="Betygsätt recept">
+                <group class="mb-4">
+                    <field name="partner_id" options="{'no_create': True}"/>
+                    <field name="answered_count"/>
+                </group>
+                <field name="skip_ids" invisible="1"/>
+                <div class="alert alert-success" role="status" invisible="recipe_1_id">
+                    Alla recept som går att visa är besvarade.
+                </div>
+                <div class="o_clio_review_card" invisible="not recipe_1_id">
+                    <div class="d-flex gap-4 align-items-start">
+                        <field name="image_1" widget="image" class="o_clio_review_image flex-shrink-0"
+                               invisible="not image_1"/>
+                        <div class="flex-grow-1">
+                            <h3 class="mb-2"><field name="recipe_1_id" readonly="1" force_save="1"/></h3>
+                            <div class="text-muted mb-2" invisible="not dish_type_1">
+                                <field name="dish_type_1" readonly="1"/>
+                            </div>
+                            <div class="text-muted mb-1" invisible="not source_1">
+                                Källa: <field name="source_1" readonly="1"/>
+                            </div>
+                            <div invisible="not url_1">
+                                <field name="url_1" widget="url" text="Originalet" readonly="1"/>
+                            </div>
+                        </div>
+                    </div>
+                    <field name="answer_1" widget="radio" options="{'horizontal': true}"
+                           class="o_clio_review_answer" nolabel="1"/>
+                </div>
+                <div class="o_clio_review_card" invisible="not recipe_2_id">
+                    <div class="d-flex gap-4 align-items-start">
+                        <field name="image_2" widget="image" class="o_clio_review_image flex-shrink-0"
+                               invisible="not image_2"/>
+                        <div class="flex-grow-1">
+                            <h3 class="mb-2"><field name="recipe_2_id" readonly="1" force_save="1"/></h3>
+                            <div class="text-muted mb-2" invisible="not dish_type_2">
+                                <field name="dish_type_2" readonly="1"/>
+                            </div>
+                            <div class="text-muted mb-1" invisible="not source_2">
+                                Källa: <field name="source_2" readonly="1"/>
+                            </div>
+                            <div invisible="not url_2">
+                                <field name="url_2" widget="url" text="Originalet" readonly="1"/>
+                            </div>
+                        </div>
+                    </div>
+                    <field name="answer_2" widget="radio" options="{'horizontal': true}"
+                           class="o_clio_review_answer" nolabel="1"/>
+                </div>
+                <div class="o_clio_review_card" invisible="not recipe_3_id">
+                    <div class="d-flex gap-4 align-items-start">
+                        <field name="image_3" widget="image" class="o_clio_review_image flex-shrink-0"
+                               invisible="not image_3"/>
+                        <div class="flex-grow-1">
+                            <h3 class="mb-2"><field name="recipe_3_id" readonly="1" force_save="1"/></h3>
+                            <div class="text-muted mb-2" invisible="not dish_type_3">
+                                <field name="dish_type_3" readonly="1"/>
+                            </div>
+                            <div class="text-muted mb-1" invisible="not source_3">
+                                Källa: <field name="source_3" readonly="1"/>
+                            </div>
+                            <div invisible="not url_3">
+                                <field name="url_3" widget="url" text="Originalet" readonly="1"/>
+                            </div>
+                        </div>
+                    </div>
+                    <field name="answer_3" widget="radio" options="{'horizontal': true}"
+                           class="o_clio_review_answer" nolabel="1"/>
+                </div>
+                <div class="o_clio_review_card" invisible="not recipe_4_id">
+                    <div class="d-flex gap-4 align-items-start">
+                        <field name="image_4" widget="image" class="o_clio_review_image flex-shrink-0"
+                               invisible="not image_4"/>
+                        <div class="flex-grow-1">
+                            <h3 class="mb-2"><field name="recipe_4_id" readonly="1" force_save="1"/></h3>
+                            <div class="text-muted mb-2" invisible="not dish_type_4">
+                                <field name="dish_type_4" readonly="1"/>
+                            </div>
+                            <div class="text-muted mb-1" invisible="not source_4">
+                                Källa: <field name="source_4" readonly="1"/>
+                            </div>
+                            <div invisible="not url_4">
+                                <field name="url_4" widget="url" text="Originalet" readonly="1"/>
+                            </div>
+                        </div>
+                    </div>
+                    <field name="answer_4" widget="radio" options="{'horizontal': true}"
+                           class="o_clio_review_answer" nolabel="1"/>
+                </div>
+                <div class="o_clio_review_card" invisible="not recipe_5_id">
+                    <div class="d-flex gap-4 align-items-start">
+                        <field name="image_5" widget="image" class="o_clio_review_image flex-shrink-0"
+                               invisible="not image_5"/>
+                        <div class="flex-grow-1">
+                            <h3 class="mb-2"><field name="recipe_5_id" readonly="1" force_save="1"/></h3>
+                            <div class="text-muted mb-2" invisible="not dish_type_5">
+                                <field name="dish_type_5" readonly="1"/>
+                            </div>
+                            <div class="text-muted mb-1" invisible="not source_5">
+                                Källa: <field name="source_5" readonly="1"/>
+                            </div>
+                            <div invisible="not url_5">
+                                <field name="url_5" widget="url" text="Originalet" readonly="1"/>
+                            </div>
+                        </div>
+                    </div>
+                    <field name="answer_5" widget="radio" options="{'horizontal': true}"
+                           class="o_clio_review_answer" nolabel="1"/>
+                </div>
+                <footer>
+                    <button name="action_save_next" type="object" string="Spara och visa nästa"
+                            class="btn-primary" invisible="not recipe_1_id"/>
+                    <button name="action_save_close" type="object" string="Spara och stäng"/>
+                    <button special="cancel" string="Avbryt"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_clio_food_recipe_review" model="ir.actions.server">
+        <field name="name">Betygsätt recept</field>
+        <field name="model_id" ref="model_clio_food_recipe_review"/>
+        <field name="state">code</field>
+        <field name="code">action = model._open()</field>
+    </record>
+
+    <record id="view_clio_food_person_form_review" model="ir.ui.view">
+        <field name="name">res.partner.form.clio.food.review</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="clio_food.view_clio_food_person_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_rate_recipes" type="object" string="Betygsätt recept"
+                        invisible="not id"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,25 @@
+// "Betygsätt recept": ett luftigt kort per recept.
+.o_clio_review_card {
+    border: 1px solid $border-color;
+    border-radius: .75rem;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+
+    .o_clio_review_image img {
+        width: 10rem;
+        height: 10rem;
+        object-fit: cover;
+        border-radius: .5rem;
+    }
+
+    .o_clio_review_answer {
+        border-top: 1px solid $border-color;
+        margin-top: 1.25rem;
+        padding-top: 1.25rem;
+        width: 100%;
+
+        .o_radio_item {
+            margin: 0 1.75rem .5rem 0;
+        }
+    }
+}

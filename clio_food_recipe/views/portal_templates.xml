@@ -47,6 +47,8 @@
             <div class="mx-auto py-3" style="max-width: 40rem;">
                 <t t-call="clio_food.portal_preview_banner"/>
                 <h2>Recept</h2>
+                <a t-if="not preview" href="/my/recipes/rate"
+                   class="btn btn-success w-100 mb-3 o_food_review_link">Betygsätt recept</a>
                 <form t-attf-action="#{preview_base or '/my'}/recipes" method="get" class="d-flex gap-2 mb-3">
                     <input class="form-control" type="search" name="search" t-att-value="search"
                            maxlength="60" placeholder="Sök rätt eller ingrediens"
@@ -106,16 +108,67 @@
                 <form t-attf-action="/my/recipes/#{recipe.id}/rate" method="post" class="my-3">
                     <fieldset t-att-disabled="'disabled' if preview else None">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                    <div class="mb-1">Vad tycker du?</div>
-                    <button t-foreach="ratings" t-as="choice" type="submit" name="rating"
-                            t-att-value="choice[0]" t-out="choice[1]"
-                            t-att-aria-pressed="'true' if own_rating == choice[0] else 'false'"
-                            t-attf-class="btn btn-sm me-1 #{'btn-primary' if own_rating == choice[0] else 'btn-outline-primary'}"/>
+                    <div t-foreach="answer_groups" t-as="group" class="mb-2">
+                        <div class="mb-1" t-out="group[0]"/>
+                        <button t-foreach="group[1]" t-as="choice" type="submit" name="rating"
+                                t-att-value="choice[0]" t-out="choice[1]"
+                                t-att-aria-pressed="'true' if own_rating == choice[0] else 'false'"
+                                t-attf-class="btn btn-sm me-1 #{'btn-primary' if own_rating == choice[0] else 'btn-outline-primary'}"/>
+                    </div>
                     </fieldset>
                 </form>
                 <div class="small text-muted">
                     Bedömningen är ett stöd, ingen garanti. Läs förpackningar och fråga vid tvekan.
                 </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_review" name="Betygsätt recept">
+        <t t-call="portal.portal_layout">
+            <div class="mx-auto py-3" style="max-width: 40rem;">
+                <a href="/my/recipes" class="btn btn-link p-0 mb-2">Alla recept</a>
+                <h2>Betygsätt recept</h2>
+                <p class="text-muted">
+                    Svara på dem du kan. Nästa fem väljs efter dina svar.
+                    Du har svarat på <t t-out="answered_count"/> recept.
+                </p>
+                <div t-if="not recipes" class="alert alert-success" role="status">
+                    Du har svarat på alla recept som går att visa.
+                </div>
+                <form t-else="" action="/my/recipes/rate/save" method="post">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input type="hidden" name="shown" t-att-value="','.join(str(i) for i in recipes.ids)"/>
+                    <input type="hidden" name="skip" t-att-value="skip"/>
+                    <div t-foreach="recipes" t-as="recipe" class="card mb-3 o_food_review">
+                        <div class="card-body">
+                            <div class="d-flex gap-3 mb-2">
+                                <img t-if="recipe.image_128" t-attf-src="/my/recipes/#{recipe.id}/image"
+                                     alt="" class="rounded" style="width: 4rem; height: 4rem; object-fit: cover;"/>
+                                <div>
+                                    <a t-attf-href="/my/recipes/#{recipe.id}" target="_blank"
+                                       class="fw-bold" t-out="recipe.name"/>
+                                    <div t-if="recipe.dish_type" class="small text-muted"
+                                         t-out="dish_types[recipe.dish_type]"/>
+                                </div>
+                            </div>
+                            <fieldset t-foreach="answer_groups" t-as="group" class="mb-1">
+                                <legend class="small mb-1" t-out="group[0]"/>
+                                <t t-foreach="group[1]" t-as="choice">
+                                    <input type="radio" class="btn-check" t-attf-name="answer_#{recipe.id}"
+                                           t-attf-id="answer_#{recipe.id}_#{choice[0]}" t-att-value="choice[0]"/>
+                                    <label class="btn btn-sm btn-outline-primary me-1"
+                                           t-attf-for="answer_#{recipe.id}_#{choice[0]}" t-out="choice[1]"/>
+                                </t>
+                            </fieldset>
+                            <input type="radio" class="btn-check" t-attf-name="answer_#{recipe.id}"
+                                   t-attf-id="answer_#{recipe.id}_#{later[0]}" t-att-value="later[0]"/>
+                            <label class="btn btn-sm btn-outline-secondary mt-1"
+                                   t-attf-for="answer_#{recipe.id}_#{later[0]}" t-out="later[1]"/>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Spara och visa nästa</button>
+                </form>
             </div>
         </t>
     </template>

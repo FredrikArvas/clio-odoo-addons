@@ -9,10 +9,12 @@ from odoo.http import request
 
 from odoo.addons.clio_food.controllers.portal_preview import preview_partner, preview_values
 
-from ..models.clio_food_recipe import RATINGS
+from ..models.clio_food_recipe import ANSWERS, INTERESTS, LATER, RATINGS
 
 PORTAL_GROUP = 'clio_food_recipe.group_clio_food_recipe_portal'
 SEARCH_MAX_LENGTH = 60
+SKIP_MAX = 500
+ANSWER_LABELS = dict(RATINGS + INTERESTS)
 
 
 class RecipePortal(http.Controller):
@@ -67,8 +69,8 @@ class RecipePortal(http.Controller):
             'recipes': recipes,
             'search': search,
             'verdicts': self._verdicts(partner, recipes),
-            'own_ratings': self._own_ratings(partner, recipes),
-            'rating_labels': dict(RATINGS),
+            'own_ratings': self._own_answers(partner, recipes),
+            'rating_labels': ANSWER_LABELS,
             'list_confirmed': bool(partner.food_confirmed_date),
         }
 
@@ -82,8 +84,8 @@ class RecipePortal(http.Controller):
             'ingredients': [line.strip() for line in (recipe.ingredient_text or '').splitlines()
                             if line.strip()],
             'verdict': self._verdicts(partner, recipe)[recipe.id],
-            'own_rating': self._own_ratings(partner, recipe).get(recipe.id),
-            'ratings': RATINGS,
+            'own_rating': self._own_answers(partner, recipe).get(recipe.id),
+            'answer_groups': [('Har ätit', RATINGS), ('Har inte ätit', INTERESTS)],
             'list_confirmed': bool(partner.food_confirmed_date),
         }
 
@@ -99,16 +101,49 @@ class RecipePortal(http.Controller):
                 methods=['POST'])
     def recipe_rate(self, recipe_id, rating=None, **post):
         recipe = self._recipe(recipe_id)
-        if not recipe or rating not in dict(RATINGS):
+        if not recipe or rating not in dict(ANSWERS):
+            return request.not_found()
+        recipe._record_answer(self._own_partner(), rating)
+        return request.redirect(f'/my/recipes/{recipe.id}')
+
+    @http.route('/my/recipes/rate', type='http', auth='user', website=True, methods=['GET'])
+    def review_page(self, skip='', **kw):
+        if not self._has_access():
             return request.not_found()
         partner = self._own_partner()
-        existing = recipe.rating_ids.filtered(lambda r: r.partner_id == partner)
-        if existing:
-            existing.rating = rating
-        else:
-            request.env['clio.food.recipe.rating'].sudo().create(
-                {'recipe_id': recipe.id, 'partner_id': partner.id, 'rating': rating})
-        return request.redirect(f'/my/recipes/{recipe.id}')
+        skipped = self._to_ids(skip)
+        recipes = request.env['clio.food.recipe'].sudo()
+        return request.render('clio_food_recipe.portal_review', {
+            'page_name': 'recipes',
+            'recipes': recipes._suggest_for(partner, skipped),
+            'skip': ','.join(map(str, skipped)),
+            'later': LATER,
+            'answer_groups': [('Har ätit', RATINGS), ('Har inte ätit', INTERESTS)],
+            'dish_types': dict(recipes._fields['dish_type'].selection),
+            'answered_count': len(self._own_answers(partner, recipes.search([]))),
+        })
+
+    @http.route('/my/recipes/rate/save', type='http', auth='user', website=True,
+                methods=['POST'])
+    def review_save(self, shown='', skip='', **post):
+        if not self._has_access():
+            return request.not_found()
+        partner = self._own_partner()
+        unanswered = []
+        for recipe_id in self._to_ids(shown):
+            recipe = self._recipe(recipe_id)
+            answer = post.get(f'answer_{recipe_id}')
+            if recipe and answer in dict(ANSWERS):
+                recipe._record_answer(partner, answer)
+            else:
+                unanswered.append(recipe_id)
+        skipped = ','.join(map(str, (self._to_ids(skip) + unanswered)[-SKIP_MAX:]))
+        return request.redirect(f'/my/recipes/rate?skip={skipped}')
+
+    @staticmethod
+    def _to_ids(value):
+        parts = (value or '').split(',')[-SKIP_MAX:]
+        return [int(part) for part in parts if part.isdecimal()]
 
     def _has_access(self):
         return request.env.user.has_group(PORTAL_GROUP)
@@ -127,6 +162,5 @@ class RecipePortal(http.Controller):
         rows = request.env['clio.food.recipe.choose'].sudo()._verdicts(partner, recipes)
         return {row['recipe_id']: row for row in rows}
 
-    def _own_ratings(self, partner, recipes):
-        return {r.recipe_id.id: r.rating for r in recipes.rating_ids
-                if r.partner_id == partner}
+    def _own_answers(self, partner, recipes):
+        return recipes._answers_of(partner)

@@ -7,6 +7,12 @@
         action="action_clio_food_recipe"
         sequence="4"/>
 
+    <menuitem id="menu_clio_food_recipe_review"
+        name="Betygsätt recept"
+        parent="clio_food.menu_clio_food_root"
+        action="action_clio_food_recipe_review"
+        sequence="5"/>
+
     <menuitem id="menu_clio_food_recipe_choose"
         name="Vad kan jag laga?"
         parent="clio_food.menu_clio_food_root"

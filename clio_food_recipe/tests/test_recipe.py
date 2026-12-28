@@ -91,7 +91,7 @@ class TestClioFoodRecipe(TransactionCase):
         salmon = self._recipe('Lax', '600 g lax')
         unchecked = self._recipe('Okänd', '1 ägg', confirm=False)
         self.env['clio.food.recipe.rating'].create(
-            {'recipe_id': salmon.id, 'partner_id': self.bo.id})
+            {'recipe_id': salmon.id, 'partner_id': self.bo.id, 'rating': 'like'})
         wizard = self._choose(self.anna | self.bo)
         # Databasen kan ha andra recept (importerade), så jämför bara testets egna.
         mine = sauce | cod | salmon | unchecked

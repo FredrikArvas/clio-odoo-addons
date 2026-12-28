@@ -7,6 +7,12 @@ from ..lib.card_reader import UNREADABLE
 DEFAULT_NAME = 'Nytt recept'
 
 RATINGS = [('like', 'Gillar'), ('ok', 'Okej'), ('dislike', 'Gillar inte')]
+# Gissningen om något man inte ätit hålls skild från betygen.
+INTERESTS = [('tempting', 'Lockar'), ('not_tempting', 'Lockar inte')]
+ANSWERS = [('like', 'Ätit: gillar'), ('ok', 'Ätit: okej'), ('dislike', 'Ätit: gillar inte'),
+           ('tempting', 'Inte ätit: lockar'), ('not_tempting', 'Inte ätit: lockar inte')]
+# Sparas aldrig: receptet räknas som obesvarat och kan komma tillbaka.
+LATER = ('later', 'Vill inte svara nu')
 
 
 class ClioFoodRecipe(models.Model):
@@ -135,11 +141,16 @@ class ClioFoodRecipeRating(models.Model):
         'clio.food.recipe', string='Recept', required=True, index=True, ondelete='cascade')
     partner_id = fields.Many2one(
         'res.partner', string='Person', required=True, index=True, ondelete='cascade')
-    rating = fields.Selection(
-        RATINGS, string='Omdöme', required=True, default='like', tracking=True)
+    rating = fields.Selection(RATINGS, string='Omdöme', tracking=True)
+    interest = fields.Selection(
+        INTERESTS, string='Inte ätit', tracking=True,
+        help='Gissningen om en rätt man inte ätit. Ett omdöme gäller före den.')
 
     _recipe_partner_uniq = models.Constraint(
         'UNIQUE(recipe_id, partner_id)', 'Personen har redan ett omdöme om receptet.')
+    _has_answer = models.Constraint(
+        'CHECK(rating IS NOT NULL OR interest IS NOT NULL)',
+        'Välj ett omdöme, eller om rätten lockar.')
 
     @api.model_create_multi
     def create(self, vals_list):
