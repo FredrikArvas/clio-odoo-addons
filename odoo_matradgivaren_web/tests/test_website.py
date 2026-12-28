@@ -16,3 +16,9 @@ class TestWebsite(HttpCase):
         self.env['website']._setup_matradgivaren()
         self.assertEqual(
             self.env.ref('website.default_website').auth_signup_uninvited, 'b2b')
+
+    def test_login_button_only_for_visitors(self):
+        button = 'class="btn btn-primary btn-lg">Logga in</a>'
+        self.assertIn(button, self.url_open('/').text)
+        self.authenticate('admin', 'admin')
+        self.assertNotIn(button, self.url_open('/').text)

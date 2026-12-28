@@ -9,8 +9,10 @@
                     <div class="container text-center">
                         <h1>Matrådgivaren</h1>
                         <p class="lead mx-auto sr-lead">Så att den som lagar maten vet vad alla tål och tycker om, utan att behöva fråga varje gång.</p>
-                        <a href="/my" class="btn btn-primary btn-lg">Logga in</a>
-                        <p class="small mt-3 mb-0">Du behöver en inbjudan. Tjänsten är för dig som fyllt 18.</p>
+                        <t t-if="website.is_public_user()">
+                            <a href="/my" class="btn btn-primary btn-lg">Logga in</a>
+                            <p class="small mt-3 mb-0">Du behöver en inbjudan. Tjänsten är för dig som fyllt 18.</p>
+                        </t>
                     </div>
                 </section>
                 <section class="py-5">

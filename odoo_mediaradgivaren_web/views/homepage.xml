@@ -9,8 +9,10 @@
                     <div class="container text-center">
                         <h1>Mediarådgivaren</h1>
                         <p class="lead mx-auto sr-lead">Hjälp med vad du ska läsa härnäst, utifrån vad du och andra i din smakgrupp har gillat.</p>
-                        <a href="/my" class="btn btn-primary btn-lg">Logga in</a>
-                        <p class="small mt-3 mb-0">Du behöver en inbjudan. Tjänsten är för dig som fyllt 18.</p>
+                        <t t-if="website.is_public_user()">
+                            <a href="/my" class="btn btn-primary btn-lg">Logga in</a>
+                            <p class="small mt-3 mb-0">Du behöver en inbjudan. Tjänsten är för dig som fyllt 18.</p>
+                        </t>
                     </div>
                 </section>
                 <section class="py-5">
