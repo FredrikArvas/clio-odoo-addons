@@ -8,6 +8,10 @@
     'license': 'AGPL-3',
     'category': 'Hidden/Tools',
     'depends': ['auth_signup'],
+    'data': [
+        'security/ir.model.access.csv',
+        'data/ir_cron.xml',
+    ],
     'installable': True,
     'application': False,
     'auto_install': False,
