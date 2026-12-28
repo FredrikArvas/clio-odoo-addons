@@ -11,12 +11,12 @@ _logger = logging.getLogger(__name__)
 
 
 class ClioResetPrivacyHome(AuthSignupHome):
-    """Svara likadant på lösenordsåterställning oavsett om kontot finns.
+    """Answer password reset requests the same way whether the account exists.
 
-    Odoo-kärnan kastar 'No account found for this login' och visar felet för
-    användaren, vilket gör att någon kan kontrollera vilka adresser som
-    finns i systemet. Här köas återställningen (se clio.reset.request) och
-    användaren ser alltid samma meddelande.
+    Odoo core raises 'No account found for this login' and shows it to the
+    visitor, which lets anyone check which addresses are registered. Here the
+    reset is queued (see clio.reset.request) and the visitor always gets the
+    same message.
     """
 
     @http.route()
@@ -48,7 +48,7 @@ class ClioResetPrivacyHome(AuthSignupHome):
         )
         qcontext['login'] = login
         qcontext['message'] = _(
-            'Om adressen finns i systemet har ett meddelande skickats till den.'
+            'If the address is registered, a message has been sent to it.'
         )
         response = request.render('auth_signup.reset_password', qcontext)
         response.headers['X-Frame-Options'] = 'SAMEORIGIN'
@@ -56,9 +56,9 @@ class ClioResetPrivacyHome(AuthSignupHome):
         return response
 
     def _drop_signup_email(self, kw):
-        """Kärnan skickar ?signup_email= till inloggningen om kontot finns.
+        """Core redirects ?signup_email= to the login page if the account exists.
 
-        Det sker även med en påhittad token, så parametern tas alltid bort.
+        This happens even with a made-up token, so the parameter is always dropped.
         """
         kw.pop('signup_email', None)
         request.params.pop('signup_email', None)

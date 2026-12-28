@@ -1,0 +1,77 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* clio_reset_privacy
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261123\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-28 15:53+0000\n"
+"PO-Revision-Date: 2026-12-28 15:53+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: clio_reset_privacy
+#: model:ir.actions.server,name:clio_reset_privacy.ir_cron_process_reset_requests_ir_actions_server
+msgid "Clio: send queued password resets"
+msgstr ""
+
+#. module: clio_reset_privacy
+#: model:ir.model.fields,field_description:clio_reset_privacy.field_clio_reset_request__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: clio_reset_privacy
+#: model:ir.model.fields,field_description:clio_reset_privacy.field_clio_reset_request__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: clio_reset_privacy
+#: model:ir.model.fields,field_description:clio_reset_privacy.field_clio_reset_request__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: clio_reset_privacy
+#: model:ir.model.fields,field_description:clio_reset_privacy.field_clio_reset_request__id
+msgid "ID"
+msgstr ""
+
+#. module: clio_reset_privacy
+#. odoo-python
+#: code:addons/clio_reset_privacy/controllers/reset_privacy.py:0
+msgid "If the address is registered, a message has been sent to it."
+msgstr ""
+
+#. module: clio_reset_privacy
+#: model:ir.model.fields,field_description:clio_reset_privacy.field_clio_reset_request__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: clio_reset_privacy
+#: model:ir.model.fields,field_description:clio_reset_privacy.field_clio_reset_request__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: clio_reset_privacy
+#: model:ir.model.fields,field_description:clio_reset_privacy.field_clio_reset_request__login
+msgid "Login"
+msgstr ""
+
+#. module: clio_reset_privacy
+#: model:ir.model,name:clio_reset_privacy.model_clio_reset_request
+msgid "Queued password reset"
+msgstr ""
+
+#. module: clio_reset_privacy
+#: model:ir.model.fields,field_description:clio_reset_privacy.field_clio_reset_request__website_ref
+msgid "Website Ref"
+msgstr ""
+
+#. module: clio_reset_privacy
+#: model:ir.model.fields,help:clio_reset_privacy.field_clio_reset_request__website_ref
+msgid "Website the request came from"
+msgstr ""

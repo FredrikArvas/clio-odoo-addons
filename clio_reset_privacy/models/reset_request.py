@@ -7,23 +7,24 @@ from odoo import api, fields, models
 
 _logger = logging.getLogger(__name__)
 
-LOGIN_MAX_LENGTH = 254  # längsta giltiga e-postadress
+LOGIN_MAX_LENGTH = 254  # longest valid email address
 BATCH_SIZE = 50
 
 
 class ClioResetRequest(models.Model):
-    """Kö för lösenordsåterställningar.
+    """Queue of password reset requests.
 
-    Webbförfrågan lägger bara en rad här, oavsett om kontot finns. Uppslag och
-    mailutskick sker i cron, så att svarstiden inte avslöjar något.
+    The web request only adds a row here, whether or not the account exists.
+    Lookup and mail delivery happen in a cron job, so that the response time
+    reveals nothing.
     """
 
     _name = 'clio.reset.request'
-    _description = 'Köad lösenordsåterställning'
+    _description = 'Queued password reset'
     _order = 'id'
 
     login = fields.Char(required=True)
-    website_ref = fields.Integer(help='Webbplatsen begäran kom från')
+    website_ref = fields.Integer(help='Website the request came from')
 
     @api.model
     def _enqueue(self, login, website_id=False):
@@ -47,9 +48,9 @@ class ClioResetRequest(models.Model):
             with self.env.cr.savepoint():
                 users.reset_password(self.login)
         except psycopg2.OperationalError:
-            raise  # samtidighetsfel: låt cron försöka igen
+            raise  # concurrency error: let the cron job retry
         except Exception:
             _logger.warning(
-                'clio_reset_privacy: återställning misslyckades för <%s>',
+                'clio_reset_privacy: password reset failed for <%s>',
                 self.login, exc_info=True,
             )

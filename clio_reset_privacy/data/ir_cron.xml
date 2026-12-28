@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="ir_cron_process_reset_requests" model="ir.cron">
-        <field name="name">Clio: skicka köade lösenordsåterställningar</field>
+        <field name="name">Clio: send queued password resets</field>
         <field name="model_id" ref="model_clio_reset_request"/>
         <field name="state">code</field>
         <field name="code">model._cron_process()</field>

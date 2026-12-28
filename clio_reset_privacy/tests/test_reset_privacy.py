@@ -4,7 +4,8 @@ from unittest.mock import patch
 
 from odoo.tests.common import HttpCase, tagged
 
-GENERIC_TEXT = 'Om adressen finns i systemet har ett meddelande skickats till den.'
+GENERIC_TEXT = 'If the address is registered, a message has been sent to it.'
+SWEDISH_TEXT = 'Om adressen finns i systemet har ett meddelande skickats till den.'
 LEAK_TEXTS = ('No account found', 'Multiple accounts', 'Password reset instructions sent')
 RESET_URL = '/web/reset_password'
 CSRF_PATTERN = r'name="csrf_token" value="([^"]+)"'
@@ -18,9 +19,9 @@ class TestResetPrivacy(HttpCase):
         super().setUp()
         self.env['ir.config_parameter'].sudo().set_param('auth_signup.reset_password', True)
         self.known_login = 'reset_privacy_known@example.com'
-        self.unknown_login = 'reset_privacy_saknas@example.com'
+        self.unknown_login = 'reset_privacy_missing@example.com'
         self.env['res.users'].sudo().with_context(no_reset_password=True).create({
-            'name': 'Känd Användare',
+            'name': 'Known User',
             'login': self.known_login,
             'email': self.known_login,
         })
@@ -60,7 +61,7 @@ class TestResetPrivacy(HttpCase):
     def test_cron_logs_failure_and_continues(self):
         self._post_reset(self.unknown_login)
         self._post_reset(self.known_login)
-        with patch(RESET_METHOD, side_effect=[Exception('fel'), None]) as reset, \
+        with patch(RESET_METHOD, side_effect=[Exception('boom'), None]) as reset, \
                 self.assertLogs('odoo.addons.clio_reset_privacy', 'WARNING'):
             self._run_cron()
         self.assertEqual(reset.call_count, 2)
@@ -79,7 +80,7 @@ class TestResetPrivacy(HttpCase):
 
     def test_signup_email_does_not_redirect_for_existing_account(self):
         user = self.env['res.users'].sudo().search([('login', '=', self.known_login)])
-        # kärnan omdirigerar bara för konton som har loggat in
+        # core only redirects for accounts that have logged in
         self.env['res.users.log'].with_user(user).sudo().create({})
         user.invalidate_recordset(['state'])
         for path in (RESET_URL, RESET_URL + '?token=fel', '/web/signup?token=fel'):
@@ -95,3 +96,18 @@ class TestResetPrivacy(HttpCase):
         response = self.url_open(RESET_URL, data={'login': self.known_login, 'csrf_token': token})
         self.assertEqual(response.status_code, 404)
         self.assertFalse(self.queue.search([]))
+
+    def test_message_is_translated_to_swedish(self):
+        self.env['res.lang']._activate_lang('sv_SE')
+        self.env['ir.module.module']._load_module_terms(['clio_reset_privacy'], ['sv_SE'])
+        if 'website' in self.env:  # the website decides which languages visitors get
+            swedish = self.env['res.lang']._lang_get('sv_SE')
+            self.env['website'].search([]).write(
+                {'language_ids': [(6, 0, swedish.ids)], 'default_lang_id': swedish.id})
+        headers = {'Accept-Language': 'sv-SE'}
+        page = self.url_open(RESET_URL, headers=headers).text
+        csrf = re.search(CSRF_PATTERN, page).group(1)
+        response = self.url_open(
+            RESET_URL, data={'login': self.unknown_login, 'csrf_token': csrf}, headers=headers,
+        )
+        self.assertIn(SWEDISH_TEXT, response.text)
