@@ -17,19 +17,19 @@
                     <div class="container">
                         <div class="row g-4 justify-content-center">
                             <div class="col-md-6">
-                                <div class="sr-card h-100 p-4 text-center">
+                                <div class="sr-card h-100 p-4 text-center d-flex flex-column align-items-center">
                                     <img src="/clio_reco_web/static/src/img/portal_reco.svg" alt="" width="96" height="96"/>
                                     <h2 class="h4 mt-3">Få ett boktips</h2>
                                     <p>Förslag på nästa bok, med en motivering till varje.</p>
-                                    <a href="/my/reco">Till boktipsen</a>
+                                    <a href="/my/reco" class="btn btn-primary btn-lg mt-auto">Till boktipsen</a>
                                 </div>
                             </div>
                             <div class="col-md-6">
-                                <div class="sr-card h-100 p-4 text-center">
+                                <div class="sr-card h-100 p-4 text-center d-flex flex-column align-items-center">
                                     <img src="/clio_reco_web/static/src/img/portal_reco.svg" alt="" width="96" height="96"/>
                                     <h2 class="h4 mt-3">Betygsätt</h2>
                                     <p>Klicka i vad du tyckte om böcker du läst. Ju fler betyg, desto bättre förslag.</p>
-                                    <a href="/my/reco/rate">Sätt betyg</a>
+                                    <a href="/my/reco/rate" class="btn btn-primary btn-lg mt-auto">Sätt betyg</a>
                                 </div>
                             </div>
                         </div>

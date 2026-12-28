@@ -17,19 +17,19 @@
                     <div class="container">
                         <div class="row g-4 justify-content-center">
                             <div class="col-md-6">
-                                <div class="sr-card h-100 p-4 text-center">
+                                <div class="sr-card h-100 p-4 text-center d-flex flex-column align-items-center">
                                     <img src="/clio_food/static/src/img/portal_food.svg" alt="" width="96" height="96"/>
                                     <h2 class="h4 mt-3">Matlista</h2>
                                     <p>Skriv in allergier och sådant du inte gärna äter, och välj vilka sällskap som får se det.</p>
-                                    <a href="/my/food">Öppna min matlista</a>
+                                    <a href="/my/food" class="btn btn-primary btn-lg mt-auto">Öppna min matlista</a>
                                 </div>
                             </div>
                             <div class="col-md-6">
-                                <div class="sr-card h-100 p-4 text-center">
+                                <div class="sr-card h-100 p-4 text-center d-flex flex-column align-items-center">
                                     <img src="/clio_food_recipe/static/src/img/portal_recipes.svg" alt="" width="96" height="96"/>
                                     <h2 class="h4 mt-3">Recept</h2>
                                     <p>Se vilka recept som fungerar för dem som ska äta. För den som fått tillgång till recepten.</p>
-                                    <a href="/my/recipes">Bläddra bland recepten</a>
+                                    <a href="/my/recipes" class="btn btn-primary btn-lg mt-auto">Bläddra bland recepten</a>
                                 </div>
                             </div>
                         </div>
