@@ -46,6 +46,7 @@
                         </group>
                         <group>
                             <field name="food_confirmed_date" readonly="1" invisible="not food_is_visible"/>
+                            <field name="food_consent_date" readonly="1" groups="clio_food.group_clio_food_user"/>
                         </group>
                     </group>
                     <separator string="Matpreferenser"/>

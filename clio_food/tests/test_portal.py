@@ -14,6 +14,7 @@ class TestFoodPortal(HttpCase):
             self.env, login='food.anna', password=PASSWORD, groups='base.group_portal')
         self.bo = new_test_user(
             self.env, login='food.bo', password=PASSWORD, groups='base.group_portal')
+        (self.anna | self.bo).partner_id.food_consent_date = '2026-12-28 12:00:00'
         self.nuts = self.env.ref('clio_food.item_nuts')
         self.fish = self.env.ref('clio_food.item_fish')
         self.bos_row = self.env['clio.food.preference'].create(

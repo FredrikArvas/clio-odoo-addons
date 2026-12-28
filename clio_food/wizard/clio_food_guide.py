@@ -6,7 +6,7 @@ desamma som i portalen. Guiden visar och anropar, den avgör inget själv.
 from odoo import Command, api, fields, models
 from odoo.exceptions import UserError
 
-from ..models.clio_food_preference import LEVELS, SOURCES
+from ..models.clio_food_preference import CONSENT_MISSING, LEVELS, SOURCES
 
 # 'Personen själv' går inte att välja: guiden fylls i av någon annan.
 GUIDE_SOURCES = [source for source in SOURCES if source[0] != 'self']
@@ -105,6 +105,8 @@ class ClioFoodGuide(models.TransientModel):
         self.partner_id._check_food_visible()
         result = item._set_level(
             self.partner_id, level, confirmed=confirmed, source=self.source)
+        if result == 'consent':
+            raise UserError(CONSENT_MISSING)
         self._fill(asking=(item.id, level) if result == 'confirm' else None)
 
     def _go_to(self, node):

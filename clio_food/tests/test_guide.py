@@ -13,6 +13,7 @@ class TestFoodGuide(TransactionCase):
         cls.nuts = ref('clio_food.item_nuts')
         cls.almond = ref('clio_food.item_almond')
         cls.anna = cls.env['res.partner'].create({'name': 'Anna Gäst'})
+        cls.anna.food_consent_date = '2026-12-28 12:00:00'
 
     def _guide(self, source='parent'):
         action = self.anna.action_food_guide()

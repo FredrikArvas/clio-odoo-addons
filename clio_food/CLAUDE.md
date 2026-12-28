@@ -5,7 +5,7 @@ Allergier och matpreferenser på `res.partner`, med födoämnesträd och gästli
 och verksamhetsbeskrivningen `CLIO.md` (båda i Dropbox
 `Clio-projekt/Clio-Reco/`). NCC: #reco.
 
-Version 19.0.1.10.0 i repot.
+Version 19.0.1.11.0 i repot.
 
 ## Struktur
 
@@ -71,6 +71,15 @@ Portalanvändare kommer till `/discuss/channel/<id>`.
 
 Alla formulär för sparade poster har chatter. Preferensraderna loggar i sin egen
 post; inget om mat spåras till kontaktens logg.
+
+## Samtycke för hälsouppgifter (19.0.1.11.0)
+
+Allergi, intolerans och "Listan stämmer i dag" kräver personens eget samtycke
+(`res.partner.food_consent_date`). Det lämnas bara på `/my/food`; ingen annan kan
+sätta fältet. Kontrollen sitter i `_set_level` och i preferensens `create`/`write`
+(för icke-sudo). Återkallelse tar bort allergi- och intoleransraderna och
+bekräftelsen, så att listan räknas som okänd. Ändras samtyckestexten ska
+`CONSENT_VERSION` höjas. Personuppgiftssidan: `/my/food/privacy`.
 
 ## Sällskap (delning)
 

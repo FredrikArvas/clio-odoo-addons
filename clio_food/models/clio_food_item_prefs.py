@@ -3,7 +3,7 @@ from odoo import api, models
 
 from ..lib import resolve
 from ..lib.suggestions import SUGGESTIONS
-from .clio_food_preference import LEVELS
+from .clio_food_preference import HEALTH_LEVELS, LEVELS
 
 
 class ClioFoodItem(models.Model):
@@ -69,12 +69,14 @@ class ClioFoodItem(models.Model):
         """Sätt eller ta bort (level False) personens val för födoämnet.
 
         Returnerar 'saved', 'removed', 'confirm' (skyddet skulle minska och
-        anroparen har inte bekräftat) eller 'refused' (Gillar och Ogillar häver
+        anroparen har inte bekräftat), 'consent' (hälsouppgift utan samtycke) eller 'refused' (Gillar och Ogillar häver
         ingen uteslutande regel längre upp).
         """
         self.ensure_one()
         if level and level not in dict(LEVELS):
             return 'refused'
+        if level in HEALTH_LEVELS and not partner.sudo().food_consent_date:
+            return 'consent'
         rows = partner.food_preference_ids
         row = rows.filtered(lambda p: p.item_id == self)
         rules = {p.item_id.id: p.level for p in rows}

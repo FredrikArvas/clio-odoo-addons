@@ -31,6 +31,7 @@ class TestCircle(HttpCase):
                 Command.create({'partner_id': self.med.partner_id.id}),
                 Command.create({'partner_id': self.tyst.partner_id.id}),
             ]})
+        (self.med | self.tyst).partner_id.food_consent_date = '2026-12-28 12:00:00'
         for person in (self.med, self.tyst):
             self.env['clio.food.preference'].create(
                 {'partner_id': person.partner_id.id, 'item_id': self.nuts.id, 'level': 'allergy'})

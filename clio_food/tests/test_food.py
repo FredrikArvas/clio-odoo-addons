@@ -107,6 +107,7 @@ class TestClioFood(TransactionCase):
             self.assertEqual(form.name, 'Anna Gäst')
 
     def test_host_registers_and_clears(self):
+        self.anna.food_consent_date = '2026-12-28 12:00:00'
         anna = self.anna.with_user(self.host)
         anna.write({'food_preference_ids': [
             Command.create({'item_id': self.nuts.id, 'level': 'allergy'})]})

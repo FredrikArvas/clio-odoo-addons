@@ -7,7 +7,7 @@ egen kontakt. Kontaktens id tas aldrig från anropet.
 from odoo import http
 from odoo.http import request
 
-from ..models.clio_food_preference import LEVELS
+from ..models.clio_food_preference import HEALTH_LEVELS, LEVELS
 
 NOTE_MAX_LENGTH = 200
 NAME_MAX_LENGTH = 60
@@ -32,6 +32,7 @@ class FoodPortal(http.Controller):
             'page_name': 'food',
             'preferences': partner.food_preference_ids.sorted(lambda p: p.item_id.complete_name),
             'confirmed_date': partner.food_confirmed_date,
+            'consent_date': partner.food_consent_date,
             'items': items,
             'levels': LEVELS,
             'level_labels': dict(LEVELS),
@@ -55,6 +56,9 @@ class FoodPortal(http.Controller):
         # Nivån kontrolleras först, så att ett ofullständigt formulär inte skapar födoämnen.
         if level not in dict(LEVELS):
             return request.redirect('/my/food?saved=invalid')
+        # Före skapandet, så att ett nekat val inte lämnar ett nytt födoämne efter sig.
+        if level in HEALTH_LEVELS and not self._own_partner().food_consent_date:
+            return request.redirect('/my/food?saved=consent')
         new_name = ' '.join((new_name or '').split())[:NAME_MAX_LENGTH]
         item = (self._find_or_create_item(new_name, self._to_int(parent_id)) if new_name
                 else request.env['clio.food.item'].sudo().browse(self._to_int(item_id)).exists())
@@ -76,12 +80,32 @@ class FoodPortal(http.Controller):
                    'origin': origin if item.active else 'list'}
         return request.render('clio_food.portal_food', self._food_values(
             partner, ask=ask, focus=item.id,
-            message={'refused': 'refused', 'confirm': None}.get(result, 'saved')))
+            message={'refused': 'refused', 'confirm': None, 'consent': 'consent'}.get(result, 'saved')))
 
     @http.route('/my/food/confirm', type='http', auth='user', website=True, methods=['POST'])
     def food_confirm(self, **post):
-        self._own_partner().action_food_confirm()
+        partner = self._own_partner()
+        if not partner.food_consent_date:
+            return request.redirect('/my/food?saved=consent')
+        partner.action_food_confirm()
         return request.redirect('/my/food?saved=confirmed')
+
+    @http.route('/my/food/consent', type='http', auth='user', website=True, methods=['POST'])
+    def food_consent(self, accept=None, **post):
+        if accept != '1':
+            return request.redirect('/my/food?saved=consent')
+        self._own_partner()._food_give_consent()
+        return request.redirect('/my/food?saved=consented')
+
+    @http.route('/my/food/consent/withdraw', type='http', auth='user', website=True,
+                methods=['POST'])
+    def food_consent_withdraw(self, **post):
+        self._own_partner()._food_withdraw_consent()
+        return request.redirect('/my/food?saved=withdrawn')
+
+    @http.route('/my/food/privacy', type='http', auth='public', website=True, methods=['GET'])
+    def food_privacy(self, **kw):
+        return request.render('clio_food.portal_food_privacy', {'page_name': 'food'})
 
     @http.route('/my/food/clear', type='http', auth='user', website=True, methods=['POST'])
     def food_clear(self, **post):

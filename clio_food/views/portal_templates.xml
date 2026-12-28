@@ -77,7 +77,12 @@
                     </div>
                 </details>
 
-                <div t-if="saved == 'invalid'" class="alert alert-danger" role="alert">
+                <t t-call="clio_food.portal_food_consent"/>
+
+                <div t-if="saved == 'consent'" class="alert alert-danger" role="alert">
+                    Säg först ja till att hälsouppgifter sparas, i rutan ovanför.
+                </div>
+                <div t-elif="saved == 'invalid'" class="alert alert-danger" role="alert">
                     Välj både födoämne och nivå. Gick det inte, säg till den som förvaltar tjänsten.
                 </div>
                 <div t-elif="saved == 'refused'" class="alert alert-danger" role="alert">
@@ -202,6 +207,7 @@
                     </button>
                 </form>
                 </fieldset>
+                <p class="small mt-4"><a href="/my/food/privacy">Så hanterar vi dina personuppgifter</a></p>
             </div>
         </t>
     </template>

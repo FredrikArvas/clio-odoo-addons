@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="portal_food_consent" name="Samtycke till hälsouppgifter">
+        <div t-if="not consent_date" class="border border-primary rounded p-3 mb-3 o_food_consent">
+            <h5>Allergier och intoleranser</h5>
+            <p class="mb-2">
+                Det är uppgifter om din hälsa. Vi sparar dem bara om du säger ja. Utan ditt ja
+                kan du fortfarande skriva vad du gillar, ogillar och inte äter, men listan kan
+                inte bekräftas och värden får veta att dina allergier är okända.
+            </p>
+            <form action="/my/food/consent" method="post">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <div class="form-check mb-2">
+                    <input type="checkbox" class="form-check-input" name="accept" value="1"
+                           id="food_accept" required="required"/>
+                    <label class="form-check-label" for="food_accept">
+                        Jag är minst 18 år och säger ja till att mina allergier och intoleranser
+                        sparas, för att den som lagar mat ska kunna ta hänsyn till dem. Jag kan
+                        när som helst ta tillbaka mitt ja.
+                    </label>
+                </div>
+                <button type="submit" class="btn btn-primary">Spara mitt ja</button>
+                <a class="btn btn-link" href="/my/food/privacy">Läs mer</a>
+            </form>
+        </div>
+        <details t-else="" class="small mb-3 o_food_consent">
+            <summary>Du har sagt ja till att allergier och intoleranser sparas</summary>
+            <form action="/my/food/consent/withdraw" method="post" class="mt-2"
+                  onsubmit="return confirm('Dina allergier och intoleranser tas bort. Det går inte att ångra.');">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <button type="submit" class="btn btn-sm btn-outline-danger">
+                    Ta tillbaka mitt ja och ta bort uppgifterna
+                </button>
+            </form>
+        </details>
+    </template>
+
+    <template id="portal_food_privacy" name="Matrådgivaren: personuppgifter">
+        <t t-call="portal.portal_layout">
+            <div class="mx-auto py-3" style="max-width: 40rem;">
+                <h2>Personuppgifter i Matrådgivaren</h2>
+                <p><strong>Ansvarig:</strong> Arvas International AB. Frågor:
+                    <a href="mailto:fredrik@arvas.se">fredrik@arvas.se</a>.</p>
+                <p><strong>Vad vi sparar:</strong> namn, e-post, det du klickar i om mat, dina
+                    anteckningar, omdömen om recept och vilka sällskap du är med i.</p>
+                <p><strong>Varför:</strong> för att den som lagar mat ska kunna ta hänsyn till dig
+                    och för att föreslå recept.</p>
+                <p><strong>Stöd i lagen:</strong> allergier och intoleranser sparas bara med ditt
+                    uttryckliga samtycke. Övriga uppgifter behövs för tjänsten du har bett om.</p>
+                <p><strong>Vem ser vad:</strong> du ser dina egna uppgifter. De som förvaltar
+                    tjänsten kan se dem. Andra ser din matlista bara i de sällskap där du själv
+                    har valt att dela den.</p>
+                <p><strong>Delning:</strong> vi säljer inte dina uppgifter och lämnar inte ut dem
+                    till andra för deras egna ändamål.</p>
+                <p><strong>AI:</strong> foton av receptkort och text från recept kan läsas av en
+                    AI-tjänst hos Anthropic. Din matlista och ditt namn skickas inte dit.</p>
+                <p><strong>Teknik:</strong> tjänsten körs på vår egen server och nås via
+                    Cloudflare. E-post med inloggningslänkar går via Misshosting.</p>
+                <p><strong>Hur länge:</strong> så länge du är med. När du ber oss radera tas
+                    uppgifterna bort; i säkerhetskopior kan de finnas kvar en tid.</p>
+                <p><strong>Dina rättigheter:</strong> du kan få veta vad som är sparat, få det
+                    rättat eller raderat, få en kopia och ta tillbaka ditt samtycke. Är du inte
+                    nöjd kan du klaga hos Integritetsskyddsmyndigheten, imy.se.</p>
+                <p><a href="/my/food">Till min matlista</a></p>
+            </div>
+        </t>
+    </template>
+
+</odoo>

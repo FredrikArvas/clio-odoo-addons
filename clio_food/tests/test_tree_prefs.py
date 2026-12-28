@@ -14,6 +14,7 @@ class TestFoodTreePreferences(TransactionCase):
         cls.nuts = ref('clio_food.item_nuts')
         cls.almond = ref('clio_food.item_almond')
         cls.anna = cls.env['res.partner'].create({'name': 'Anna Gäst'})
+        cls.anna.food_consent_date = '2026-12-28 12:00:00'
 
     def _rows(self):
         return {p.item_id: p.level for p in self.anna.food_preference_ids}
