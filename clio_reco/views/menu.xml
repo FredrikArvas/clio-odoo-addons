@@ -64,6 +64,13 @@
         sequence="42"
         groups="clio_reco.group_clio_reco_manager"/>
 
+    <menuitem id="menu_clio_reco_storytel"
+        name="Importera Storytel"
+        parent="menu_clio_reco_root"
+        action="action_clio_reco_storytel"
+        sequence="43"
+        groups="clio_reco.group_clio_reco_manager"/>
+
     <menuitem id="menu_clio_reco_person"
         name="Personer"
         parent="menu_clio_reco_root"

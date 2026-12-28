@@ -17,3 +17,5 @@ from . import reco_engine
 from . import reco_skip
 from . import reco_queue
 from . import reco_import
+from . import reco_isbn
+from . import reco_storytel

@@ -105,6 +105,18 @@ som skrivs ut av Python på Windows och pipas över ssh får ett osynligt `\r`. 
 Netflix-exporten: läs **endast** `ViewingActivity.csv` och `Ratings.csv` (R6b).
 FileMaker-betyg importeras inte förrän Pers-ID-mappningen är verifierad.
 
+## Storytel-import (`models/reco_storytel.py`, `lib/storytel.py`)
+
+Guiden **Importera Storytel** (reco-administratör). Exporten saknar författare och betyg.
+Författare hämtas från Libris på ISBN (`lib/libris.py`, bara numret skickas), sparas i
+`clio.reco.isbn` och hämtas av cronjobbet. Kör samma fil igen för att få med nya träffar.
+
+- Bokposition ≥ 90 % = läst, 10–89 % = pågår (bokmärke inom 60 dagar) annars avbruten, < 10 % hoppas över.
+- Bok utan författare som inte redan finns på ISBN importeras inte.
+- Går att köra om: en Storytel-läsning per verk, ett satt läsdatum flyttas aldrig.
+- Kund-ID sparas på personkopplingen; en fil från ett annat konto avvisas.
+- `_import_file(user, content, dry_run)` är tänkt att återanvändas av portalen.
+
 ## Konfiguration (Systemparametrar, prefix `clio_reco.`)
 
 `min_overlap`, `shrinkage`, `pearson_weight`, `min_twin_likes`, `genre_penalty`,

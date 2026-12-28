@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <record id="ir_cron_reco_isbn" model="ir.cron">
+        <field name="name">Clio Reco: slå upp ISBN</field>
+        <field name="model_id" ref="model_clio_reco_isbn"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_lookup()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+
+</odoo>

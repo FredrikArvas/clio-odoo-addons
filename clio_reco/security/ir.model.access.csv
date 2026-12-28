@@ -25,3 +25,5 @@ access_clio_reco_hidden_test_line_curator,clio.reco.hidden.test.line kurator,mod
 access_clio_reco_skip_curator,clio.reco.skip curator,model_clio_reco_skip,group_clio_reco_curator,1,1,1,1
 access_clio_reco_skip_manager,clio.reco.skip manager,model_clio_reco_skip,group_clio_reco_manager,1,1,1,1
 access_clio_reco_skip_portal,clio.reco.skip portal,model_clio_reco_skip,base.group_portal,1,1,1,1
+access_clio_reco_isbn_manager,clio.reco.isbn manager,model_clio_reco_isbn,group_clio_reco_manager,1,1,1,1
+access_clio_reco_storytel_wizard_manager,clio.reco.storytel.wizard manager,model_clio_reco_storytel_wizard,group_clio_reco_manager,1,1,1,1
