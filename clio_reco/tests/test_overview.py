@@ -46,3 +46,9 @@ class TestRecoOverviews(TransactionCase):
         self.assertFalse(self.env['clio.reco.person'].with_user(curator).has_access('read'))
         self.assertFalse(self.env['clio.reco.membership'].with_user(curator).has_access('read'))
         self.assertTrue(self.env['clio.reco.tag'].with_user(curator).has_access('read'))
+
+    def test_app_opens_a_page_not_a_dialog(self):
+        # En dialog som startsida byter aldrig app, och då nås inga menyer.
+        action = self.env.ref('clio_reco.menu_clio_reco_root').action
+        self.assertTrue(action)
+        self.assertNotEqual(action.target, 'new')

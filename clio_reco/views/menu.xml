@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
+    <!-- Appen öppnar Böcker. Utan egen action tar Odoo första undermenyn,
+         Smakrådgivaren, som är en dialog: då byts aldrig app och menyerna nås inte. -->
     <menuitem id="menu_clio_reco_root"
         name="Rekommendationer"
         sequence="50"
+        action="action_clio_reco_book"
         groups="clio_reco.group_clio_reco_curator"/>
 
     <menuitem id="menu_clio_reco_ratings"
