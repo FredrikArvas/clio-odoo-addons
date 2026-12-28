@@ -20,6 +20,7 @@ class RecoMatchQueue(models.Model):
     raw_author = fields.Char(string='Författare i källan')
     suggested_work_id = fields.Many2one('clio.media.work', ondelete='set null',
                                         string='Föreslaget verk')
+    suggested_author = fields.Char(related='suggested_work_id.author', string='Föreslaget verks författare')
     similarity = fields.Float(digits=(4, 3), string='Likhet')
     reason = fields.Char(string='Skäl')
     rating = fields.Integer(string='Betyg i källan')
