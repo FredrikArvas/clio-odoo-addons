@@ -1,4 +1,7 @@
 import base64
+import io
+
+import openpyxl
 
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import TransactionCase, new_test_user, tagged
@@ -257,3 +260,60 @@ class TestGsfStamma(TransactionCase):
         # Den gamla får inte spärra ombudet för de nya ägarna.
         self._fm(medlem_id=ny.id, typ="staende", stamma_id=False, date_issued="2027-05-02",
                  signer_ids=[(6, 0, ny.partner_ids.ids)])
+
+    def _checka_in(self, andelstal):
+        """Skapar medlemmar med givna andelstal, startar stämman och checkar in dem."""
+        medlemmar = self.env["gsf.medlem"]
+        for i, tal in enumerate(andelstal):
+            agare = self.env["res.partner"].create({"name": f"Röstare {i}"})
+            fastighet = self.env["property.property"].create(
+                {"name": f"TAK 1:{i}", "code": f"TAK 1:{i}", "street": f"Takvägen {i}", "gsf_andelstal": tal}
+            )
+            medlemmar |= self.env["gsf.medlem"].create(
+                {"property_ids": [(6, 0, fastighet.ids)], "partner_ids": [(6, 0, agare.ids)]}
+            )
+        self.stamma.write({"state": "pagar"})
+        rader = [self._rad(m) for m in medlemmar]
+        for rad in rader:
+            rad.with_user(self.funk).action_sjalv()
+        return rader
+
+    def test_tak_i_andelstal_men_inte_huvudtal(self):
+        rader = self._checka_in([10, 1, 1, 1, 1, 1])
+        stor, liten = rader[0], rader[1]
+        self.assertEqual(self.stamma.andelstal_bas, 15)
+        self.assertEqual((stor.rostetal_andel, liten.rostetal_andel), (3, 1))
+        self.assertEqual((stor.rostetal_huvud, liten.rostetal_huvud), (1, 1))
+        # Taket räknas en gång, på summan före kapning.
+        self.assertEqual(self.stamma.summa_rostetal_andel, 8)
+
+    def test_sparrade_utanfor_basen(self):
+        rader = self._checka_in([10, 1, 1, 1, 1, 1, 100])
+        rader[-1].with_user(self.funk).write({"sparrad": True})
+        self.assertEqual(self.stamma.andelstal_bas, 15)
+        self.assertEqual(rader[0].rostetal_andel, 3)
+        self.assertEqual((rader[-1].rostetal_andel, rader[-1].rostetal_huvud), (0, 0))
+        self.assertEqual(self.stamma.antal_narvarande, 7)
+        self.assertEqual(self.stamma.antal_rostberattigade, 6)
+        rader[1].action_franvarande()
+        self.assertEqual(rader[0].rostetal_andel, 14 / 5)
+
+    def test_excel_och_utskrift(self):
+        self._checka_in([10, 1])
+        data = self.stamma.with_user(self.funk)._rostlangd_xlsx()
+        blad = openpyxl.load_workbook(io.BytesIO(data)).active
+        rader = list(blad.iter_rows(values_only=True))
+        self.assertEqual(rader[0][:7], (
+            "Ägare", "Fastighet", "Belägenhetsadress", "Samm. röster",
+            "Röstetal inkl. 20%-regeln", "Närvarande", "Fullmakt",
+        ))
+        self.assertEqual(len(rader) - 1, len(self.stamma.rad_ids))
+        stor = next(r for r in rader if r[1] == "TAK 1:0")
+        self.assertEqual((stor[2], stor[3], stor[5]), ("Takvägen 0", 1000, "Ja"))
+        self.assertAlmostEqual(stor[4], 2.2 / 11)
+        with self.assertRaises(AccessError):
+            self.stamma.with_user(self.vanlig)._rostlangd_xlsx()
+        html = self.env["ir.actions.report"]._render_qweb_html(
+            "gsf_stamma.report_rostlangd", self.stamma.ids
+        )[0]
+        self.assertIn(b"TAK 1:0", html)

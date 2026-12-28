@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_rostlangd" model="report.paperformat">
+        <field name="name">Röstlängd (A4 liggande)</field>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">12</field>
+        <field name="margin_bottom">14</field>
+        <field name="margin_left">8</field>
+        <field name="margin_right">8</field>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+    </record>
+
+    <record id="action_report_rostlangd" model="ir.actions.report">
+        <field name="name">Röstlängd</field>
+        <field name="model">gsf.stamma</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gsf_stamma.report_rostlangd</field>
+        <field name="print_report_name">'Röstlängd %s %s' % (object.date, object.name)</field>
+        <field name="paperformat_id" ref="paperformat_rostlangd"/>
+    </record>
+
+    <template id="report_rostlangd">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.basic_layout">
+                    <div class="page">
+                        <h3>Röstlängd: <span t-field="doc.name"/> <span t-out="doc.date"/></h3>
+                        <p>
+                            Närvarande: <t t-out="doc.antal_narvarande"/>,
+                            röstberättigade: <t t-out="doc.antal_rostberattigade"/>.
+                            Andelstal i basen: <t t-out="'%g' % doc.andelstal_bas"/>,
+                            tak per medlem (en femtedel): <t t-out="'%g' % doc.andelstal_tak"/>.
+                        </p>
+                        <table class="table table-sm table-bordered" style="font-size: 10px;">
+                            <thead>
+                                <tr>
+                                    <th>Ägare</th>
+                                    <th>Fastighet</th>
+                                    <th>Belägenhetsadress</th>
+                                    <th class="text-end">Samm. röster</th>
+                                    <th class="text-end">Röstetal inkl. 20%-regeln</th>
+                                    <th>Närvarande</th>
+                                    <th>Fullmakt</th>
+                                    <th class="text-end">Röstetal huvudtal</th>
+                                    <th>Spärrad</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="doc._rostlangd_tabell()" t-as="r" style="page-break-inside: avoid;">
+                                    <td t-out="r['agare']"/>
+                                    <td t-out="r['fastighet']"/>
+                                    <td t-out="r['adress']"/>
+                                    <td class="text-end" t-out="'%g' % r['samm']"/>
+                                    <td class="text-end">
+                                        <t t-if="r['narvarande']" t-out="'{:.2f} %'.format(100 * r['andel'])"/>
+                                    </td>
+                                    <td t-out="r['narvarande']"/>
+                                    <td t-out="r['fullmakt']"/>
+                                    <td class="text-end" t-out="'%g' % r['huvud']"/>
+                                    <td t-out="r['sparrad']"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

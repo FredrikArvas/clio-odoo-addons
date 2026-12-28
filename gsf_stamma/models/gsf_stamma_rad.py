@@ -28,12 +28,43 @@ class GsfStammaRad(models.Model):
     fullmakt_ombud_id = fields.Many2one(
         "res.partner", string="Fullmakt till", compute="_compute_fullmakt_ombud",
     )
-    rostetal_huvud = fields.Float(string="Röstetal huvudtal", digits=(10, 4))
-    rostetal_andel = fields.Float(string="Röstetal andelstal", digits=(10, 4))
+    rostetal_huvud = fields.Float(
+        string="Röstetal huvudtal", digits=(10, 4), compute="_compute_rostetal", store=True,
+    )
+    rostetal_andel = fields.Float(
+        string="Röstetal andelstal", digits=(10, 4), compute="_compute_rostetal", store=True,
+    )
 
     _medlem_per_stamma = models.Constraint(
         "UNIQUE (stamma_id, medlem_id)", "Medlemmen finns redan i röstlängden."
     )
+
+    def _rostberattigad(self):
+        """Närvarande, själv eller genom ombud, och inte spärrad."""
+        self.ensure_one()
+        return self.narvaro != "franvarande" and not self.sparrad
+
+    @api.depends("narvaro", "sparrad", "andelstal", "stamma_id.rad_ids.narvaro",
+                 "stamma_id.rad_ids.sparrad", "stamma_id.rad_ids.andelstal")
+    def _compute_rostetal(self):
+        """LFS 49 §: i andelstalsmetoden högst en femtedel av de röstberättigades tal.
+
+        Taket räknas en gång, på summan före kapning.
+        """
+        tak = {stamma: stamma._andelstal_bas() / 5 for stamma in self.stamma_id}
+        for rad in self:
+            rostar = rad._rostberattigad()
+            rad.rostetal_huvud = 1.0 if rostar else 0.0
+            rad.rostetal_andel = min(rad.andelstal, tak.get(rad.stamma_id, 0.0)) if rostar else 0.0
+
+    def action_sjalv(self):
+        return self.write({"narvaro": "sjalv"})
+
+    def action_ombud(self):
+        return self.write({"narvaro": "ombud"})
+
+    def action_franvarande(self):
+        return self.write({"narvaro": "franvarande"})
 
     @api.depends("stamma_id", "medlem_id", "fullmakt_id")
     def _compute_fullmakt_ombud(self):

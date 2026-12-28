@@ -1,3 +1,8 @@
+import io
+import re
+
+import xlsxwriter
+
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
@@ -27,9 +32,111 @@ class GsfStamma(models.Model):
     )
     rad_ids = fields.One2many("gsf.stamma.rad", "stamma_id", string="Röstlängd")
 
+    antal_narvarande = fields.Integer(string="Närvarande medlemmar", compute="_compute_summor")
+    antal_rostberattigade = fields.Integer(string="Röstberättigade", compute="_compute_summor")
+    andelstal_bas = fields.Float(string="Andelstal i basen", digits=(10, 4), compute="_compute_summor")
+    andelstal_tak = fields.Float(string="Tak per medlem", digits=(10, 4), compute="_compute_summor")
+    summa_rostetal_andel = fields.Float(
+        string="Summa röstetal andelstal", digits=(10, 4), compute="_compute_summor",
+    )
+
     _max_fullmakter_positive = models.Constraint(
         "CHECK (max_fullmakter >= 1)", "Minst en fullmakt per ombud."
     )
+
+    @api.depends("rad_ids.narvaro", "rad_ids.sparrad", "rad_ids.andelstal", "rad_ids.rostetal_andel")
+    def _compute_summor(self):
+        for rec in self:
+            rec.antal_narvarande = len(rec.rad_ids.filtered(lambda r: r.narvaro != "franvarande"))
+            rec.antal_rostberattigade = len(rec.rad_ids.filtered(lambda r: r._rostberattigad()))
+            rec.andelstal_bas = rec._andelstal_bas()
+            rec.andelstal_tak = rec.andelstal_bas / 5
+            rec.summa_rostetal_andel = sum(rec.rad_ids.mapped("rostetal_andel"))
+
+    def _andelstal_bas(self):
+        """Andelstalet för de närvarande röstberättigade. Spärrade ingår inte."""
+        self.ensure_one()
+        return sum(self.rad_ids.filtered(lambda r: r._rostberattigad()).mapped("andelstal"))
+
+    def action_incheckning(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": f"Incheckning {self.name}",
+            "res_model": "gsf.stamma.rad",
+            "view_mode": "list,kanban",
+            "views": [
+                (self.env.ref("gsf_stamma.view_gsf_incheckning_list").id, "list"),
+                (self.env.ref("gsf_stamma.view_gsf_incheckning_kanban").id, "kanban"),
+            ],
+            "search_view_id": self.env.ref("gsf_stamma.view_gsf_incheckning_search").id,
+            "domain": [("stamma_id", "=", self.id)],
+        }
+
+    def action_skriv_ut(self):
+        self.ensure_one()
+        return self.env.ref("gsf_stamma.action_report_rostlangd").report_action(self)
+
+    def action_excel(self):
+        self.ensure_one()
+        return {"type": "ir.actions.act_url", "url": f"/gsf_stamma/rostlangd/{self.id}/xlsx", "target": "self"}
+
+    def _rostlangd_tabell(self):
+        """Raderna för utskrift, i fastighetsordning och med Vägfas kolumner."""
+        self.ensure_one()
+
+        def naturlig(text):
+            return [(0, int(d), "") if d.isdigit() else (1, 0, d) for d in re.split(r"(\d+)", text) if d]
+
+        bas = self._andelstal_bas()
+        tabell = []
+        for rad in self.rad_ids:
+            fastigheter = sorted(rad.property_ids, key=lambda p: naturlig(p.code or p.name or ""))
+            tabell.append({
+                "agare": ", ".join(sorted(rad.partner_ids.mapped("name"))),
+                "fastighet": ", ".join(p.code or p.name or "" for p in fastigheter),
+                "adress": ", ".join(dict.fromkeys(p.street for p in fastigheter if p.street)),
+                # Vägfas visar andelstalet gånger 100, och röstetalet som andel av basen.
+                "samm": round(rad.andelstal * 100, 4),
+                "andel": rad.rostetal_andel / bas if bas else 0.0,
+                "narvarande": "Ja" if rad.narvaro != "franvarande" else "",
+                "fullmakt": rad.fullmakt_id.ombud_id.name or "" if rad.narvaro == "ombud" else "",
+                "huvud": rad.rostetal_huvud,
+                "sparrad": "Ja" if rad.sparrad else "",
+            })
+        return sorted(tabell, key=lambda r: naturlig(r["fastighet"]))
+
+    def _rostlangd_xlsx(self):
+        self.ensure_one()
+        self.check_access("read")
+        kolumner = [
+            ("Ägare", "agare", 60), ("Fastighet", "fastighet", 28), ("Belägenhetsadress", "adress", 30),
+            ("Samm. röster", "samm", 14), ("Röstetal inkl. 20%-regeln", "andel", 24),
+            ("Närvarande", "narvarande", 12), ("Fullmakt", "fullmakt", 28),
+            ("Röstetal huvudtal", "huvud", 18), ("Spärrad", "sparrad", 9),
+        ]
+        buffer = io.BytesIO()
+        bok = xlsxwriter.Workbook(buffer, {"in_memory": True})
+        blad = bok.add_worksheet("Omröstning")
+        fet = bok.add_format({"bold": True})
+        procent = bok.add_format({"num_format": "0.00%"})
+        for k, (rubrik, _nyckel, bredd) in enumerate(kolumner):
+            blad.set_column(k, k, bredd)
+            blad.write_string(0, k, rubrik, fet)
+        for i, rad in enumerate(self._rostlangd_tabell(), start=1):
+            for k, (_rubrik, nyckel, _bredd) in enumerate(kolumner):
+                varde = rad[nyckel]
+                if nyckel == "andel":
+                    if rad["narvarande"]:
+                        blad.write_number(i, k, varde, procent)
+                elif isinstance(varde, str):
+                    # write_string: ett namn som börjar med "=" får inte bli en formel.
+                    blad.write_string(i, k, varde)
+                else:
+                    blad.write_number(i, k, varde)
+        blad.freeze_panes(1, 0)
+        bok.close()
+        return buffer.getvalue()
 
     @api.model_create_multi
     def create(self, vals_list):

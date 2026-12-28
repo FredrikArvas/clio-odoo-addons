@@ -21,6 +21,10 @@
                 <header>
                     <button name="action_skapa_rostlangd" type="object" class="btn-primary"
                             string="Skapa/uppdatera röstlängd" invisible="state != 'forberedelse'"/>
+                    <button name="action_incheckning" type="object" class="btn-primary" string="Incheckning"
+                            invisible="state != 'pagar'"/>
+                    <button name="action_skriv_ut" type="object" string="Skriv ut PDF" invisible="not id"/>
+                    <button name="action_excel" type="object" string="Excel" invisible="not id"/>
                     <field name="state" widget="statusbar" options="{'clickable': '1'}"/>
                 </header>
                 <sheet>
@@ -32,6 +36,15 @@
                         </group>
                         <group>
                             <field name="max_fullmakter"/>
+                        </group>
+                        <group string="Närvaro" invisible="state == 'forberedelse'">
+                            <field name="antal_narvarande"/>
+                            <field name="antal_rostberattigade"/>
+                        </group>
+                        <group string="Andelstalsomröstning" invisible="state == 'forberedelse'">
+                            <field name="andelstal_bas"/>
+                            <field name="andelstal_tak"/>
+                            <field name="summa_rostetal_andel"/>
                         </group>
                     </group>
                     <notebook>
