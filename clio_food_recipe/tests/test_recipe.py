@@ -208,3 +208,11 @@ class TestClioFoodRecipe(TransactionCase):
                 patch('requests.get', side_effect=requests.ConnectionError()):
             with self.assertRaises(UserError):
                 self.env['clio.food.ai.settings'].action_open()
+
+    def test_group_names_do_not_match_recipe_text(self):
+        vocabulary = self.env['clio.food.item']._vocabulary()
+        groups = set(self.env['clio.food.item'].search([('is_group', '=', True)]).ids)
+        self.assertTrue(groups)
+        for ids in vocabulary.values():
+            self.assertFalse(ids & groups)
+        self.assertIn(self.env.ref('clio_food.item_eggs').id, vocabulary['ägg'])

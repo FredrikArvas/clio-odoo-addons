@@ -1,6 +1,14 @@
-from odoo import api, fields, models
+from odoo import Command, api, fields, models
 
 from ..lib import ingredients
+
+# (namn i gemener, det födoämnet innehåller)
+CONTENTS = [
+    ('mjölkchoklad', 'clio_food.item_milk'),
+    ('chokladshake', 'clio_food.item_milk'),
+    ('vaniljshake', 'clio_food.item_milk'),
+    ('bröd', 'clio_food.item_wheat'),
+]
 
 
 class ClioFoodItem(models.Model):
@@ -14,9 +22,26 @@ class ClioFoodItem(models.Model):
 
     @api.model
     def _vocabulary(self):
-        items = self.search([])
+        items = self.search([('is_group', '=', False)])
         return ingredients.build_vocabulary(
             [(item.id, item.name, item.synonyms) for item in items])
+
+    @api.model
+    def _add_contents(self):
+        """Innehåll för handinlagda födoämnen, när en databas uppgraderas."""
+        for name, contained in CONTENTS:
+            item = self._by_reference(name)
+            if item:
+                item.contains_ids = [Command.link(self.env.ref(contained).id)]
+        sauces = self.env.ref('clio_food_recipe.group_sauces')
+        for xml_name in ('item_pesto', 'item_mayonnaise', 'item_worcestershire'):
+            sauce = self.env.ref(f'clio_food_recipe.{xml_name}')
+            if not sauce.parent_id:
+                sauce.parent_id = sauces
+        duplicate = self._by_reference('mjölkprotein')
+        if duplicate and not duplicate.active:
+            lines = self.env['clio.food.recipe.line'].search([('item_ids', 'in', duplicate.ids)])
+            lines.item_ids = [Command.link(self.env.ref('clio_food.item_milk').id)]
 
     @api.model
     def _contains_map(self):

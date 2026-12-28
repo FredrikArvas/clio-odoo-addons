@@ -5,7 +5,7 @@ Allergier och matpreferenser på `res.partner`, med födoämnesträd och gästli
 och verksamhetsbeskrivningen `CLIO.md` (båda i Dropbox
 `Clio-projekt/Clio-Reco/`). NCC: #reco.
 
-Version 19.0.1.4.0, installerad i `smakradgivaren` 2026-12-25.
+Version 19.0.1.8.0 i repot.
 
 ## Struktur
 
@@ -21,6 +21,16 @@ Version 19.0.1.4.0, installerad i `smakradgivaren` 2026-12-25.
 | Portal `/my/food` (egen lista) | `controllers/portal.py`, `views/portal_templates.xml` |
 | Arvsregeln (ren Python) | `lib/resolve.py` |
 | Sällskap och medlemskap | `models/clio_food_circle.py`, `security/clio_food_rules.xml` |
+
+## Huvudgrupper (19.0.1.8.0)
+
+Nya huvudgrupper har `is_group` och matchar inte recepttext: matcharen delar namn
+vid "och", så "ägg" skulle annars även träffa "Mejeri och ägg". Kryddor, Dryck,
+Oljor och Frukt och bär fanns redan och matchar som förut.
+
+Flytten av en befintlig databas styrs av `lib/tree.py` och
+`models/clio_food_item_tree.py`. Ett födoämne får aldrig byta förälder utan att
+ärvda regler blir egna rader (`_move_keeping_rules`).
 
 ## Regler som inte får brytas
 

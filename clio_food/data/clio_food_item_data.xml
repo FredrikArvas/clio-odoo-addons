@@ -3,8 +3,62 @@
 
     <!-- Startlista: EU:s 14 allergener och vanliga "tycker inte om". -->
 
+    <!-- Huvudgrupper. Nya grupper (is_group) matchar inte recepttext. -->
+
+    <record id="group_fish_seafood" model="clio.food.item">
+        <field name="name">Fisk och skaldjur</field>
+        <field name="is_group" eval="True"/>
+    </record>
+
+    <record id="group_dairy_eggs" model="clio.food.item">
+        <field name="name">Mejeri och ägg</field>
+        <field name="is_group" eval="True"/>
+    </record>
+
+    <record id="group_cereals" model="clio.food.item">
+        <field name="name">Spannmål</field>
+        <field name="is_group" eval="True"/>
+    </record>
+
+    <record id="group_vegetables" model="clio.food.item">
+        <field name="name">Grönsaker</field>
+        <field name="is_group" eval="True"/>
+    </record>
+
+    <record id="group_nuts_seeds" model="clio.food.item">
+        <field name="name">Nötter och frön</field>
+        <field name="is_group" eval="True"/>
+    </record>
+
+    <record id="group_sweets" model="clio.food.item">
+        <field name="name">Sött</field>
+        <field name="is_group" eval="True"/>
+    </record>
+
+    <record id="group_baking" model="clio.food.item">
+        <field name="name">Bakning och tillsatser</field>
+        <field name="is_group" eval="True"/>
+    </record>
+
+    <record id="item_fruit" model="clio.food.item">
+        <field name="name">Frukt och bär</field>
+    </record>
+
+    <record id="item_spices" model="clio.food.item">
+        <field name="name">Kryddor</field>
+    </record>
+
+    <record id="item_drinks" model="clio.food.item">
+        <field name="name">Dryck</field>
+    </record>
+
+    <record id="item_oils" model="clio.food.item">
+        <field name="name">Oljor</field>
+    </record>
+
     <record id="item_gluten" model="clio.food.item">
         <field name="name">Gluten</field>
+        <field name="parent_id" ref="group_cereals"/>
         <field name="allergen">gluten</field>
     </record>
 
@@ -34,6 +88,7 @@
 
     <record id="item_crustaceans" model="clio.food.item">
         <field name="name">Kräftdjur</field>
+        <field name="parent_id" ref="group_fish_seafood"/>
         <field name="allergen">crustaceans</field>
     </record>
 
@@ -63,6 +118,7 @@
 
     <record id="item_molluscs" model="clio.food.item">
         <field name="name">Blötdjur</field>
+        <field name="parent_id" ref="group_fish_seafood"/>
         <field name="allergen">molluscs</field>
     </record>
 
@@ -86,11 +142,13 @@
 
     <record id="item_eggs" model="clio.food.item">
         <field name="name">Ägg</field>
+        <field name="parent_id" ref="group_dairy_eggs"/>
         <field name="allergen">eggs</field>
     </record>
 
     <record id="item_fish" model="clio.food.item">
         <field name="name">Fisk</field>
+        <field name="parent_id" ref="group_fish_seafood"/>
         <field name="allergen">fish</field>
     </record>
 
@@ -115,6 +173,7 @@
 
     <record id="item_nuts" model="clio.food.item">
         <field name="name">Nötter</field>
+        <field name="parent_id" ref="group_nuts_seeds"/>
         <field name="allergen">tree_nuts</field>
     </record>
 
@@ -163,11 +222,13 @@
 
     <record id="item_soy" model="clio.food.item">
         <field name="name">Soja</field>
+        <field name="parent_id" ref="group_vegetables"/>
         <field name="allergen">soy</field>
     </record>
 
     <record id="item_milk" model="clio.food.item">
         <field name="name">Mjölk och mejeri</field>
+        <field name="parent_id" ref="group_dairy_eggs"/>
         <field name="allergen">milk</field>
         <field name="synonyms">mjölkprotein</field>
     </record>
@@ -204,27 +265,32 @@
 
     <record id="item_celery" model="clio.food.item">
         <field name="name">Selleri</field>
+        <field name="parent_id" ref="group_vegetables"/>
         <field name="allergen">celery</field>
     </record>
 
     <record id="item_mustard" model="clio.food.item">
         <field name="name">Senap</field>
+        <field name="parent_id" ref="item_spices"/>
         <field name="allergen">mustard</field>
     </record>
 
     <record id="item_sesame" model="clio.food.item">
         <field name="name">Sesam</field>
+        <field name="parent_id" ref="group_nuts_seeds"/>
         <field name="allergen">sesame</field>
     </record>
 
     <record id="item_sulphites" model="clio.food.item">
         <field name="name">Sulfiter</field>
+        <field name="parent_id" ref="group_baking"/>
         <field name="allergen">sulphites</field>
         <field name="synonyms">svaveldioxid</field>
     </record>
 
     <record id="item_lupin" model="clio.food.item">
         <field name="name">Lupin</field>
+        <field name="parent_id" ref="group_vegetables"/>
         <field name="allergen">lupin</field>
     </record>
 
@@ -268,11 +334,13 @@
 
     <record id="item_mushroom" model="clio.food.item">
         <field name="name">Svamp</field>
+        <field name="parent_id" ref="group_vegetables"/>
         <field name="synonyms">champinjon, kantarell</field>
     </record>
 
     <record id="item_onion" model="clio.food.item">
         <field name="name">Lök</field>
+        <field name="parent_id" ref="group_vegetables"/>
     </record>
 
     <record id="item_garlic" model="clio.food.item">
@@ -282,19 +350,23 @@
 
     <record id="item_coriander" model="clio.food.item">
         <field name="name">Koriander</field>
+        <field name="parent_id" ref="item_spices"/>
     </record>
 
     <record id="item_olives" model="clio.food.item">
         <field name="name">Oliver</field>
+        <field name="parent_id" ref="group_vegetables"/>
     </record>
 
     <record id="item_chili" model="clio.food.item">
         <field name="name">Stark mat</field>
+        <field name="parent_id" ref="item_spices"/>
         <field name="synonyms">chili</field>
     </record>
 
     <record id="item_alcohol" model="clio.food.item">
         <field name="name">Alkohol</field>
+        <field name="parent_id" ref="item_drinks"/>
         <field name="synonyms">vin</field>
     </record>
 

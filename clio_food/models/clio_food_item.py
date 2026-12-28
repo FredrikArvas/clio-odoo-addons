@@ -38,6 +38,8 @@ class ClioFoodItem(models.Model):
     child_ids = fields.One2many('clio.food.item', 'parent_id', string='I familjen')
     allergen = fields.Selection(ALLERGENS, string='Allergen (EU)', tracking=True)
     synonyms = fields.Char(string='Andra namn', help='Används vid sökning.')
+    is_group = fields.Boolean(
+        string='Huvudgrupp', help='Bara en rubrik i trädet. Matchar inte recepttext.')
     active = fields.Boolean(default=True)
     is_user_added = fields.Boolean(
         string='Tillagt i portalen', readonly=True, copy=False,

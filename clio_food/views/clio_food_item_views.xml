@@ -29,6 +29,7 @@
                         <group>
                             <field name="name"/>
                             <field name="parent_id"/>
+                            <field name="is_group"/>
                             <field name="active" widget="boolean_toggle"/>
                         </group>
                         <group>

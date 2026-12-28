@@ -36,7 +36,7 @@ class TestClioFood(TransactionCase):
     def test_seed_tree(self):
         self.assertEqual(self.peanut.parent_id, self.nuts)
         self.assertEqual(self.peanut.allergen, 'peanuts')
-        self.assertEqual(self.almond.complete_name, 'Nötter / Mandel')
+        self.assertEqual(self.almond.complete_name, 'Nötter och frön / Nötter / Mandel')
 
     def test_allergens_all_present_in_seed(self):
         items = self.env['clio.food.item']

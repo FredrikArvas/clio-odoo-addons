@@ -4,3 +4,4 @@ from . import test_food
 from . import test_overview
 from . import test_portal
 from . import test_preview
+from . import test_tree

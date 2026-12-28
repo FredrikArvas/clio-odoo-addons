@@ -3,6 +3,11 @@
 
     <!-- Ord som ofta står i recept men saknas i startlistan, och sammansatta födoämnen. -->
 
+    <record id="group_sauces" model="clio.food.item">
+        <field name="name">Såser och röror</field>
+        <field name="is_group" eval="True"/>
+    </record>
+
     <record id="item_parmesan" model="clio.food.item">
         <field name="name">Parmesan</field>
         <field name="parent_id" ref="clio_food.item_cheese"/>
@@ -30,16 +35,19 @@
 
     <record id="item_pesto" model="clio.food.item">
         <field name="name">Pesto</field>
+        <field name="parent_id" ref="group_sauces"/>
         <field name="contains_ids" eval="[Command.set([ref('clio_food.item_cheese'), ref('clio_food.item_nuts')])]"/>
     </record>
 
     <record id="item_mayonnaise" model="clio.food.item">
         <field name="name">Majonnäs</field>
+        <field name="parent_id" ref="group_sauces"/>
         <field name="contains_ids" eval="[Command.set([ref('clio_food.item_eggs'), ref('clio_food.item_mustard')])]"/>
     </record>
 
     <record id="item_worcestershire" model="clio.food.item">
         <field name="name">Worcestershiresås</field>
+        <field name="parent_id" ref="group_sauces"/>
         <field name="synonyms">worcestersås</field>
         <field name="contains_ids" eval="[Command.set([ref('clio_food.item_fish')])]"/>
     </record>
