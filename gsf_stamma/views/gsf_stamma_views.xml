@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gsf_stamma_list" model="ir.ui.view">
+        <field name="name">gsf.stamma.list</field>
+        <field name="model">gsf.stamma</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'pagar'" decoration-muted="state == 'stangd'">
+                <field name="date"/>
+                <field name="name"/>
+                <field name="typ"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gsf_stamma_form" model="ir.ui.view">
+        <field name="name">gsf.stamma.form</field>
+        <field name="model">gsf.stamma</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state" widget="statusbar" options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" placeholder="Årsstämma 2027"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="date"/>
+                            <field name="typ"/>
+                        </group>
+                        <group>
+                            <field name="max_fullmakter"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Röstlängd" name="rostlangd">
+                            <field name="rad_ids">
+                                <list editable="bottom">
+                                    <field name="medlem_id"/>
+                                    <field name="andelstal" sum="Summa"/>
+                                    <field name="narvaro"/>
+                                    <field name="sparrad"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_gsf_stamma_kanban" model="ir.ui.view">
+        <field name="name">gsf.stamma.kanban</field>
+        <field name="model">gsf.stamma</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <templates>
+                    <t t-name="card">
+                        <field name="name" class="fw-bold"/>
+                        <field name="date"/>
+                        <field name="state"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_gsf_stamma_pivot" model="ir.ui.view">
+        <field name="name">gsf.stamma.pivot</field>
+        <field name="model">gsf.stamma</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="date" interval="year" type="row"/>
+                <field name="typ" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_gsf_stamma_graph" model="ir.ui.view">
+        <field name="name">gsf.stamma.graph</field>
+        <field name="model">gsf.stamma</field>
+        <field name="arch" type="xml">
+            <graph>
+                <field name="date" interval="year"/>
+                <field name="typ"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_gsf_stamma_list" model="ir.actions.act_window">
+        <field name="name">Stämmor</field>
+        <field name="res_model">gsf.stamma</field>
+        <field name="view_mode">list,form,kanban,pivot,graph</field>
+    </record>
+</odoo>

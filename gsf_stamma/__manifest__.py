@@ -1,0 +1,21 @@
+{
+    "name": "GSF Stämma",
+    "version": "19.0.1.0.0",
+    "category": "Extra Tools",
+    "summary": "Fullmakter och röstlängd för föreningsstämman.",
+    "author": "Fredrik Arvas / Arvas International AB",
+    "license": "AGPL-3",
+    "depends": ["property_mgmt", "gsf_property_history", "mail"],
+    "data": [
+        "security/security.xml",
+        "security/ir.model.access.csv",
+        "views/gsf_medlem_views.xml",
+        "views/gsf_stamma_views.xml",
+        "views/gsf_stamma_rad_views.xml",
+        "views/gsf_fullmakt_views.xml",
+        "views/property_property_views.xml",
+        "views/menus.xml",
+    ],
+    "installable": True,
+    "application": True,
+}

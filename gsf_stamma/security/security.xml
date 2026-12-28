@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="privilege_gsf_stamma" model="res.groups.privilege">
+        <field name="name">GSF Stämma</field>
+    </record>
+
+    <!-- Fullmakter och röstlängd är personuppgifter: bara funktionärer och systemadministratörer. -->
+    <record id="group_funktionar" model="res.groups">
+        <field name="name">Stämmofunktionär</field>
+        <field name="privilege_id" ref="privilege_gsf_stamma"/>
+        <field name="implied_ids" eval="[Command.link(ref('base.group_user'))]"/>
+    </record>
+
+    <record id="base.group_system" model="res.groups">
+        <field name="implied_ids" eval="[Command.link(ref('gsf_stamma.group_funktionar'))]"/>
+    </record>
+</odoo>

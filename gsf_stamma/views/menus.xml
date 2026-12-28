@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_gsf_stamma_root" name="Stämma" groups="gsf_stamma.group_funktionar" sequence="60"/>
+    <menuitem id="menu_gsf_stamma" name="Stämmor" parent="menu_gsf_stamma_root"
+              action="action_gsf_stamma_list" sequence="10"/>
+    <menuitem id="menu_gsf_stamma_rad" name="Röstlängd" parent="menu_gsf_stamma_root"
+              action="action_gsf_stamma_rad_list" sequence="20"/>
+    <menuitem id="menu_gsf_fullmakt" name="Fullmakter" parent="menu_gsf_stamma_root"
+              action="action_gsf_fullmakt_list" sequence="30"/>
+    <menuitem id="menu_gsf_medlem" name="Medlemmar" parent="menu_gsf_stamma_root"
+              action="action_gsf_medlem_list" sequence="40"/>
+</odoo>

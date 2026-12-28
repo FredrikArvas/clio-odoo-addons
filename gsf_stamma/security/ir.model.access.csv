@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_gsf_medlem_funktionar,gsf.medlem funktionar,model_gsf_medlem,group_funktionar,1,1,1,0
+access_gsf_medlem_admin,gsf.medlem admin,model_gsf_medlem,base.group_system,1,1,1,1
+access_gsf_stamma_funktionar,gsf.stamma funktionar,model_gsf_stamma,group_funktionar,1,1,1,0
+access_gsf_stamma_admin,gsf.stamma admin,model_gsf_stamma,base.group_system,1,1,1,1
+access_gsf_stamma_rad_funktionar,gsf.stamma.rad funktionar,model_gsf_stamma_rad,group_funktionar,1,1,1,0
+access_gsf_stamma_rad_admin,gsf.stamma.rad admin,model_gsf_stamma_rad,base.group_system,1,1,1,1
+access_gsf_fullmakt_funktionar,gsf.fullmakt funktionar,model_gsf_fullmakt,group_funktionar,1,1,1,0
+access_gsf_fullmakt_admin,gsf.fullmakt admin,model_gsf_fullmakt,base.group_system,1,1,1,1
