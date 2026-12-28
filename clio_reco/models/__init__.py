@@ -1,8 +1,9 @@
 from . import reco_context
 from . import reco_rating
+# res_users före statistikvyn: vyn läser en kolumn därifrån.
+from . import res_users
 from . import reco_rating_stat
 from . import clio_media_work_reco
-from . import res_users
 from . import clio_media_work_identifier
 from . import clio_media_work_reading
 from . import reco_group

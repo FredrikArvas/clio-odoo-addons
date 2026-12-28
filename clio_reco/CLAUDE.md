@@ -112,6 +112,13 @@ FileMaker-betyg importeras inte förrän Pers-ID-mappningen är verifierad.
 `llm_enabled`, `llm_model` (modell-id, aldrig i kod), `llm_api_key_env`
 (namnet på miljövariabeln som håller API-nyckeln).
 
+## Deltagande (`res.users.reco_is_opted_out`)
+
+Påslaget deltagande är förval. Den som stänger av räknas varken i andras förslag,
+betygskö eller statistik, och kan inte väljas av andra. Egna förslag påverkas inte.
+Ny kod som läser andras betyg eller läsningar måste gå via `_comparable_users`
+eller filtrera på fältet.
+
 ## Odoo 19-fallgropar (verifierade)
 
 - `@api.constrains` körs som **sudo** → `self.env.su` är alltid sant i en constraint.

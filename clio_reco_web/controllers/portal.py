@@ -61,7 +61,8 @@ class RecoPortal(http.Controller):
         me = request.env.user
         groups = request.env['clio.reco.group'].sudo().search([('member_ids', 'in', me.ids)])
         others = groups.member_ids.filtered(
-            lambda u: u.active and not u.reco_is_machine and u.id != me.id)
+            lambda u: u.active and not u.reco_is_machine and not u.reco_is_opted_out
+            and u.id != me.id)
         if not groups:
             return []
         return [me.sudo()] + list(others.sorted('name'))

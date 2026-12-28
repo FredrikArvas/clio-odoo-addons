@@ -51,7 +51,7 @@ class RecoQueue(models.AbstractModel):
     def _group_works(self, person, kind, types, exclude):
         groups = self.env['clio.reco.group'].sudo().search([('member_ids', 'in', person.ids)])
         others = groups.member_ids.filtered(
-            lambda u: u.active and not u.reco_is_machine) - person
+            lambda u: u.active and not u.reco_is_machine and not u.reco_is_opted_out) - person
         if not others:
             return []
         domain = [('user_id', 'in', others.ids), ('work_id', 'not in', list(exclude))]

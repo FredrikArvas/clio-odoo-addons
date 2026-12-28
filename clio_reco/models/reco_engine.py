@@ -30,6 +30,8 @@ class RecoEngine(models.AbstractModel):
         if not persons:
             raise UserError('Välj minst en person.')
         self._check_allowed(persons)
+        if (persons - self.env.user).sudo().filtered('reco_is_opted_out'):
+            raise UserError('Någon av de valda deltar inte i andras förslag.')
         params = self._params(limit)
         contexts = contexts or self._default_contexts(kind)
         if any(c.is_sensitive for c in contexts):

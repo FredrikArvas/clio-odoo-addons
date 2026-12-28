@@ -23,8 +23,10 @@ class RecoRatingStat(models.Model):
                 round(avg(r.score)::numeric, 2) AS avg_score
             FROM clio_reco_rating r
             JOIN clio_reco_context c ON c.id = r.context_id
+            JOIN res_users u ON u.id = r.user_id
             WHERE
-                r.consent = 'given'
-                OR (r.consent = 'unset' AND c.is_sensitive = FALSE)
+                u.reco_is_opted_out IS NOT TRUE
+                AND (r.consent = 'given'
+                     OR (r.consent = 'unset' AND c.is_sensitive = FALSE))
             GROUP BY r.work_id, r.context_id
         """)

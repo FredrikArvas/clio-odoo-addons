@@ -30,6 +30,10 @@ odoo -c /etc/odoo/odoo.conf --addons-path=/tmp/reco_web_ci,<ordinarie path> \
      --http-port=18079 --gevent-port=18082
 ```
 
-## Kvar
+## Betygsättning och egna uppgifter
 
-Betygskö, "Min profil" (egna betyg, `reco_show_as_twin`), film.
+- `/my/reco/rate` (kö och sökning), `/my/reco/profile` (egna val och betyg),
+  `/my/reco/privacy` (publik, utan inloggning; ansvarig Arvas International AB).
+- Urval och svar ligger i `clio.reco.queue`; controllern har ingen egen urvalslogik.
+- Inget betyg är förvalt. Inget användar-id tas emot från anropet.
+- Film visas som flik först när katalogen har filmer.

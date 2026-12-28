@@ -14,12 +14,20 @@
                 <t t-set="url" t-value="'/my/reco'"/>
                 <t t-set="config_card" t-value="True"/>
             </t>
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/clio_reco_web/static/src/img/portal_reco.svg'"/>
+                <t t-set="title">Betygsätt böcker</t>
+                <t t-set="text">Klicka in vad du tyckte om det du har läst</t>
+                <t t-set="url" t-value="'/my/reco/rate'"/>
+                <t t-set="config_card" t-value="True"/>
+            </t>
         </xpath>
     </template>
 
     <template id="portal_reco" name="Smakrådgivaren">
         <t t-call="portal.portal_layout">
             <div class="mx-auto py-3" style="max-width: 40rem;">
+                <t t-call="clio_reco_web.reco_nav"><t t-set="active" t-value="'advise'"/></t>
                 <h2>Vad ska vi läsa härnäst?</h2>
 
                 <div t-if="is_wished_saved" class="alert alert-success" role="status">

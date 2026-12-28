@@ -33,11 +33,13 @@ class RecoGroup(models.Model):
         """Användare som får jämföras med någon av `users`.
 
         Gruppkamrater i aktiva grupper plus personer som gett samtycke på
-        minst ett betyg. Maskinkonton tas alltid bort.
+        minst ett betyg. Maskinkonton och de som valt att inte delta tas
+        alltid bort.
         """
         groups = self.sudo().search([('member_ids', 'in', users.ids)])
         result = groups.member_ids
         consenting = self.env['clio.reco.rating'].sudo().search(
             [('consent', '=', 'given')]).user_id
         result |= consenting
-        return result.filtered(lambda u: not u.reco_is_machine and u.active)
+        return result.filtered(
+            lambda u: u.active and not u.reco_is_machine and not u.reco_is_opted_out)

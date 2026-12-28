@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="reco_nav" name="Smakrådgivaren: flikar">
+        <ul class="nav nav-pills mb-3">
+            <li class="nav-item">
+                <a href="/my/reco" t-attf-class="nav-link #{'active' if active == 'advise' else ''}">Förslag</a>
+            </li>
+            <li class="nav-item">
+                <a href="/my/reco/rate" t-attf-class="nav-link #{'active' if active == 'rate' else ''}">Betygsätt</a>
+            </li>
+            <li class="nav-item">
+                <a href="/my/reco/profile" t-attf-class="nav-link #{'active' if active == 'profile' else ''}">Min profil</a>
+            </li>
+        </ul>
+    </template>
+
+    <template id="reco_privacy_link" name="Smakrådgivaren: länk till personuppgifter">
+        <p class="small mt-4"><a href="/my/reco/privacy">Så hanterar vi dina personuppgifter</a></p>
+    </template>
+
+    <template id="reco_saved" name="Smakrådgivaren: kvitto">
+        <div t-if="saved_count" class="alert alert-success" role="status">
+            <t t-if="saved_count == 1">Ett svar sparades.</t>
+            <t t-else=""><t t-out="saved_count"/> svar sparades.</t>
+        </div>
+        <div t-if="failed_count" class="alert alert-warning" role="alert">
+            <t t-out="failed_count"/> svar kunde inte sparas. "Inte läst" går inte att välja
+            på något du redan har betygsatt.
+        </div>
+    </template>
+
+    <template id="reco_answer_button" name="Smakrådgivaren: svarsknapp">
+        <input type="radio" class="btn-check" t-attf-name="answer_#{card_id}"
+               t-attf-id="answer_#{card_id}_#{value}" t-att-value="value"/>
+        <label t-attf-class="btn btn-sm #{style} me-1 mb-1" t-attf-for="answer_#{card_id}_#{value}"
+               t-out="label"/>
+    </template>
+
+    <template id="reco_score_buttons" name="Smakrådgivaren: betyg 1–5">
+        <fieldset>
+            <legend class="small mb-1">Betyg (1 = inte alls, 5 = fantastisk)</legend>
+            <t t-foreach="scores" t-as="score">
+                <t t-call="clio_reco_web.reco_answer_button">
+                    <t t-set="value" t-value="score"/>
+                    <t t-set="label" t-value="score"/>
+                    <t t-set="style" t-value="'btn-outline-primary px-3'"/>
+                </t>
+            </t>
+        </fieldset>
+    </template>
+
+    <template id="portal_rate" name="Smakrådgivaren: betygsätt">
+        <t t-call="portal.portal_layout">
+            <div class="mx-auto py-3" style="max-width: 40rem;">
+                <t t-call="clio_reco_web.reco_nav"><t t-set="active" t-value="'rate'"/></t>
+                <h2>Betygsätt</h2>
+                <ul t-if="has_films" class="nav nav-tabs mb-3">
+                    <li class="nav-item">
+                        <a href="/my/reco/rate?kind=book" t-attf-class="nav-link #{'active' if kind == 'book' else ''}">Böcker</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/my/reco/rate?kind=film" t-attf-class="nav-link #{'active' if kind == 'film' else ''}">Film och serier</a>
+                    </li>
+                </ul>
+
+                <t t-call="clio_reco_web.reco_saved"/>
+
+                <form action="/my/reco/rate" method="get" class="input-group mb-3" role="search">
+                    <input type="hidden" name="kind" t-att-value="kind"/>
+                    <input type="search" name="q" class="form-control" minlength="2" maxlength="60"
+                           placeholder="Sök titel eller författare" aria-label="Sök titel eller författare"
+                           t-att-value="search"/>
+                    <button type="submit" class="btn btn-outline-primary">Sök</button>
+                </form>
+                <p t-if="search">
+                    <a t-attf-href="/my/reco/rate?kind=#{kind}">Tillbaka till kön</a>
+                </p>
+
+                <div t-if="not cards" class="alert alert-info" role="status">
+                    <t t-if="search">Inga träffar.</t>
+                    <t t-else="">Det finns inget att betygsätta just nu. Sök efter något du har läst.</t>
+                </div>
+                <form t-else="" action="/my/reco/rate/save" method="post">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input type="hidden" name="kind" t-att-value="kind"/>
+                    <input type="hidden" name="q" t-att-value="search"/>
+                    <input type="hidden" name="skip" t-att-value="skip"/>
+                    <input type="hidden" name="shown" t-att-value="shown"/>
+                    <div t-foreach="cards" t-as="card" class="card mb-3 o_reco_rate">
+                        <div class="card-body">
+                            <h5 class="card-title mb-0" t-out="card['title']"/>
+                            <div class="text-muted" t-out="card['author']"/>
+                            <div t-if="card['score']" class="small fw-bold">
+                                Ditt betyg: <t t-out="card['score']"/>
+                            </div>
+                            <div t-elif="card['is_read']" class="small">Står som läst</div>
+                            <div class="mt-2">
+                                <t t-set="card_id" t-value="card['id']"/>
+                                <t t-call="clio_reco_web.reco_score_buttons"/>
+                                <t t-if="card['can_wish']">
+                                    <t t-call="clio_reco_web.reco_answer_button">
+                                        <t t-set="value" t-value="'wish'"/>
+                                        <t t-set="label">Vill läsa</t>
+                                        <t t-set="style" t-value="'btn-outline-success'"/>
+                                    </t>
+                                </t>
+                                <t t-if="not card['score']">
+                                    <t t-call="clio_reco_web.reco_answer_button">
+                                        <t t-set="value" t-value="'not_read'"/>
+                                        <t t-set="label">Inte läst</t>
+                                        <t t-set="style" t-value="'btn-outline-secondary'"/>
+                                    </t>
+                                </t>
+                                <t t-call="clio_reco_web.reco_answer_button">
+                                    <t t-set="value" t-value="'skip'"/>
+                                    <t t-set="label">Hoppa över</t>
+                                    <t t-set="style" t-value="'btn-outline-secondary'"/>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <t t-if="search">Spara</t>
+                        <t t-else="">Spara och visa nästa</t>
+                    </button>
+                </form>
+                <t t-call="clio_reco_web.reco_privacy_link"/>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_profile" name="Smakrådgivaren: min profil">
+        <t t-call="portal.portal_layout">
+            <div class="mx-auto py-3" style="max-width: 40rem;">
+                <t t-call="clio_reco_web.reco_nav"><t t-set="active" t-value="'profile'"/></t>
+                <h2>Min profil</h2>
+
+                <div t-if="is_settings_saved" class="alert alert-success" role="status">Dina val är sparade.</div>
+                <t t-call="clio_reco_web.reco_saved"/>
+
+                <form action="/my/reco/profile" method="post" class="mb-4">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" name="share" id="share" value="1"
+                               t-att-checked="not user.reco_is_opted_out or None"/>
+                        <label class="form-check-label" for="share">
+                            Mina betyg och läsningar får användas i förslag till mina smakgrupper
+                        </label>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" name="show_twin" id="show_twin" value="1"
+                               t-att-checked="user.reco_show_as_twin or None"/>
+                        <label class="form-check-label" for="show_twin">
+                            Visa mitt namn som smaktvilling
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Spara mina val</button>
+                </form>
+
+                <h4>Mina betyg (<t t-out="rating_total"/>)</h4>
+                <p t-if="not ratings">Du har inte satt några betyg än.</p>
+                <form t-foreach="ratings" t-as="row" action="/my/reco/rate/save" method="post"
+                      class="border-bottom py-2 o_reco_own">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input type="hidden" name="back" value="profile"/>
+                    <input type="hidden" name="page" t-att-value="page"/>
+                    <input type="hidden" name="shown" t-att-value="row['work_id']"/>
+                    <div class="fw-bold" t-out="row['title']"/>
+                    <div class="text-muted small" t-out="row['author']"/>
+                    <div class="small">
+                        Ditt betyg: <t t-out="row['score']"/>
+                        <t t-if="row['note']"> (<t t-out="row['note']"/>)</t>
+                    </div>
+                    <details>
+                        <summary class="small">Ändra</summary>
+                        <t t-set="card_id" t-value="row['work_id']"/>
+                        <t t-call="clio_reco_web.reco_score_buttons"/>
+                        <button type="submit" class="btn btn-sm btn-primary">Spara</button>
+                    </details>
+                </form>
+                <nav t-if="page_count > 1" class="d-flex justify-content-between mt-3" aria-label="Sidor">
+                    <span>
+                        <a t-if="page > 1" t-attf-href="/my/reco/profile?page=#{page - 1}">Föregående</a>
+                    </span>
+                    <span>Sida <t t-out="page"/> av <t t-out="page_count"/></span>
+                    <span>
+                        <a t-if="page &lt; page_count" t-attf-href="/my/reco/profile?page=#{page + 1}">Nästa</a>
+                    </span>
+                </nav>
+                <t t-call="clio_reco_web.reco_privacy_link"/>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_privacy" name="Smakrådgivaren: personuppgifter">
+        <t t-call="portal.portal_layout">
+            <div class="mx-auto py-3" style="max-width: 40rem;">
+                <!-- Sidan är publik: flikarna kräver inloggning. -->
+                <t t-if="not request.env.user._is_public()" t-call="clio_reco_web.reco_nav">
+                    <t t-set="active" t-value="'privacy'"/>
+                </t>
+                <h2>Personuppgifter i Smakrådgivaren</h2>
+                <p><strong>Ansvarig:</strong> Arvas International AB. Frågor:
+                    <a href="mailto:fredrik@arvas.se">fredrik@arvas.se</a>.</p>
+                <p><strong>Vad vi sparar:</strong> namn, e-post, betyg, läsningar, "vill läsa",
+                    "inte läst" och vem som har fyllt i uppgiften.</p>
+                <p><strong>Varifrån:</strong> det du själv anger, det en administratör fyller i åt
+                    dig och import, till exempel från Goodreads.</p>
+                <p><strong>Vem ser vad:</strong> du ser dina egna uppgifter. Administratörer kan se
+                    läsningar och fylla i betyg åt dig. Personer i din smakgrupp får förslag som
+                    bygger på gruppens smak. Ditt namn visas bara om du har valt det.</p>
+                <p><strong>Delning:</strong> vi säljer inte dina uppgifter och lämnar inte ut dem
+                    till andra för deras egna ändamål.</p>
+                <p><strong>AI:</strong> motiveringen till ett förslag skrivs av en AI-tjänst hos
+                    Anthropic. Den får titel, författare, genre och sammanräknade siffror, aldrig
+                    namn eller e-post.</p>
+                <p><strong>Teknik:</strong> tjänsten körs på vår egen server och nås via Cloudflare.
+                    E-post med inloggningslänkar går via vår
+                    e-postleverantör Misshosting.</p>
+                <p><strong>Dina val:</strong> du kan ändra dina betyg, stänga av att dina betyg och
+                    läsningar används i förslag till andra, och be att få uppgifter rättade eller
+                    raderade. Valen finns under <a href="/my/reco/profile">Min profil</a>.</p>
+            </div>
+        </t>
+    </template>
+
+</odoo>
