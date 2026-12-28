@@ -1,6 +1,6 @@
 {
     "name": "GSF Stämma",
-    "version": "19.0.1.1.0",
+    "version": "19.0.1.2.0",
     "category": "Extra Tools",
     "summary": "Fullmakter och röstlängd för föreningsstämman.",
     "author": "Fredrik Arvas / Arvas International AB",

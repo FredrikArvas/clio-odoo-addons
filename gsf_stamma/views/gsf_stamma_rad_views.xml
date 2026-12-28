@@ -8,6 +8,7 @@
                 <field name="stamma_id"/>
                 <field name="medlem_id"/>
                 <field name="andelstal" sum="Summa"/>
+                <field name="fullmakt_ombud_id"/>
                 <field name="narvaro"/>
                 <field name="sparrad"/>
             </list>
@@ -31,6 +32,8 @@
                         <group>
                             <field name="narvaro"/>
                             <field name="sparrad"/>
+                            <field name="fullmakt_ombud_id"/>
+                            <field name="fullmakt_id" readonly="1"/>
                             <field name="rostetal_huvud"/>
                             <field name="rostetal_andel"/>
                         </group>

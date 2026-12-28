@@ -11,6 +11,7 @@
                 <field name="stamma_id"/>
                 <field name="date_issued"/>
                 <field name="state"/>
+                <field name="granskning_orsak" optional="show"/>
             </list>
         </field>
     </record>
@@ -21,13 +22,24 @@
         <field name="arch" type="xml">
             <form>
                 <header>
+                    <button name="action_godkann" type="object" class="btn-primary" string="Godkänn"
+                            invisible="state != 'granskas'"/>
+                    <button name="action_aterkalla" type="object" string="Återkalla"
+                            invisible="not id or state == 'aterkallad'"
+                            confirm="Återkalla fullmakten? Filerna sparas."/>
                     <field name="state" widget="statusbar" options="{'clickable': '1'}"/>
                 </header>
                 <sheet>
+                    <field name="medlem_partner_ids" invisible="1"/>
+                    <div class="alert alert-warning" role="alert" invisible="not saknad_ids">
+                        Underskrift saknas från:
+                        <field name="saknad_ids" widget="many2many_tags" readonly="1" class="d-inline"/>
+                    </div>
                     <group>
                         <group>
                             <field name="medlem_id"/>
-                            <field name="signer_ids" widget="many2many_tags"/>
+                            <field name="signer_ids" widget="many2many_tags"
+                                   domain="[('id', 'in', medlem_partner_ids)]"/>
                             <field name="ombud_id"/>
                         </group>
                         <group>
@@ -35,7 +47,8 @@
                             <field name="stamma_id" required="typ == 'engang'"/>
                             <field name="date_issued"/>
                             <field name="date_until"/>
-                            <field name="date_revoked"/>
+                            <field name="date_revoked" readonly="1"/>
+                            <field name="granskning_orsak" readonly="1" invisible="not granskning_orsak"/>
                         </group>
                     </group>
                     <group string="Skannade dokument">

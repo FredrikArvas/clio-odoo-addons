@@ -16,6 +16,13 @@ class GsfMedlem(models.Model):
     active = fields.Boolean(string="Aktiv", default=True, tracking=True)
     andelstal = fields.Float(string="Andelstal", digits=(10, 4), compute="_compute_andelstal", store=True)
 
+    def write(self, vals):
+        avslutas = self.filtered("active") if "active" in vals and not vals["active"] else self.browse()
+        res = super().write(vals)
+        if avslutas:
+            self.env["gsf.fullmakt"].search([("medlem_id", "in", avslutas.ids)])._flagga_agarbyte()
+        return res
+
     @api.depends("property_ids.code", "property_ids.name", "partner_ids.name")
     def _compute_name(self):
         for rec in self:

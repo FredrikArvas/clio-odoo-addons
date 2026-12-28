@@ -58,6 +58,26 @@ class GsfStamma(models.Model):
                 # Annars kunde en ny start skriva över röstlängden under pågående stämma.
                 raise UserError("Närvaro är registrerad, stämman kan inte gå tillbaka till Förberedelse.")
 
+    def _fullmakter(self):
+        """{medlem-id: fullmakterna som gäller på stämman}. Engångs går före stående."""
+        self.ensure_one()
+        hittade = self.env["gsf.fullmakt"].search([
+            ("state", "!=", "aterkallad"),
+            "|", "&", ("typ", "=", "engang"), ("stamma_id", "=", self.id),
+            "&", ("typ", "=", "staende"), ("date_issued", "<=", self.date),
+            "|", ("date_until", "=", False), ("date_until", ">=", self.date),
+        ])
+        galler = {}
+        for fm in hittade.sorted(lambda f: (f.typ != "engang", f.id)):
+            if fm.typ == "engang" and fm.date_until and fm.date_until < self.date:
+                continue
+            tidigare = galler.get(fm.medlem_id.id)
+            if not tidigare:
+                galler[fm.medlem_id.id] = fm
+            elif tidigare[0].typ == fm.typ:
+                galler[fm.medlem_id.id] = tidigare | fm
+        return galler
+
     def action_skapa_rostlangd(self):
         for rec in self:
             if rec.state != "forberedelse":

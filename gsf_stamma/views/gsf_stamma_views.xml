@@ -41,6 +41,7 @@
                                     <field name="medlem_id" readonly="1"/>
                                     <field name="partner_ids" widget="many2many_tags" readonly="1" optional="show"/>
                                     <field name="andelstal" sum="Summa" readonly="1"/>
+                                    <field name="fullmakt_ombud_id"/>
                                     <field name="narvaro"/>
                                     <field name="sparrad"/>
                                 </list>

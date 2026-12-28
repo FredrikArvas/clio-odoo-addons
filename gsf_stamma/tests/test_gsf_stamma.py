@@ -156,3 +156,104 @@ class TestGsfStamma(TransactionCase):
             self.stamma.write({"state": "forberedelse"})
         with self.assertRaises(UserError):
             self.stamma.unlink()
+
+    def _fm(self, **extra):
+        vals = self._fullmakt_vals(signer_ids=[(6, 0, self.agare.ids)])
+        vals.update(extra)
+        return self.env["gsf.fullmakt"].with_user(self.funk).create(vals)
+
+    def _annan_medlem(self):
+        agare = self.env["res.partner"].create({"name": "Test Granne"})
+        fastighet = self.env["property.property"].create({"name": "TEST 2:1", "code": "TEST 2:1"})
+        return self.env["gsf.medlem"].create(
+            {"property_ids": [(6, 0, fastighet.ids)], "partner_ids": [(6, 0, agare.ids)]}
+        ), agare
+
+    def test_andra_uppdraget_for_samma_ombud_stoppas(self):
+        medlem, agare = self._annan_medlem()
+        self._fm()
+        with self.assertRaises(ValidationError):
+            self._fm(medlem_id=medlem.id, signer_ids=[(6, 0, agare.ids)])
+        with self.assertRaises(ValidationError):
+            self._fm(medlem_id=medlem.id, typ="staende", stamma_id=False, date_issued="2026-07-01")
+        self.stamma.max_fullmakter = 2
+        self._fm(medlem_id=medlem.id, signer_ids=[(6, 0, agare.ids)])
+
+    def test_ombud_for_egen_medlem_raknas_inte(self):
+        medlem, agare = self._annan_medlem()
+        self._fm(ombud_id=agare.id)
+        self._fm(medlem_id=medlem.id, ombud_id=agare.id, signer_ids=[(6, 0, [])])
+
+    def test_ett_ombud_per_medlem(self):
+        forsta = self._fm()
+        annat = self.env["res.partner"].create({"name": "Test Ombud 2"})
+        with self.assertRaises(ValidationError):
+            self._fm(ombud_id=annat.id)
+        forsta.action_aterkalla()
+        self._fm(ombud_id=annat.id)
+
+    def test_engang_gar_fore_staende(self):
+        staende = self._fm(typ="staende", stamma_id=False, date_issued="2026-07-01")
+        annat = self.env["res.partner"].create({"name": "Test Ombud 2"})
+        engang = self._fm(ombud_id=annat.id)
+        self.assertEqual(self.stamma._fullmakter()[self.medlem.id], engang)
+        engang.action_aterkalla()
+        self.assertEqual(self.stamma._fullmakter()[self.medlem.id], staende)
+
+    def test_saknad_underskrift(self):
+        make = self.env["res.partner"].create({"name": "Test Make"})
+        self.medlem.partner_ids = [(4, make.id)]
+        forsta = self._fm()
+        self.assertEqual((forsta.state, forsta.granskning_orsak), ("granskas", "underskrift"))
+        self.assertEqual(forsta.saknad_ids, make)
+        andra = self._fm(signer_ids=[(6, 0, make.ids)])
+        self.assertEqual((forsta.state, andra.state), ("aktiv", "aktiv"))
+        andra.action_aterkalla()
+        self.assertEqual(forsta.state, "granskas")
+        forsta.action_godkann()
+        self.assertEqual(forsta.state, "aktiv")
+
+    def test_narvaro_genom_ombud(self):
+        self.stamma.write({"state": "pagar"})
+        rad = self._rad(self.medlem).with_user(self.funk)
+        with self.assertRaises(ValidationError):
+            rad.write({"narvaro": "ombud"})
+        fm = self._fm()
+        self.assertEqual(rad.fullmakt_ombud_id, self.ombud)
+        rad.write({"narvaro": "ombud"})
+        self.assertEqual(rad.fullmakt_id, fm)
+        rad.write({"narvaro": "sjalv"})
+        self.assertFalse(rad.fullmakt_id)
+        self.assertEqual(fm.state, "aktiv")
+
+    def test_aterkallelse_sparar_historik(self):
+        fil = self.env["ir.attachment"].with_user(self.funk).create({
+            "name": "f.pdf", "datas": base64.b64encode(b"%PDF-1.4"), "res_model": "gsf.fullmakt", "res_id": 0,
+        })
+        fm = self._fm(attachment_ids=[(6, 0, fil.ids)])
+        self.stamma.write({"state": "pagar"})
+        rad = self._rad(self.medlem)
+        rad.write({"narvaro": "ombud"})
+        fm.action_aterkalla()
+        self.assertTrue(fm.date_revoked)
+        self.assertEqual(fm.attachment_ids, fil)
+        self.assertTrue(fil.exists())
+        self.assertEqual(rad.narvaro, "franvarande")
+        self.assertFalse(rad.fullmakt_id)
+
+    def test_stangd_stamma_behaller_narvaron(self):
+        fm = self._fm()
+        self.stamma.write({"state": "pagar"})
+        rad = self._rad(self.medlem)
+        rad.write({"narvaro": "ombud"})
+        self.stamma.write({"state": "stangd"})
+        fm.action_aterkalla()
+        self.assertEqual((rad.narvaro, rad.fullmakt_id), ("ombud", fm))
+
+    def test_agarbyte_flaggar_staende(self):
+        fm = self._fm(typ="staende", stamma_id=False, date_issued="2026-07-01")
+        ny = self._agarbyte()
+        self.assertEqual((fm.state, fm.granskning_orsak), ("granskas", "agarbyte"))
+        # Den gamla får inte spärra ombudet för de nya ägarna.
+        self._fm(medlem_id=ny.id, typ="staende", stamma_id=False, date_issued="2027-05-02",
+                 signer_ids=[(6, 0, ny.partner_ids.ids)])
