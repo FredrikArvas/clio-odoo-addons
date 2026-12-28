@@ -22,8 +22,10 @@
         <field name="arch" type="xml">
             <form string="Person">
                 <header>
-                    <button name="action_food_confirm" type="object" string="Bekräftat i dag"
-                            class="btn-primary"/>
+                    <button name="action_food_guide" type="object" string="Registrera preferenser"
+                            class="btn-primary" groups="clio_food.group_clio_food_user"
+                            invisible="not id or not food_is_visible"/>
+                    <button name="action_food_confirm" type="object" string="Bekräftat i dag"/>
                     <button name="action_food_portal_preview" type="object" string="Portal"
                             icon="fa-external-link" groups="base.group_system" invisible="not id"/>
                     <button name="action_food_clear" type="object" string="Ta bort matuppgifter"

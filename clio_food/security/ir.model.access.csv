@@ -9,3 +9,5 @@ access_clio_food_circle_user,clio.food.circle user,model_clio_food_circle,group_
 access_clio_food_circle_manager,clio.food.circle manager,model_clio_food_circle,group_clio_food_manager,1,1,1,1
 access_clio_food_membership_user,clio.food.membership user,model_clio_food_membership,group_clio_food_user,1,1,1,1
 access_clio_food_membership_manager,clio.food.membership manager,model_clio_food_membership,group_clio_food_manager,1,1,1,1
+access_clio_food_guide_user,clio.food.guide user,model_clio_food_guide,group_clio_food_user,1,1,1,1
+access_clio_food_guide_line_user,clio.food.guide.line user,model_clio_food_guide_line,group_clio_food_user,1,1,1,1

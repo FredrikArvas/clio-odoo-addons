@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- En nivå i trädet i taget. Vanlig sida, inte dialog: knapparna laddar om posten. -->
+    <record id="view_clio_food_guide_form" model="ir.ui.view">
+        <field name="name">clio.food.guide.form</field>
+        <field name="model">clio.food.guide</field>
+        <field name="arch" type="xml">
+            <form string="Registrera preferenser" class="o_food_guide"
+                  create="0" delete="0" duplicate="0">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="partner_id" options="{'no_open': True}"/>
+                            <field name="source" widget="radio"/>
+                        </group>
+                        <group>
+                            <field name="node_id" invisible="not node_id" options="{'no_open': True}"/>
+                        </group>
+                    </group>
+                    <field name="next_node_id" invisible="1"/>
+                    <div class="alert alert-info" role="alert" invisible="source">
+                        Välj först var uppgifterna kommer från. Sedan sparas varje klick direkt.
+                    </div>
+                    <div class="mb-2" invisible="not node_id">
+                        <button name="action_up" type="object" string="Upp" icon="fa-arrow-up"
+                                class="btn-secondary me-2"/>
+                        <button name="action_next" type="object" string="Nästa grupp"
+                                icon="fa-arrow-right" class="btn-secondary"
+                                invisible="not next_node_id"/>
+                    </div>
+                    <field name="line_ids" nolabel="1">
+                        <kanban create="0" delete="0" can_open="0">
+                            <field name="own"/>
+                            <field name="is_excluded"/>
+                            <field name="can_open"/>
+                            <field name="choice_count"/>
+                            <field name="question"/>
+                            <templates>
+                                <t t-name="card">
+                                    <div class="d-flex flex-wrap align-items-center gap-1">
+                                        <field name="name" class="fw-bold me-auto"/>
+                                        <div class="d-flex flex-wrap gap-1 o_food_levels">
+                                            <button name="action_set" type="object" string="Gillar"
+                                                    class="btn btn-sm btn-success"
+                                                    context="{'food_level': 'like'}"
+                                                    invisible="not parent.source or own != 'like' or (is_excluded and own != 'like')"/>
+                                            <button name="action_set" type="object" string="Gillar"
+                                                    class="btn btn-sm btn-outline-success"
+                                                    context="{'food_level': 'like'}"
+                                                    invisible="not parent.source or own == 'like' or (is_excluded and own != 'like')"/>
+                                            <button name="action_set" type="object" string="Ogillar"
+                                                    class="btn btn-sm btn-warning"
+                                                    context="{'food_level': 'dislike'}"
+                                                    invisible="not parent.source or own != 'dislike' or (is_excluded and own != 'dislike')"/>
+                                            <button name="action_set" type="object" string="Ogillar"
+                                                    class="btn btn-sm btn-outline-warning"
+                                                    context="{'food_level': 'dislike'}"
+                                                    invisible="not parent.source or own == 'dislike' or (is_excluded and own != 'dislike')"/>
+                                            <button name="action_set" type="object" string="Äter inte"
+                                                    class="btn btn-sm btn-danger"
+                                                    context="{'food_level': 'avoid'}"
+                                                    invisible="not parent.source or own != 'avoid'"/>
+                                            <button name="action_set" type="object" string="Äter inte"
+                                                    class="btn btn-sm btn-outline-danger"
+                                                    context="{'food_level': 'avoid'}"
+                                                    invisible="not parent.source or own == 'avoid'"/>
+                                            <button name="action_set" type="object" string="Allergi"
+                                                    class="btn btn-sm btn-danger"
+                                                    context="{'food_level': 'allergy'}"
+                                                    invisible="not parent.source or own != 'allergy'"/>
+                                            <button name="action_set" type="object" string="Allergi"
+                                                    class="btn btn-sm btn-outline-danger"
+                                                    context="{'food_level': 'allergy'}"
+                                                    invisible="not parent.source or own == 'allergy'"/>
+                                            <button name="action_set" type="object" string="Intolerans"
+                                                    class="btn btn-sm btn-danger"
+                                                    context="{'food_level': 'intolerance'}"
+                                                    invisible="not parent.source or own != 'intolerance'"/>
+                                            <button name="action_set" type="object" string="Intolerans"
+                                                    class="btn btn-sm btn-outline-danger"
+                                                    context="{'food_level': 'intolerance'}"
+                                                    invisible="not parent.source or own == 'intolerance'"/>
+                                            <button name="action_set" type="object" string="Tål"
+                                                    class="btn btn-sm btn-primary"
+                                                    context="{'food_level': 'ok'}"
+                                                    invisible="not parent.source or own != 'ok' or (not is_excluded and own != 'ok')"/>
+                                            <button name="action_set" type="object" string="Tål"
+                                                    class="btn btn-sm btn-outline-primary"
+                                                    context="{'food_level': 'ok'}"
+                                                    invisible="not parent.source or own == 'ok' or (not is_excluded and own != 'ok')"/>
+                                        </div>
+                                    </div>
+                                    <field name="inherited" class="small text-muted"/>
+                                    <field name="note" class="small text-muted"/>
+                                    <div class="small" t-if="record.choice_count.raw_value">
+                                        <field name="choice_count"/> val i familjen
+                                    </div>
+                                    <div class="alert alert-warning py-2 my-1" role="alert"
+                                         t-if="record.question.raw_value">
+                                        <field name="question"/>
+                                        <div class="mt-2">
+                                            <button name="action_confirm" type="object" string="Ja"
+                                                    class="btn btn-sm btn-danger me-2"/>
+                                            <button name="action_cancel" type="object" string="Nej"
+                                                    class="btn btn-sm btn-secondary"/>
+                                        </div>
+                                    </div>
+                                    <div t-if="record.can_open.raw_value">
+                                        <button name="action_open" type="object" string="Öppna"
+                                                class="btn btn-sm btn-link p-0 stretched-link"/>
+                                    </div>
+                                </t>
+                            </templates>
+                        </kanban>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+</odoo>

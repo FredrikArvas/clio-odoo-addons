@@ -5,7 +5,7 @@ Allergier och matpreferenser på `res.partner`, med födoämnesträd och gästli
 och verksamhetsbeskrivningen `CLIO.md` (båda i Dropbox
 `Clio-projekt/Clio-Reco/`). NCC: #reco.
 
-Version 19.0.1.9.0 i repot.
+Version 19.0.1.10.0 i repot.
 
 ## Struktur
 
@@ -20,6 +20,7 @@ Version 19.0.1.9.0 i repot.
 | Personlista (Mat → Personer) | `views/clio_food_person_views.xml` |
 | Portal `/my/food` (egen lista) | `controllers/portal.py`, `views/portal_templates.xml` |
 | Klickbart träd (val, arv, mildring kräver ja) | `models/clio_food_item_prefs.py`, `views/portal_tree_templates.xml`, `static/src/js/food_tree.js` |
+| Guiden "Registrera preferenser" (backoffice) | `wizard/clio_food_guide.py`, `views/clio_food_guide_views.xml` |
 | Arvsregeln (ren Python) | `lib/resolve.py` |
 | Sällskap och medlemskap | `models/clio_food_circle.py`, `security/clio_food_rules.xml` |
 
@@ -32,6 +33,20 @@ Oljor och Frukt och bär fanns redan och matchar som förut.
 Flytten av en befintlig databas styrs av `lib/tree.py` och
 `models/clio_food_item_tree.py`. Ett födoämne får aldrig byta förälder utan att
 ärvda regler blir egna rader (`_move_keeping_rules`).
+
+## Guiden i backoffice (19.0.1.10.0)
+
+En nivå i trädet i taget, från knappen på personen. Den visar och anropar
+`_tree_for` och `_set_level`, och avgör inga regler själv.
+
+- Vanlig sida (`target=current`), inte dialog: knapparna i kortlistan sparar och
+  laddar om posten, och rullningsläget ligger kvar.
+- Källan väljs en gång och saknar förval. "Personen själv" går inte att välja.
+- Kräver att man ser hela listan (`_check_food_visible`). Annars syns inte en ärvd
+  allergi, och Gillar skulle släppas igenom.
+- Mildringsfrågan säger till när raden har källan "Personen själv". Det är också
+  förvalet för rader som skrivs in direkt i listan.
+- Guiden bekräftar inte listan.
 
 ## Regler som inte får brytas
 

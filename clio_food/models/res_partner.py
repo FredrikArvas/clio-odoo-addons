@@ -44,6 +44,11 @@ class ResPartner(models.Model):
         return {'type': 'ir.actions.act_url', 'target': 'new',
                 'url': f'/my/preview/{self.id}/food'}
 
+    def action_food_guide(self):
+        """Registrera preferenser nivå för nivå."""
+        self.ensure_one()
+        return self.env['clio.food.guide']._open(self)
+
     def action_food_confirm(self):
         self._check_food_visible()
         self.write({'food_confirmed_date': fields.Date.context_today(self)})

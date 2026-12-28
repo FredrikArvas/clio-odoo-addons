@@ -1,0 +1,20 @@
+// Guidens kort ligger i en spalt, ett födoämne per rad.
+.o_food_guide .o_kanban_renderer {
+    flex-direction: column;
+
+    .o_kanban_record {
+        width: 100%;
+        flex: 0 0 auto;
+    }
+
+    // "Öppna" täcker hela kortet (stretched-link). Nivåknapparna och frågan ligger ovanpå.
+    .o_food_levels,
+    .o_kanban_record .alert {
+        position: relative;
+        z-index: 2;
+    }
+
+    .o_kanban_ghost {
+        display: none;
+    }
+}
