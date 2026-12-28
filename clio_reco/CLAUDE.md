@@ -117,6 +117,21 @@ Författare hämtas från Libris på ISBN (`lib/libris.py`, bara numret skickas)
 - Kund-ID sparas på personkopplingen; en fil från ett annat konto avvisas.
 - `_import_file(user, content, dry_run)` är tänkt att återanvändas av portalen.
 
+### Arbetsgång
+1. Förhandsvisa. Okända ISBN ställs i kö; uppslagen tar ungefär en sekund vardera eller mindre.
+2. Förhandsvisa igen när raden om ISBN-uppslag är borta, sedan Importera.
+3. Lös **Oklara träffar** en i taget. Jämför titel och båda författarna.
+4. Kör samma fil en sista gång, så sparas ISBN för de lösta raderna.
+
+### Kända begränsningar (första skarpa importen 2026-12-28)
+- Matchningen föreslår för lätt andra delar i en serie ("… och ufo-mysteriet") och samma titel av
+  annan författare. Felkopplade rader kräver rättning i `odoo shell`: kön har ingen ångra-knapp.
+- En import efter en felkoppling sparar källbokens ISBN på fel verk. Rätta före nästa import.
+- Böcker som Libris saknar väntar. Vid första importen fylldes författaren i för hand i
+  `clio.reco.isbn` (från Storytels öppna sökning); modellen har ingen vy.
+- Flera författare ska skrivas med `&`: ett ensamt kommatecken tolkas som "Efternamn, Förnamn".
+- Personuppgiftstexten nämner inte Libris än.
+
 ## Konfiguration (Systemparametrar, prefix `clio_reco.`)
 
 `min_overlap`, `shrinkage`, `pearson_weight`, `min_twin_likes`, `genre_penalty`,
