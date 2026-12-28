@@ -1,6 +1,6 @@
 {
     'name': 'Mediarådgivaren — Webbplats',
-    'version': '19.0.1.0.2',
+    'version': '19.0.1.1.0',
     'summary': 'Publik startsida, meny och sidfot för mediarådgivaren',
     'author': 'Arvas International AB',
     'website': 'https://github.com/FredrikArvas/clio-odoo-addons/tree/19.0/odoo_mediaradgivaren_web',
