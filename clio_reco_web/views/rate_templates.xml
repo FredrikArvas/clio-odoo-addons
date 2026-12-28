@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <template id="reco_nav" name="Smakrådgivaren: flikar">
+    <template id="reco_nav" name="Mediarådgivaren: flikar">
         <ul class="nav nav-pills mb-3">
             <li class="nav-item">
                 <a href="/my/reco" t-attf-class="nav-link #{'active' if active == 'advise' else ''}">Förslag</a>
@@ -15,11 +15,11 @@
         </ul>
     </template>
 
-    <template id="reco_privacy_link" name="Smakrådgivaren: länk till personuppgifter">
+    <template id="reco_privacy_link" name="Mediarådgivaren: länk till personuppgifter">
         <p class="small mt-4"><a href="/my/reco/privacy">Så hanterar vi dina personuppgifter</a></p>
     </template>
 
-    <template id="reco_saved" name="Smakrådgivaren: kvitto">
+    <template id="reco_saved" name="Mediarådgivaren: kvitto">
         <div t-if="saved_count" class="alert alert-success" role="status">
             <t t-if="saved_count == 1">Ett svar sparades.</t>
             <t t-else=""><t t-out="saved_count"/> svar sparades.</t>
@@ -30,14 +30,14 @@
         </div>
     </template>
 
-    <template id="reco_answer_button" name="Smakrådgivaren: svarsknapp">
+    <template id="reco_answer_button" name="Mediarådgivaren: svarsknapp">
         <input type="radio" class="btn-check" t-attf-name="answer_#{card_id}"
                t-attf-id="answer_#{card_id}_#{value}" t-att-value="value"/>
         <label t-attf-class="btn btn-sm #{style} me-1 mb-1" t-attf-for="answer_#{card_id}_#{value}"
                t-out="label"/>
     </template>
 
-    <template id="reco_score_buttons" name="Smakrådgivaren: betyg 1–5">
+    <template id="reco_score_buttons" name="Mediarådgivaren: betyg 1–5">
         <fieldset>
             <legend class="small mb-1">Betyg (1 = inte alls, 5 = fantastisk)</legend>
             <t t-foreach="scores" t-as="score">
@@ -50,7 +50,7 @@
         </fieldset>
     </template>
 
-    <template id="portal_rate" name="Smakrådgivaren: betygsätt">
+    <template id="portal_rate" name="Mediarådgivaren: betygsätt">
         <t t-call="portal.portal_layout">
             <div class="mx-auto py-3" style="max-width: 40rem;">
                 <t t-call="clio_reco_web.reco_nav"><t t-set="active" t-value="'rate'"/></t>
@@ -130,7 +130,7 @@
         </t>
     </template>
 
-    <template id="portal_profile" name="Smakrådgivaren: min profil">
+    <template id="portal_profile" name="Mediarådgivaren: min profil">
         <t t-call="portal.portal_layout">
             <div class="mx-auto py-3" style="max-width: 40rem;">
                 <t t-call="clio_reco_web.reco_nav"><t t-set="active" t-value="'profile'"/></t>
@@ -193,14 +193,14 @@
         </t>
     </template>
 
-    <template id="portal_privacy" name="Smakrådgivaren: personuppgifter">
+    <template id="portal_privacy" name="Mediarådgivaren: personuppgifter">
         <t t-call="portal.portal_layout">
             <div class="mx-auto py-3" style="max-width: 40rem;">
                 <!-- Sidan är publik: flikarna kräver inloggning. -->
                 <t t-if="not request.env.user._is_public()" t-call="clio_reco_web.reco_nav">
                     <t t-set="active" t-value="'privacy'"/>
                 </t>
-                <h2>Personuppgifter i Smakrådgivaren</h2>
+                <h2>Personuppgifter i Mediarådgivaren</h2>
                 <p><strong>Ansvarig:</strong> Arvas International AB. Frågor:
                     <a href="mailto:fredrik@arvas.se">fredrik@arvas.se</a>.</p>
                 <p><strong>Vad vi sparar:</strong> namn, e-post, betyg, läsningar, "vill läsa",
@@ -218,6 +218,11 @@
                 <p><strong>Teknik:</strong> tjänsten körs på vår egen server och nås via Cloudflare.
                     E-post med inloggningslänkar går via vår
                     e-postleverantör Misshosting.</p>
+                <p><strong>Stöd i lagen:</strong> uppgifterna behövs för tjänsten du har bett om.</p>
+                <p><strong>Hur länge:</strong> så länge du är med. När du ber oss radera tas
+                    uppgifterna bort; i säkerhetskopior kan de finnas kvar en tid.</p>
+                <p><strong>Klagomål:</strong> är du inte nöjd kan du klaga hos
+                    Integritetsskyddsmyndigheten, imy.se.</p>
                 <p><strong>Dina val:</strong> du kan ändra dina betyg, stänga av att dina betyg och
                     läsningar används i förslag till andra, och be att få uppgifter rättade eller
                     raderade. Valen finns under <a href="/my/reco/profile">Min profil</a>.</p>

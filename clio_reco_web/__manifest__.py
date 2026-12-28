@@ -1,7 +1,7 @@
 {
     'name': 'Clio Reco — Portal',
-    'version': '19.0.1.4.0',
-    'summary': 'Smakrådgivaren i portalen: förslag på nästa bok, betygsättning och egna uppgifter',
+    'version': '19.0.1.5.0',
+    'summary': 'Mediarådgivaren i portalen: förslag på nästa bok, betygsättning och egna uppgifter',
     'author': 'Arvas International AB',
     'website': 'https://github.com/FredrikArvas/clio-odoo-addons/tree/19.0/clio_reco_web',
     'license': 'AGPL-3',

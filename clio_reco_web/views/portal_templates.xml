@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <template id="portal_my_home_reco" name="Smakrådgivaren på /my"
+    <template id="portal_my_home_reco" name="Mediarådgivaren på /my"
               inherit_id="portal.portal_my_home" priority="30">
         <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
             <t t-set="portal_client_category_enable" t-value="True"/>
@@ -24,7 +24,7 @@
         </xpath>
     </template>
 
-    <template id="portal_reco" name="Smakrådgivaren">
+    <template id="portal_reco" name="Mediarådgivaren">
         <t t-call="portal.portal_layout">
             <div class="mx-auto py-3" style="max-width: 40rem;">
                 <t t-call="clio_reco_web.reco_nav"><t t-set="active" t-value="'advise'"/></t>

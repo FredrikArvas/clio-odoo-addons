@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Ärver Odoos egen startsida: modulens innehåll vinner vid varje uppgradering. -->
+    <template id="homepage" inherit_id="website.homepage" name="Matrådgivaren — Start" priority="30">
+        <xpath expr="//div[@id='wrap']" position="replace">
+            <div id="wrap">
+                <section class="sr-intro py-5">
+                    <div class="container text-center">
+                        <h1>Matrådgivaren</h1>
+                        <p class="lead mx-auto sr-lead">Så att den som lagar maten vet vad alla tål och tycker om, utan att behöva fråga varje gång.</p>
+                        <a href="/my" class="btn btn-primary btn-lg">Logga in</a>
+                        <p class="small mt-3 mb-0">Du behöver en inbjudan. Tjänsten är för dig som fyllt 18.</p>
+                    </div>
+                </section>
+                <section class="py-5">
+                    <div class="container">
+                        <div class="row g-4 justify-content-center">
+                            <div class="col-md-6">
+                                <div class="sr-card h-100 p-4 text-center">
+                                    <img src="/clio_food/static/src/img/portal_food.svg" alt="" width="96" height="96"/>
+                                    <h2 class="h4 mt-3">Matlista</h2>
+                                    <p>Skriv in allergier och sådant du inte gärna äter, och välj vilka sällskap som får se det.</p>
+                                    <a href="/my/food">Öppna min matlista</a>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="sr-card h-100 p-4 text-center">
+                                    <img src="/clio_food_recipe/static/src/img/portal_recipes.svg" alt="" width="96" height="96"/>
+                                    <h2 class="h4 mt-3">Recept</h2>
+                                    <p>Se vilka recept som fungerar för dem som ska äta. För den som fått tillgång till recepten.</p>
+                                    <a href="/my/recipes">Bläddra bland recepten</a>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-center mt-4 mb-0">
+                            <a href="/my/food/privacy">Så hanterar vi dina personuppgifter</a>
+                        </p>
+                    </div>
+                </section>
+            </div>
+        </xpath>
+    </template>
+
+</odoo>
