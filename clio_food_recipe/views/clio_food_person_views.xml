@@ -14,4 +14,20 @@
         </field>
     </record>
 
+    <!-- Samma knapp under fliken på vanliga kontaktkortet, som öppnas till exempel
+         från ett sällskap. -->
+    <record id="view_partner_form_food_invite" model="ir.ui.view">
+        <field name="name">res.partner.form.food.invite</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="clio_food.view_partner_form_food"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='food_preference_ids']" position="before">
+                <button name="action_food_invite" type="object" string="Lägg upp och bjud in"
+                        icon="fa-envelope" class="btn-secondary mb-2" groups="base.group_system"
+                        invisible="not id"
+                        confirm="Ett portalkonto skapas och en inloggningslänk mejlas till adressen på kortet."/>
+            </xpath>
+        </field>
+    </record>
+
 </odoo>

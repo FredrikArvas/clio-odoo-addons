@@ -27,7 +27,7 @@ class TestFoodJoin(HttpCase):
             self.sent.extend(str(mail.body_html) for mail in mails)
 
         data = {'csrf_token': self._csrf(self.url_open(self.join).text),
-                'name': 'Ny Vän', 'email': email, 'adult': '1', **extra}
+                'name': 'Ny Vän', 'email': email, **extra}
         with patch.object(MailMail, 'send', send):
             return self.url_open(f'{self.join}/request', data=data)
 
@@ -48,6 +48,9 @@ class TestFoodJoin(HttpCase):
         self.assertFalse(self._users())
         self.url_open(f'{self.join}/confirm',
                       data={'csrf_token': self._csrf(page.text), 'key': self._key()})
+        self.assertFalse(self._users(), 'Utan ålderskryss skapas inget konto')
+        self.url_open(f'{self.join}/confirm', data={
+            'csrf_token': self._csrf(page.text), 'key': self._key(), 'adult': '1'})
         user = self._users()
         self.assertTrue(user.share)
         self.assertFalse(user.has_group('clio_food_recipe.group_clio_food_recipe_portal'))
@@ -59,7 +62,7 @@ class TestFoodJoin(HttpCase):
         key = self._key()
         page = self.url_open(f'{self.join}/confirm?key={key}')
         self.url_open(f'{self.join}/confirm',
-                      data={'csrf_token': self._csrf(page.text), 'key': key})
+                      data={'csrf_token': self._csrf(page.text), 'key': key, 'adult': '1'})
         self.opener.cookies.clear()
         self.assertIn('gäller inte längre', self.url_open(f'{self.join}/confirm?key={key}').text)
 
@@ -78,9 +81,7 @@ class TestFoodJoin(HttpCase):
         self.assertEqual(self.url_open(f'{self.join}/confirm?key={key}').status_code, 404)
         self.assertFalse(self._users())
 
-    def test_age_and_daily_limit(self):
-        self._request(adult='')
-        self.assertFalse(self.sent)
+    def test_daily_limit(self):
         self.env['ir.config_parameter'].set_param(
             'clio_food.signup_mails', f'{self._today()}:30')
         self._request()

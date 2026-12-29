@@ -37,13 +37,13 @@ class FoodJoinPortal(FoodCirclePortal):
 
     @http.route('/my/food/join/<string:token>/request', type='http', auth='public',
                 website=True, methods=['POST'])
-    def circle_join_request(self, token, name='', email='', adult=None, **post):
+    def circle_join_request(self, token, name='', email='', **post):
         circle = self._open_circle(token)
         if not circle:
             return request.not_found()
         name = ' '.join((name or '').split())[:NAME_MAX_LENGTH]
         email = email_normalize(email or '')
-        if not name or not email or adult != '1':
+        if not name or not email:
             return self._join_page(circle, token, state='invalid')
         if not self._may_send_mail():
             return self._join_page(circle, token, state='busy')
@@ -56,7 +56,7 @@ class FoodJoinPortal(FoodCirclePortal):
 
     @http.route('/my/food/join/<string:token>/confirm', type='http', auth='public',
                 website=True, methods=['GET', 'POST'], readonly=False)
-    def circle_join_confirm(self, token, key='', **post):
+    def circle_join_confirm(self, token, key='', adult=None, **post):
         circle = self._open_circle(token)
         if not circle:
             return request.not_found()
@@ -72,6 +72,9 @@ class FoodJoinPortal(FoodCirclePortal):
         # Kontot skapas av ett klick, inte av att ett mejlfilter öppnar länken.
         if request.httprequest.method != 'POST':
             return self._join_page(circle, token, state='confirm', key=key)
+        # Åldern intygas här, av den som läst mejlet, inte av den som fyllde i adressen.
+        if adult != '1':
+            return self._join_page(circle, token, state='confirm', key=key, underage=True)
         # Aldrig extra behörigheter den här vägen; recepten delar administratören ut.
         user = request.env['res.users']._create_portal_user(email, name=name)
         circle.write({'membership_ids': [
@@ -84,10 +87,10 @@ class FoodJoinPortal(FoodCirclePortal):
             [('invite_token', '=', token)], limit=1)
         return circle if circle and circle._is_open() else None
 
-    def _join_page(self, circle, token, state='form', key=None):
+    def _join_page(self, circle, token, state='form', key=None, underage=False):
         return request.render('clio_food.portal_food_join_public', {
             'page_name': 'food', 'circle': circle, 'token': token,
-            'state': state, 'key': key,
+            'state': state, 'key': key, 'underage': underage,
         })
 
     def _send_join_mail(self, circle, token, name, email):

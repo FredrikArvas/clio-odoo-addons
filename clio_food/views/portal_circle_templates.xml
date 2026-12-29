@@ -121,12 +121,20 @@
                     <form t-attf-action="/my/food/join/#{token}/confirm" method="post">
                         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                         <input type="hidden" name="key" t-att-value="key"/>
+                        <div t-if="underage" class="alert alert-danger" role="alert">
+                            Kryssa i rutan för att skapa kontot.
+                        </div>
+                        <div class="form-check mb-3">
+                            <input type="checkbox" class="form-check-input" name="adult" value="1"
+                                   id="join_adult" required="required"/>
+                            <label class="form-check-label" for="join_adult">Jag är minst 18 år.</label>
+                        </div>
                         <button type="submit" class="btn btn-primary w-100">Skapa konto och gå med</button>
                     </form>
                 </t>
                 <t t-else="">
                     <div t-if="state == 'invalid'" class="alert alert-danger" role="alert">
-                        Fyll i namn och e-postadress och kryssa i rutan.
+                        Fyll i namn och e-postadress.
                     </div>
                     <div t-if="state == 'expired'" class="alert alert-warning" role="alert">
                         Länken i mejlet gäller inte längre. Skriv dina uppgifter igen.
@@ -143,11 +151,6 @@
                         <label class="form-label" for="join_email">E-postadress</label>
                         <input class="form-control mb-2" type="email" name="email" id="join_email"
                                required="required" autocomplete="email"/>
-                        <div class="form-check mb-3">
-                            <input type="checkbox" class="form-check-input" name="adult" value="1"
-                                   id="join_adult" required="required"/>
-                            <label class="form-check-label" for="join_adult">Jag är minst 18 år.</label>
-                        </div>
                         <button type="submit" class="btn btn-primary w-100">Skicka länk</button>
                         <a class="btn btn-link px-0" href="/my/food/privacy">Så hanteras uppgifterna</a>
                     </form>

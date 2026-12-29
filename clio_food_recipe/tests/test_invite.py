@@ -63,6 +63,11 @@ class TestFoodInvite(HttpCase):
             self.anna.action_food_invite()
         self.assertFalse(self.anna.user_ids)
 
+    def test_button_is_on_both_forms(self):
+        partners = self.env['res.partner'].with_user(self.env.ref('base.user_admin'))
+        for view in (self.env.ref('clio_food.view_clio_food_person_form').id, None):
+            self.assertIn('action_food_invite', partners.get_view(view, 'form')['arch'])
+
     def test_only_system_administrators(self):
         cook = new_test_user(self.env, login='food.cook', groups='clio_food.group_clio_food_user')
         with self.assertRaises(AccessError):
