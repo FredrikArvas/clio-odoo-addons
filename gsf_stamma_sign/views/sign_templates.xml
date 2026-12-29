@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Tacksidan efter underskrift, på svenska. -->
+    <template id="portal_sign_document_signed" inherit_id="sign_oca.portal_sign_document_signed">
+        <xpath expr="//div[hasclass('card')]" position="replace">
+            <div class="card">
+                <div class="card-header">
+                    <h2>Tack för din underskrift</h2>
+                </div>
+                <div class="card-body">
+                    <p><t t-out="signer.request_id.name"/></p>
+                    <t t-if="signer.request_id.state == '2_signed'">
+                        Alla har skrivit under. Du får det färdiga dokumentet med e-post.
+                    </t>
+                    <t t-elif="signer.request_id.state == '3_cancel'">
+                        Signeringen har avbrutits.
+                    </t>
+                    <t t-else="">
+                        Du får det färdiga dokumentet med e-post när alla har skrivit under.
+                    </t>
+                </div>
+            </div>
+        </xpath>
+    </template>
+
+    <template id="mail_signera">
+        <div>
+            <p>Hej <t t-out="signer.partner_id.name"/>,</p>
+            <p>
+                Guldboda Samfällighetsförening ber dig skriva under en fullmakt:
+                <b t-out="signer.request_id.name"/>.
+            </p>
+            <p style="margin: 16px 0;">
+                <a t-att-href="lank"
+                   style="padding: 8px 16px; border-radius: 3px; background-color: #875A7B; color: #ffffff; text-decoration: none;">
+                    Läs och skriv under
+                </a>
+            </p>
+            <p>
+                Länken är personlig. Vidarebefordra den inte, för den som har den kan skriva under i ditt namn.
+            </p>
+            <p>Frågor? Skriv till info@guldboda.se.</p>
+        </div>
+    </template>
+
+    <template id="mail_signerat">
+        <div>
+            <p>Hej <t t-out="signer.partner_id.name"/>,</p>
+            <p>Alla har skrivit under <b t-out="signer.request_id.name"/>. Dokumentet är bifogat.</p>
+        </div>
+    </template>
+</odoo>

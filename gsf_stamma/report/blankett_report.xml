@@ -31,7 +31,7 @@
             </div>
             <div style="height: 34px;">
                 Jag/vi ger
-                <span style="display: inline-block; width: 420px; border-bottom: 1px dotted #000;">&#160;</span>
+                <span style="display: inline-block; width: 420px; border-bottom: 1px dotted #000; font-weight: bold;"><t t-out="ombud"/>&#160;</span>
                 (ombudets namn)
             </div>
             <div style="height: 58px; overflow: hidden;">
@@ -51,7 +51,7 @@
 
             <div style="height: 112px; overflow: hidden; font-size: 14px;">
                 <p style="margin: 0 0 4px 0;" t-if="typ == 'staende'">
-                    Fullmakten gäller tills den återkallas. Den återkallas genom ett meddelande till
+                    Fullmakten gäller <t t-if="slutdatum">till och med <t t-out="slutdatum"/> eller </t>tills den återkallas. Den återkallas genom ett meddelande till
                     styrelsen, info@guldboda.se.
                 </p>
                 <p style="margin: 0 0 4px 0;">
@@ -65,7 +65,7 @@
 
             <div style="height: 40px;">
                 Ort och datum:
-                <span style="display: inline-block; width: 500px; border-bottom: 1px dotted #000;">&#160;</span>
+                <span style="display: inline-block; width: 500px; border-bottom: 1px dotted #000;"><t t-out="ortdatum"/>&#160;</span>
             </div>
 
             <table style="width: 100%; border-collapse: collapse; table-layout: fixed; border: 0;">
@@ -97,6 +97,9 @@
                 <t t-call="web.basic_layout">
                     <t t-set="stamma" t-value="doc._blankett_stamma()"/>
                     <t t-call="gsf_stamma.blankett_sida">
+                        <t t-set="ombud" t-value="False"/>
+                        <t t-set="slutdatum" t-value="False"/>
+                        <t t-set="ortdatum" t-value="False"/>
                         <t t-set="typ" t-value="'engang'"/>
                         <t t-set="logga" t-value="doc._blankett_logga()"/>
                         <t t-set="datum" t-value="stamma.date"/>
@@ -113,6 +116,9 @@
             <t t-foreach="docs" t-as="doc">
                 <t t-call="web.basic_layout">
                     <t t-call="gsf_stamma.blankett_sida">
+                        <t t-set="ombud" t-value="False"/>
+                        <t t-set="slutdatum" t-value="False"/>
+                        <t t-set="ortdatum" t-value="False"/>
                         <t t-set="typ" t-value="'staende'"/>
                         <t t-set="logga" t-value="doc._blankett_logga()"/>
                         <t t-set="datum" t-value="False"/>
@@ -129,6 +135,9 @@
             <t t-foreach="docs" t-as="doc">
                 <t t-call="web.basic_layout">
                     <t t-call="gsf_stamma.blankett_sida">
+                        <t t-set="ombud" t-value="False"/>
+                        <t t-set="slutdatum" t-value="False"/>
+                        <t t-set="ortdatum" t-value="False"/>
                         <t t-set="typ" t-value="'engang'"/>
                         <t t-set="logga" t-value="doc._blankett_logga()"/>
                         <t t-set="datum" t-value="doc.date"/>
@@ -145,6 +154,9 @@
             <t t-foreach="docs" t-as="doc">
                 <t t-call="web.basic_layout">
                     <t t-call="gsf_stamma.blankett_sida">
+                        <t t-set="ombud" t-value="False"/>
+                        <t t-set="slutdatum" t-value="False"/>
+                        <t t-set="ortdatum" t-value="False"/>
                         <t t-set="typ" t-value="'staende'"/>
                         <t t-set="logga" t-value="doc._blankett_logga()"/>
                         <t t-set="datum" t-value="False"/>

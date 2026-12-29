@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Blanketten ifylld med ombud. Samma sida skickas för signering. -->
+    <template id="report_fullmakt">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.basic_layout">
+                    <t t-call="gsf_stamma.blankett_sida">
+                        <t t-set="typ" t-value="doc.typ"/>
+                        <t t-set="logga" t-value="doc.medlem_id._blankett_logga()"/>
+                        <t t-set="datum" t-value="doc.stamma_id.date"/>
+                        <t t-set="fastigheter" t-value="doc.medlem_id._blankett_fastigheter()"/>
+                        <t t-set="rader" t-value="doc.medlem_id._blankett_rader()"/>
+                        <t t-set="ombud" t-value="doc.ombud_id.name"/>
+                        <t t-set="slutdatum" t-value="doc.date_until"/>
+                        <t t-set="ortdatum" t-value="env.context.get('gsf_digitalt') and 'Signeras digitalt, datum står vid varje underskrift'"/>
+                    </t>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_fullmakt" model="ir.actions.report">
+        <field name="name">Ifylld fullmakt</field>
+        <field name="model">gsf.fullmakt</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gsf_stamma_sign.report_fullmakt</field>
+        <field name="paperformat_id" ref="gsf_stamma.paperformat_blankett"/>
+        <field name="binding_model_id" ref="gsf_stamma.model_gsf_fullmakt"/>
+        <field name="group_ids" eval="[Command.link(ref('gsf_stamma.group_funktionar'))]"/>
+    </record>
+</odoo>

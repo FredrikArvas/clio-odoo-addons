@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gsf_fullmakt_form_sign" model="ir.ui.view">
+        <field name="name">gsf.fullmakt.form.sign</field>
+        <field name="model">gsf.fullmakt</field>
+        <field name="inherit_id" ref="gsf_stamma.view_gsf_fullmakt_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_aterkalla']" position="before">
+                <field name="kan_skickas" invisible="1"/>
+                <field name="signering_pagar" invisible="1"/>
+                <button name="action_skicka_signering" type="object" class="btn-primary"
+                        string="Skicka för signering" invisible="not kan_skickas"
+                        confirm="Skicka en personlig signeringslänk med e-post till ägarna?"/>
+                <button name="action_avbryt_signering" type="object" string="Avbryt signering"
+                        invisible="not signering_pagar"
+                        confirm="Avbryt signeringen? Länkarna slutar gälla."/>
+            </xpath>
+            <xpath expr="//sheet/div[hasclass('alert')]" position="after">
+                <div class="alert alert-info" role="status" invisible="not signering_status">
+                    <field name="signering_status" readonly="1"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

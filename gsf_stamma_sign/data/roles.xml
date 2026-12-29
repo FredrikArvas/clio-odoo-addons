@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="role_agare_1" model="sign.oca.role">
+        <field name="name">Ägare 1</field>
+    </record>
+    <record id="role_agare_2" model="sign.oca.role">
+        <field name="name">Ägare 2</field>
+    </record>
+    <record id="role_agare_3" model="sign.oca.role">
+        <field name="name">Ägare 3</field>
+    </record>
+    <record id="role_agare_4" model="sign.oca.role">
+        <field name="name">Ägare 4</field>
+    </record>
+    <record id="role_agare_5" model="sign.oca.role">
+        <field name="name">Ägare 5</field>
+    </record>
+    <record id="role_agare_6" model="sign.oca.role">
+        <field name="name">Ägare 6</field>
+    </record>
+    <record id="role_agare_7" model="sign.oca.role">
+        <field name="name">Ägare 7</field>
+    </record>
+    <record id="role_agare_8" model="sign.oca.role">
+        <field name="name">Ägare 8</field>
+    </record>
+</odoo>
