@@ -22,13 +22,21 @@ SCORES = (1, 2, 3, 4, 5)
 class RecoRatePortal(http.Controller):
 
     @http.route('/my/reco/rate', type='http', auth='user', website=True, methods=['GET'])
-    def rate_page(self, kind=DEFAULT_KIND, skip='', q='', saved='', failed='', **kw):
+    def rate_page(self, kind=DEFAULT_KIND, skip='', q='', saved='', failed='',
+                  view='', page='', **kw):
         kind = self._kind(kind)
         search = (q or '').strip()[:SEARCH_MAX_LENGTH]
         skipped = self._to_ids(skip)
         queue = request.env['clio.reco.queue']
+        is_all = view == 'all'
+        page_number, page_count = 1, 1
         if search:
             work_ids = queue._search_works(search, kind)
+        elif is_all:
+            page_number = max(1, self._to_int(page))
+            total, work_ids = queue._catalogue(
+                request.env.user, kind, (page_number - 1) * PAGE_SIZE, PAGE_SIZE)
+            page_count = max(1, -(-total // PAGE_SIZE))
         else:
             rows = queue._queue(request.env.user, kind, skipped)
             work_ids = [row['work_id'] for row in rows]
@@ -36,6 +44,10 @@ class RecoRatePortal(http.Controller):
             'page_name': 'reco',
             'kind': kind,
             'has_films': self._has_films(),
+            'is_all': is_all,
+            'page': page_number,
+            'page_count': page_count,
+            'counts': queue._counts(request.env.user, kind),
             'search': search,
             'skip': ','.join(map(str, skipped)),
             'cards': self._cards(work_ids, kind),
@@ -46,7 +58,7 @@ class RecoRatePortal(http.Controller):
         })
 
     @http.route('/my/reco/rate/save', type='http', auth='user', website=True, methods=['POST'])
-    def rate_save(self, shown='', skip='', q='', kind=DEFAULT_KIND, back='', page='', **post):
+    def rate_save(self, shown='', skip='', q='', kind=DEFAULT_KIND, back='', page='', view='', **post):
         saved, failed, unanswered = 0, 0, []
         for work_id in self._to_ids(shown):
             answer = self._to_answer(post.get(f'answer_{work_id}'))
@@ -61,8 +73,12 @@ class RecoRatePortal(http.Controller):
             result['page'] = max(1, self._to_int(page))
             return request.redirect(f'/my/reco/profile?{urlencode(result)}')
         result['kind'] = self._kind(kind)
+        if view == 'all':
+            result['view'] = 'all'
         if q:
             result['q'] = q[:SEARCH_MAX_LENGTH]
+        elif view == 'all':
+            result['page'] = max(1, self._to_int(page))
         else:
             result['skip'] = ','.join(map(str, (self._to_ids(skip) + unanswered)[-SKIP_MAX:]))
         return request.redirect(f'/my/reco/rate?{urlencode(result)}')
@@ -120,6 +136,7 @@ class RecoRatePortal(http.Controller):
         context = request.env['clio.reco.queue']._context(kind)
         ratings = request.env['clio.reco.rating'].search(own + [('context_id', '=', context.id)])
         scores = {r.work_id.id: r.score for r in ratings}
+        skipped = set(request.env['clio.reco.skip'].search(own).work_id.ids)
         statuses = {}
         for reading in request.env['clio.reco.reading'].search(own):
             statuses.setdefault(reading.work_id.id, set()).add(reading.status)
@@ -131,7 +148,8 @@ class RecoRatePortal(http.Controller):
             'author': work.author,
             'score': scores.get(work.id),
             'is_read': 'read' in statuses.get(work.id, ()),
-            'can_wish': work.id not in statuses and work.id not in scores,
+            'is_skipped': work.id in skipped,
+            'can_wish': not statuses.get(work.id, set()) - {'not_seen'} and work.id not in scores,
         } for work in request.env['clio.media.work'].sudo().browse(work_ids)]
 
     def _rating_page(self, page):

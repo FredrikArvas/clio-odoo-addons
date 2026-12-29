@@ -11,7 +11,7 @@ class ClioMediaWork(models.Model):
 
     def _compute_reading_count(self):
         data = self.env['clio.reco.reading']._read_group(
-            [('work_id', 'in', self.ids)], ['work_id'], ['__count'])
+            [('work_id', 'in', self.ids), ('status', '!=', 'not_seen')], ['work_id'], ['__count'])
         counts = {work.id: count for work, count in data}
         for rec in self:
             rec.reading_count = counts.get(rec.id, 0)

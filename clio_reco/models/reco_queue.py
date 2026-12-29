@@ -9,6 +9,7 @@ from odoo.exceptions import AccessError, UserError
 
 from ..lib import queue
 from .reco_engine import WORK_TYPE_CODES
+from .reco_reading import NOT_SEEN
 
 WISH = 'wish'
 NOT_READ = 'not_read'
@@ -32,6 +33,39 @@ class RecoQueue(models.AbstractModel):
                               skip=set(skip_ids), count=count)
         read = set(own_unrated)
         return [{'work_id': w, 'is_read': w in read} for w in picked]
+
+    def _counts(self, person, kind='book'):
+        """Antal egna betyg, kvar i kön, kvar i katalogen och markerade som inte sedda."""
+        self._check_person(person)
+        types = self.env['clio.reco.engine'].sudo()._types(kind)
+        own_unrated, own_known = self._own_state(person, kind, types)
+        group_works = self._group_works(person, kind, types, own_known)
+        rated, skipped = self._rated_and_skipped(person, kind, types)
+        total = self.env['clio.media.work'].sudo().search_count([('work_type_id', 'in', types.ids)])
+        return {
+            'rated': len(rated),
+            'group_left': len(queue.eligible(own_unrated, group_works)),
+            'all_left': total - len(rated | skipped),
+            'not_seen': len(skipped - rated),
+        }
+
+    @api.model
+    def _catalogue(self, person, kind='book', offset=0, limit=25):
+        """(antal, id) för alla verk: de utan svar först, sedan övriga, i titelordning."""
+        self._check_person(person)
+        types = self.env['clio.reco.engine'].sudo()._types(kind)
+        rated, skipped = self._rated_and_skipped(person, kind, types)
+        ids = self.env['clio.media.work'].sudo().search(
+            [('work_type_id', 'in', types.ids)], order='name, id').ids
+        answered = rated | skipped
+        ids.sort(key=lambda work_id: work_id in answered)  # stabil: titelordningen behålls
+        return len(ids), ids[offset:offset + limit]
+
+    def _rated_and_skipped(self, person, kind, types):
+        domain = [('user_id', '=', person.id)]
+        skips = self.env['clio.reco.skip'].sudo().search(
+            domain + [('work_id.work_type_id', 'in', types.ids)])
+        return set(self._ratings(domain, kind, types).work_id.ids), set(skips.work_id.ids)
 
     def _own_state(self, person, kind, types):
         """(lästa utan betyg, senast först; alla verk personen redan har något på)."""
@@ -146,6 +180,8 @@ class RecoQueue(models.AbstractModel):
                 'user_id': person.id, 'work_id': work.id,
                 'context_id': self._context(kind).id, 'score': score})
         self._skips(person, work).unlink()
+        # Den som sätter betyg har sett verket.
+        self._not_seen(person, work).write({'status': 'read', 'is_hidden_signal': False})
 
     def _wish(self, person, work):
         Reading = self.env['clio.reco.reading']
@@ -154,16 +190,21 @@ class RecoQueue(models.AbstractModel):
                 'user_id': person.id, 'work_id': work.id, 'status': 'to-read',
                 'date_added': fields.Date.context_today(Reading), 'source': 'manual'})
         self._skips(person, work).unlink()
+        self._not_seen(person, work).write({'status': 'to-read'})
 
     def _not_read(self, person, work, kind):
         if self._own_rating(person, work, kind):
             raise UserError('Det finns redan ett betyg på verket.')
         if not self._skips(person, work):
             self.env['clio.reco.skip'].create({'user_id': person.id, 'work_id': work.id})
-        # Läsningen behålls (importen äger den) men räknas inte längre som gillande.
+        # Läsningen behålls (annars skapar nästa import den igen) men är inte sedd.
         self.env['clio.reco.reading'].search([
             ('user_id', '=', person.id), ('work_id', '=', work.id),
-            ('status', '=', 'read')]).write({'is_hidden_signal': True})
+            ('status', '=', 'read')]).write({'status': NOT_SEEN})
+
+    def _not_seen(self, person, work):
+        return self.env['clio.reco.reading'].search(
+            [('user_id', '=', person.id), ('work_id', '=', work.id), ('status', '=', NOT_SEEN)])
 
     def _skips(self, person, work):
         return self.env['clio.reco.skip'].search(

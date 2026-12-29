@@ -48,6 +48,11 @@ def _from_group(works, count):
     return sorted(picked)
 
 
+def eligible(own_unrated, group_works):
+    """Alla verk som kön kan komma att visa, med samma trösklar som urvalet."""
+    return set(own_unrated) | set(_common(group_works)) | set(_divisive(group_works))
+
+
 def select(own_unrated, group_works, skip=frozenset(), count=ROUND_SIZE):
     """Id för nästa omgång.
 

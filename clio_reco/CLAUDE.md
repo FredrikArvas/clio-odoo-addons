@@ -35,7 +35,8 @@ Gemensam för portal och backoffice. Metoderna börjar med `_` (inte nåbara via
 
 - Först egna lästa utan betyg, sedan tre "vanliga" (≥ 2 andra läsare i mina smakgrupper)
   och två "delade" (≥ 3 betyg, störst spridning). Visa aldrig vem eller hur många.
-- "Inte läst" sparas i `clio.reco.skip`; läsningen behålls men döljs som smaksignal.
+- "Inte läst" sparas i `clio.reco.skip`; läsningen behålls (annars återskapar importen den)
+  med status `not_seen`. Import gör den aldrig läst igen; betyg eller en ändring för hand gör det.
 - `entered_by_id` ("Ifyllt av") sätts alltid i modellen. Utan `sudo()` blir `origin`
   `manual`; import går via `sudo()` och behåller `import`.
 - Ombud kräver reco-administratör och sker med `sudo()` i metoden: administratörer har

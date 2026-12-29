@@ -50,6 +50,8 @@ class RecoPortal(http.Controller):
                 'user_id': request.env.uid, 'work_id': work.id, 'status': 'to-read',
                 'date_added': fields.Date.context_today(Reading), 'source': 'manual',
             })
+        Reading.search(own + [('status', '=', 'not_seen')]).write({'status': 'to-read'})
+        request.env['clio.reco.skip'].search(own).unlink()
         kind = 'book' if work.work_type_id.code == 'book' else 'film'
         return request.redirect(f'/my/reco?kind={kind}&wished=1')
 

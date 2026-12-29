@@ -165,6 +165,8 @@ class RecoImport(models.AbstractModel):
         en odaterad "läst" från samma källa (en tidigare gissning); en daterad
         eller annanstans ifrån registrerad läsning står kvar (omläsning).
         """
+        if reading.status == 'not_seen':
+            return status != 'to-read'
         if status == 'to-read':
             return reading.is_read
         if status in ('reading', 'dnf') and reading.status == 'read':

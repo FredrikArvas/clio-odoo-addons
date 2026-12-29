@@ -113,3 +113,27 @@ class TestRecoRatePortal(HttpCase):
     def test_privacy_names_controller(self):
         self._login(self.anna)
         self.assertIn('Arvas International AB', self.url_open('/my/reco/privacy').text)
+
+    def test_all_tab_lists_rated_works_and_counts(self):
+        self.env['clio.reco.rating'].create(
+            {'user_id': self.anna.id, 'work_id': self.first.id, 'score': 3,
+             'context_id': self.env.ref('clio_reco.context_bokbetyg').id})
+        queue = self.env['clio.reco.queue']
+        counts = queue._counts(self.anna, 'book')
+        self.assertEqual((counts['rated'], counts['group_left']), (1, 1))
+        total, ids = queue._catalogue(self.anna, 'book', 0, 10000)
+        self.assertEqual(total, len(ids))
+        self.assertLess(ids.index(self.second.id), ids.index(self.first.id))
+        self.assertEqual(counts['all_left'], total - 1)
+        self._login(self.anna)
+        text = self.url_open('/my/reco/rate?view=all').text
+        self.assertIn('Alla böcker', text)
+        self.assertIn('Betygsatta: 1', text)
+
+    def test_save_in_all_tab_stays_there(self):
+        self._login(self.anna)
+        response = self._post(
+            '/my/reco/rate/save', shown=str(self.first.id), view='all', page='1',
+            **{f'answer_{self.first.id}': '5'})
+        self.assertIn('view=all', response.url)
+        self.assertEqual(self._rating(self.anna).score, 5)

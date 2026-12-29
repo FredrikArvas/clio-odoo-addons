@@ -129,7 +129,7 @@ class TestRecoQueue(TransactionCase):
             'rating': None, 'date_read': None, 'date_added': None, 'source': 'goodreads'}])
         reading = self.env['clio.reco.reading'].search(
             [('user_id', '=', self.anna.id), ('work_id', '=', self.own.id)])
-        self.assertTrue(reading.is_hidden_signal)
+        self.assertEqual((reading.status, reading.is_read), ('not_seen', False))
         engine = self.env['clio.reco.engine']
         read_by, _wished = engine._group_reading_state(
             self.anna, engine._types('book'), {})
@@ -141,6 +141,29 @@ class TestRecoQueue(TransactionCase):
         self.assertFalse(self.env['clio.reco.skip'].search([('user_id', '=', self.anna.id)]))
         with self.assertRaises(UserError):
             self._answer(self.anna, self.common, 'not_read')
+
+    def test_not_read_status_and_way_back(self):
+        Reading = self.env['clio.reco.reading']
+        own = [('user_id', '=', self.anna.id), ('work_id', '=', self.own.id)]
+        skips = self.env['clio.reco.skip']
+        self._answer(self.anna, self.own, 'not_read')
+        self.assertEqual(Reading.search(own).status, 'not_seen')
+        # En ny läsning från en import blir inte heller sedd.
+        later = Reading.create({'user_id': self.anna.id, 'work_id': self.own.id,
+                                'date_read': '2025-03-01', 'source': 'netflix'})
+        self.assertEqual(later.status, 'not_seen')
+        later.unlink()
+        self._answer(self.anna, self.own, 4)
+        self.assertEqual(Reading.search(own).status, 'read')
+        self.assertFalse(skips.search(own))
+
+    def test_manual_change_to_read_removes_not_read(self):
+        own = [('user_id', '=', self.anna.id), ('work_id', '=', self.own.id)]
+        self._answer(self.anna, self.own, 'not_read')
+        reading = self.env['clio.reco.reading'].search(own)
+        reading.with_user(self.anna).write({'status': 'read'})
+        self.assertEqual(reading.status, 'read')
+        self.assertFalse(self.env['clio.reco.skip'].search(own))
 
     def test_invalid_answer_is_rejected(self):
         for answer in ('5', None, True):
