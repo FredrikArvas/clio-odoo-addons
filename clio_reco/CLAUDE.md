@@ -59,6 +59,8 @@ odoo -c /etc/odoo/odoo.conf --addons-path=/tmp/reco_ci,<ordinarie path> -d reco_
      -i clio_reco --test-enable --test-tags /clio_reco --stop-after-init \
      --http-port=18069 --gevent-port=18072      # --no-http räcker inte i 19.0
 ```
+Med webbtester (`clio_reco_web`) måste `--db-filter='^<databas>$'` med: annars svarar
+servern 404 och testerna faller utan att något är fel i koden.
 
 ## Utvärdering av motorn (`scripts/evaluate.py`)
 
@@ -213,6 +215,17 @@ med profilen `odoo_smakradgivaren`; Goodreads-CSV för tio profiler importerad (
 måste få `-u clio_reco` vid deploy. `smakradgivaren` ingår i `ROTATE_DATABASES_19`.
 LLM-nyckeln kommer från `ANTHROPIC_API_KEY` i `/opt/odoo19/.env` (env_file i compose);
 byte kräver `docker compose up -d` i `/opt/odoo19`.
+
+**Status 2026-12-29 (gäller före ovan):** databaser med `clio_reco`: **`mediaradgivaren`,
+`smakradgivaren` och `examensbyran`**; `clio_reco_web` i de två första. Testkopiorna `_t1`
+uppgraderas inte automatiskt.
+
+Driftsättning:
+1. Säg till den som betygsätter i portalen. Mellan `-u` och omstart kan den ge serverfel.
+2. `pg_dump` av alla tre, med `umask 077` bara i en underskal runt kopian.
+3. `git merge --ff-only origin/19.0` i serverns `~/clio-odoo-addons`.
+4. `-u` i varje databas; kontrollera `latest_version` och att loggen saknar ERROR.
+5. `docker compose restart odoo` först därefter.
 
 ## ADR-002 (2026-12-24): Rankning lokalt och deterministiskt, LLM bara för text
 
