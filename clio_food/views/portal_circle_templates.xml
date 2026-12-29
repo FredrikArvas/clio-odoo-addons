@@ -28,8 +28,8 @@
 
                 <h5>Bjud in</h5>
                 <p class="small text-muted">
-                    Skicka länken till dem du vill ha med. De loggar in, ber att få gå med och
-                    väntar tills du godkänner dem.
+                    Skicka länken till dem du vill ha med. Den som saknar konto lägger upp ett via
+                    mejl. Alla väntar tills du godkänner dem.
                 </p>
                 <input class="form-control mb-2" type="text" readonly="readonly"
                        t-att-value="invite_url" onclick="this.select()"/>
@@ -99,6 +99,59 @@
                     <button type="submit" class="btn btn-primary w-100">Be att få gå med</button>
                 </form>
                 <a href="/my/food" class="btn btn-link p-0">Till min matlista</a>
+            </div>
+        </t>
+    </template>
+
+    <!-- Länken öppnad utan inloggning. Samma svar oavsett om adressen har ett konto. -->
+    <template id="portal_food_join_public" name="Gå med i sällskap utan inloggning">
+        <t t-call="portal.portal_layout">
+            <div class="mx-auto py-3" style="max-width: 32rem;">
+                <h2 t-out="circle.name"/>
+                <p>Värd: <t t-out="', '.join(circle.host_ids.mapped('name'))"/></p>
+
+                <div t-if="state == 'sent'" class="alert alert-success" role="status">
+                    Titta i din mejl. Där finns en länk för att gå vidare.
+                </div>
+                <t t-elif="state == 'confirm'">
+                    <p>
+                        Nu skapas ditt konto. Värden ser ditt namn och din e-postadress. Din
+                        matlista delas inte förrän du själv slår på det.
+                    </p>
+                    <form t-attf-action="/my/food/join/#{token}/confirm" method="post">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <input type="hidden" name="key" t-att-value="key"/>
+                        <button type="submit" class="btn btn-primary w-100">Skapa konto och gå med</button>
+                    </form>
+                </t>
+                <t t-else="">
+                    <div t-if="state == 'invalid'" class="alert alert-danger" role="alert">
+                        Fyll i namn och e-postadress och kryssa i rutan.
+                    </div>
+                    <div t-if="state == 'expired'" class="alert alert-warning" role="alert">
+                        Länken i mejlet gäller inte längre. Skriv dina uppgifter igen.
+                    </div>
+                    <div t-if="state in ('busy', 'failed')" class="alert alert-danger" role="alert">
+                        Det gick inte att skicka mejlet. Försök igen senare eller säg till värden.
+                    </div>
+                    <p>Skriv namn och e-postadress så får du en länk. Du behöver inget lösenord.</p>
+                    <form t-attf-action="/my/food/join/#{token}/request" method="post">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <label class="form-label" for="join_name">Namn</label>
+                        <input class="form-control mb-2" type="text" name="name" id="join_name"
+                               maxlength="60" required="required" autocomplete="name"/>
+                        <label class="form-label" for="join_email">E-postadress</label>
+                        <input class="form-control mb-2" type="email" name="email" id="join_email"
+                               required="required" autocomplete="email"/>
+                        <div class="form-check mb-3">
+                            <input type="checkbox" class="form-check-input" name="adult" value="1"
+                                   id="join_adult" required="required"/>
+                            <label class="form-check-label" for="join_adult">Jag är minst 18 år.</label>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Skicka länk</button>
+                        <a class="btn btn-link px-0" href="/my/food/privacy">Så hanteras uppgifterna</a>
+                    </form>
+                </t>
             </div>
         </t>
     </template>

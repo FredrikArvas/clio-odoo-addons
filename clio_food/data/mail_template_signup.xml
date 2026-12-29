@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="email_template_circle_signup" model="mail.template">
+        <field name="name">Mat: gå med i sällskap</field>
+        <field name="model_id" ref="model_clio_food_circle"/>
+        <field name="subject">Gå med i {{ object.name }}</field>
+        <field name="body_html" type="html">
+            <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px;">
+                <p>Hej,</p>
+                <p>Någon, förmodligen du, vill gå med i sällskapet
+                   <strong t-out="object.name"/> med den här adressen.</p>
+                <div style="text-align: center; margin: 32px 0;">
+                    <a t-att-href="ctx.get('confirm_url')"
+                       style="background-color: #714B67; color: white; padding: 12px 28px; text-decoration: none; border-radius: 4px; font-size: 16px;">
+                        Gå vidare
+                    </a>
+                </div>
+                <p>Länken gäller i 24 timmar.</p>
+                <p style="color: #888; font-size: 13px;">
+                    Var det inte du kan du bortse från mejlet. Inget konto skapas.
+                </p>
+            </div>
+        </field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+
+</odoo>

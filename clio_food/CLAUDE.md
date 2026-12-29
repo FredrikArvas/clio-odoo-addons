@@ -104,6 +104,19 @@ I portalen kan vem som helst skapa ett sällskap och blir då värd. Andra går 
 via `invite_token`-länken och är `is_pending` tills en värd godkänt. Väntande ser
 inget och räknas inte som medlemmar (gäller både record rules och portalrutter).
 
+## Konto via sällskapslänken (ADR-002, 2026-12-29)
+
+`controllers/portal_join.py`: den som saknar konto kan lägga upp ett från ett
+sällskaps länk. Fredriks beslut; i övrigt är självregistreringen stängd (`b2b`).
+Kontot skapas först efter klick i ett mejl (bevisad adress), får bara portalgruppen
+(inte recepten), blir en ny kontakt (ett befintligt personkort kopplas inte, så att
+en felskriven adress aldrig ger någon annans hälsouppgifter) och väntar på värdens
+godkännande. Högst 30 mejl per dygn.
+Konto och utskick går genom `res.users` i `clio_magic_login`
+(`_create_portal_user`, `_send_magic_link`, `_send_access_mail`), samma kod som
+"Lägg upp och bjud in". Nya inbjudningsvägar ska använda dem; vem som får bjuda in
+och med vilka behörigheter kontrolleras hos anroparen. "Byt länk" stänger även utskickade mejl.
+
 ## Behörighet
 
 `group_clio_food_user` (ger även `base.group_partner_manager`) och

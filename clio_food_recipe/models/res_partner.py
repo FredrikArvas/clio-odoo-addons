@@ -27,23 +27,16 @@ class ResPartner(models.Model):
         }
 
     def _food_portal_user(self):
-        email = (self.email or '').strip().lower()
-        if not email:
-            raise UserError('Skriv in en e-postadress på kortet först.')
-        portal = self.env.ref('base.group_portal')
-        recipes = self.env.ref('clio_food_recipe.group_clio_food_recipe_portal')
-        Users = self.env['res.users'].with_context(active_test=False)
         user = self.with_context(active_test=False).user_ids[:1]
-        if user:
-            if not user.active:
-                raise UserError('Personens konto är avstängt. Aktivera det under Användare.')
-            if not user.share:
-                raise UserError('Personen har redan ett internt konto.')
-            user.write({'group_ids': [Command.link(recipes.id)]})
-            return user
-        if Users.search_count([('login', '=ilike', email)]):
-            raise UserError('Adressen används redan av ett annat konto.')
-        return Users.with_context(no_reset_password=True).create({
-            'partner_id': self.id, 'login': email,
-            'group_ids': [Command.set([portal.id, recipes.id])],
-        })
+        recipes = self.env.ref('clio_food_recipe.group_clio_food_recipe_portal')
+        if not user:
+            if not self.email:
+                raise UserError('Skriv in en e-postadress på kortet först.')
+            return self.env['res.users']._create_portal_user(
+                self.email, groups=recipes, partner=self)
+        if not user.active:
+            raise UserError('Personens konto är avstängt. Aktivera det under Användare.')
+        if not user.share:
+            raise UserError('Personen har redan ett internt konto.')
+        user.write({'group_ids': [Command.link(recipes.id)]})
+        return user

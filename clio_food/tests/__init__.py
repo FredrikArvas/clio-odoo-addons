@@ -9,3 +9,4 @@ from . import test_tree
 from . import test_tree_prefs
 from . import test_consent
 from . import test_forms
+from . import test_join
