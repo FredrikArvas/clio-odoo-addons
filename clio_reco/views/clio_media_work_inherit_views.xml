@@ -19,6 +19,11 @@
                     </button>
                 </div>
             </xpath>
+            <xpath expr="//field[@name='year']" position="after">
+                <field name="title_en"/>
+                <field name="tmdb_id"/>
+                <field name="tmdb_state" readonly="1"/>
+            </xpath>
             <xpath expr="//notebook" position="inside">
                 <page string="Betyg" name="ratings">
                     <field name="rating_ids" context="{'default_work_id': id}">

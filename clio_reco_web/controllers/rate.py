@@ -91,6 +91,14 @@ class RecoRatePortal(http.Controller):
     def privacy_page(self, **kw):
         return request.render('clio_reco_web.portal_privacy', {'page_name': 'reco'})
 
+    @http.route('/my/reco/poster/<int:work_id>', type='http', auth='user', methods=['GET'])
+    def poster(self, work_id, **kw):
+        """Affisch för en film eller serie. Portalen saknar läsrätt på verken."""
+        work = request.env['clio.media.work'].sudo().browse(work_id).exists()
+        if not work or work.work_type_id.code not in WORK_TYPE_CODES['film'] or not work.image_512:
+            return request.not_found()
+        return request.env['ir.binary']._get_image_stream_from(work, 'image_512').get_response()
+
     # ------------------------------------------------------------ hjälpare
 
     def _save(self, work_id, answer):
@@ -118,6 +126,8 @@ class RecoRatePortal(http.Controller):
         return [{
             'id': work.id,
             'title': work.name,
+            'title_en': work.title_en if work.title_en != work.name else False,
+            'has_poster': kind == 'film' and bool(work.image_128),
             'author': work.author,
             'score': scores.get(work.id),
             'is_read': 'read' in statuses.get(work.id, ()),

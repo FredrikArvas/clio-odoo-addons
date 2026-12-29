@@ -45,6 +45,8 @@ class RecoNetflix(models.AbstractModel):
 
         def run():
             stats = self._import_titles(user, found, rated)
+            if not dry_run:
+                self.env.ref('clio_reco.ir_cron_reco_tmdb')._trigger()
             if ratings and not dry_run:
                 self._remember_profile(user, profile)
             return stats

@@ -79,7 +79,8 @@
 
                 <div t-if="not cards" class="alert alert-info" role="status">
                     <t t-if="search">Inga träffar.</t>
-                    <t t-else="">Det finns inget att betygsätta just nu. Sök efter något du har läst.</t>
+                    <t t-else="">Det finns inget att betygsätta just nu. Sök efter något du har
+                        <t t-out="'sett' if kind == 'film' else 'läst'"/>.</t>
                 </div>
                 <form t-else="" action="/my/reco/rate/save" method="post">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
@@ -89,26 +90,30 @@
                     <input type="hidden" name="shown" t-att-value="shown"/>
                     <div t-foreach="cards" t-as="card" class="card mb-3 o_reco_rate">
                         <div class="card-body">
+                            <img t-if="card['has_poster']" t-attf-src="/my/reco/poster/#{card['id']}"
+                                 class="float-end ms-3 rounded" style="width: 6rem;" loading="lazy"
+                                 t-att-alt="'Affisch: ' + card['title']"/>
                             <h5 class="card-title mb-0" t-out="card['title']"/>
+                            <div t-if="card['title_en']" class="small fst-italic" t-out="card['title_en']"/>
                             <div class="text-muted" t-out="card['author']"/>
                             <div t-if="card['score']" class="small fw-bold">
                                 Ditt betyg: <t t-out="card['score']"/>
                             </div>
-                            <div t-elif="card['is_read']" class="small">Står som läst</div>
+                            <div t-elif="card['is_read']" class="small" t-out="'Står som sedd' if kind == 'film' else 'Står som läst'"/>
                             <div class="mt-2">
                                 <t t-set="card_id" t-value="card['id']"/>
                                 <t t-call="clio_reco_web.reco_score_buttons"/>
                                 <t t-if="card['can_wish']">
                                     <t t-call="clio_reco_web.reco_answer_button">
                                         <t t-set="value" t-value="'wish'"/>
-                                        <t t-set="label">Vill läsa</t>
+                                        <t t-set="label" t-value="'Vill se' if kind == 'film' else 'Vill läsa'"/>
                                         <t t-set="style" t-value="'btn-outline-success'"/>
                                     </t>
                                 </t>
                                 <t t-if="not card['score']">
                                     <t t-call="clio_reco_web.reco_answer_button">
                                         <t t-set="value" t-value="'not_read'"/>
-                                        <t t-set="label">Inte läst</t>
+                                        <t t-set="label" t-value="'Inte sett' if kind == 'film' else 'Inte läst'"/>
                                         <t t-set="style" t-value="'btn-outline-secondary'"/>
                                     </t>
                                 </t>
@@ -125,9 +130,17 @@
                         <t t-else="">Spara och visa nästa</t>
                     </button>
                 </form>
+                <t t-if="kind == 'film'" t-call="clio_reco_web.reco_tmdb_credit"/>
                 <t t-call="clio_reco_web.reco_privacy_link"/>
             </div>
         </t>
+    </template>
+
+    <template id="reco_tmdb_credit" name="Mediarådgivaren: källa TMDB">
+        <p class="small text-muted mt-4">
+            Engelska titlar och affischer kommer från <a href="https://www.themoviedb.org/">TMDB</a>.
+            This product uses the TMDB API but is not endorsed or certified by TMDB.
+        </p>
     </template>
 
     <template id="portal_profile" name="Mediarådgivaren: min profil">

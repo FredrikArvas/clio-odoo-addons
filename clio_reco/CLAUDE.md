@@ -112,6 +112,12 @@ Historiken saknar tittartid, upphov och typ:
 - Titlar kopplas bara vid exakt träff inom samma verkstyp (ingen kö).
 - Tummar 1/2/3 → betyg 2/4/5 i Filmbetyg.
 
+**TMDB** (`lib/tmdb.py`, `models/reco_tmdb.py`): cron hämtar engelsk titel och affisch till
+filmer och serier. Nyckeln ur `TMDB_API_KEY` i `/opt/odoo19/.env` (parametern
+`clio_reco.tmdb_api_key_env` byter namnet). Bara titel och typ skickas. Osäkra träffar lämnas
+tomma; ange `TMDB-id` på verket för att rätta. TMDB kräver källangivelse i portalen och ny
+hämtning inom sex månader (här 150 dagar).
+
 FileMaker-betyg importeras inte förrän Pers-ID-mappningen är verifierad.
 
 ## Storytel-import (`models/reco_storytel.py`, `lib/storytel.py`)

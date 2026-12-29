@@ -28,10 +28,19 @@
         <t t-call="portal.portal_layout">
             <div class="mx-auto py-3" style="max-width: 40rem;">
                 <t t-call="clio_reco_web.reco_nav"><t t-set="active" t-value="'advise'"/></t>
-                <h2>Vad ska vi läsa härnäst?</h2>
+                <t t-set="is_film" t-value="kind == 'film'"/>
+                <h2 t-out="'Vad ska vi se härnäst?' if is_film else 'Vad ska vi läsa härnäst?'"/>
+                <ul t-if="has_films" class="nav nav-tabs mb-3">
+                    <li class="nav-item">
+                        <a href="/my/reco?kind=book" t-attf-class="nav-link #{'active' if not is_film else ''}">Böcker</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/my/reco?kind=film" t-attf-class="nav-link #{'active' if is_film else ''}">Film och serier</a>
+                    </li>
+                </ul>
 
                 <div t-if="is_wished_saved" class="alert alert-success" role="status">
-                    Sparad på din vill-läsa-lista.
+                    Sparad på din <t t-out="'vill-se-lista' if is_film else 'vill-läsa-lista'"/>.
                 </div>
                 <div t-if="error" class="alert alert-danger" role="alert" t-out="error"/>
                 <div t-if="not members" class="alert alert-info">
@@ -40,8 +49,9 @@
 
                 <form t-if="members" action="/my/reco" method="post" class="mb-4 o_reco_form">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input type="hidden" name="kind" t-att-value="kind"/>
                     <fieldset class="mb-3">
-                        <legend class="h5">Vilka ska läsa?</legend>
+                        <legend class="h5" t-out="'Vilka ska titta?' if is_film else 'Vilka ska läsa?'"/>
                         <div t-foreach="members" t-as="member" class="form-check">
                             <input class="form-check-input" type="checkbox" name="person"
                                    t-attf-id="person_#{member.id}" t-att-value="member.id"
@@ -65,7 +75,7 @@
                         <input class="form-check-input" type="checkbox" name="relaxed" id="relaxed"
                                value="1" t-att-checked="is_relaxed or None"/>
                         <label class="form-check-label" for="relaxed">
-                            En av oss får redan ha läst den
+                            <t t-out="'En av oss får redan ha sett den' if is_film else 'En av oss får redan ha läst den'"/>
                         </label>
                     </div>
                     <button type="submit" class="btn btn-primary w-100">Ge förslag</button>
@@ -76,12 +86,18 @@
                 </form>
 
                 <div t-if="recommendations is not None and not recommendations" class="alert alert-info">
-                    Inga förslag. Prova fler personer, en annan genre eller att en av er får ha läst.
+                    <t t-if="is_film">Inga förslag än. De bygger på att fler i gruppen har lagt in och betygsatt
+                        filmer och serier. Prova också att en av er får ha sett den.</t>
+                    <t t-else="">Inga förslag. Prova fler personer, en annan genre eller att en av er får ha läst.</t>
                 </div>
                 <t t-if="recommendations">
                     <div t-foreach="recommendations" t-as="rec" class="card mb-3 o_reco_card">
                         <div class="card-body">
+                            <img t-if="rec['has_poster']" t-attf-src="/my/reco/poster/#{rec['work_id']}"
+                                 class="float-end ms-3 rounded" style="width: 6rem;" loading="lazy"
+                                 t-att-alt="'Affisch: ' + rec['title']"/>
                             <h5 class="card-title mb-0" t-out="rec['title']"/>
+                            <div t-if="rec['title_en']" class="small fst-italic" t-out="rec['title_en']"/>
                             <div class="text-muted mb-2" t-out="rec['author']"/>
                             <p class="card-text" t-out="rec['motivation']"/>
                             <p t-if="rec['twin_names']" class="small fw-bold mb-2">
@@ -91,12 +107,13 @@
                                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                                 <input type="hidden" name="work_id" t-att-value="rec['work_id']"/>
                                 <button type="submit" class="btn btn-sm btn-outline-primary">
-                                    Vill läsa
+                                    <t t-out="'Vill se' if is_film else 'Vill läsa'"/>
                                 </button>
                             </form>
                         </div>
                     </div>
                 </t>
+                <t t-if="is_film" t-call="clio_reco_web.reco_tmdb_credit"/>
             </div>
         </t>
     </template>

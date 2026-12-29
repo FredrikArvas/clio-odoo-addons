@@ -8,6 +8,7 @@ import logging
 
 from odoo import fields, http
 from odoo.addons.clio_reco.lib import motivation
+from odoo.addons.clio_reco.models.reco_engine import WORK_TYPE_CODES
 from odoo.exceptions import AccessError, UserError
 from odoo.http import request
 
@@ -21,8 +22,8 @@ WISHABLE_TYPE_CODES = ('book', 'film', 'series')
 class RecoPortal(http.Controller):
 
     @http.route('/my/reco', type='http', auth='user', website=True, methods=['GET'])
-    def reco_form(self, **kw):
-        return self._render(self._form_values())
+    def reco_form(self, kind='book', **kw):
+        return self._render(self._form_values(kind=kind))
 
     @http.route('/my/reco', type='http', auth='user', website=True, methods=['POST'])
     def reco_run(self, **post):
@@ -31,6 +32,7 @@ class RecoPortal(http.Controller):
             person_ids=self._int_list(form.getlist('person')),
             genre_id=self._to_int(post.get('genre')),
             is_relaxed=bool(post.get('relaxed')),
+            kind=post.get('kind'),
         )
         if values['members']:
             self._add_recommendations(values)
@@ -48,7 +50,8 @@ class RecoPortal(http.Controller):
                 'user_id': request.env.uid, 'work_id': work.id, 'status': 'to-read',
                 'date_added': fields.Date.context_today(Reading), 'source': 'manual',
             })
-        return request.redirect('/my/reco?wished=1')
+        kind = 'book' if work.work_type_id.code == 'book' else 'film'
+        return request.redirect(f'/my/reco?kind={kind}&wished=1')
 
     # ------------------------------------------------------------ hjälpare
 
@@ -67,13 +70,20 @@ class RecoPortal(http.Controller):
             return []
         return [me.sudo()] + list(others.sorted('name'))
 
-    def _form_values(self, person_ids=None, genre_id=0, is_relaxed=False):
+    def _form_values(self, person_ids=None, genre_id=0, is_relaxed=False, kind='book'):
+        kind = kind if kind in WORK_TYPE_CODES else 'book'
         members = self._members()
         allowed = {m.id for m in members}
         # Jag ingår alltid; okända id:n (manipulerat formulär) släpps.
         selected = (set(person_ids or []) & allowed) | {request.env.uid}
-        genres = request.env['clio.media.genre'].sudo().search([], order='name')
+        # Filmer och serier saknar genrer än: genrevalet gäller bara böcker.
+        genres = request.env['clio.media.genre'].sudo().search(
+            [] if kind == 'book' else [('id', '=', 0)], order='name')
+        has_films = bool(request.env['clio.media.work'].sudo().search_count(
+            [('work_type_id.code', 'in', WORK_TYPE_CODES['film'])], limit=1))
         return {
+            'kind': kind,
+            'has_films': has_films,
             'page_name': 'reco',
             'members': members,
             'selected': selected,
@@ -91,7 +101,7 @@ class RecoPortal(http.Controller):
             [values['genre_id']] if values['genre_id'] else [])
         try:
             result = request.env['clio.reco.engine'].recommend(
-                persons, kind='book', genres=genres,
+                persons, kind=values['kind'], genres=genres,
                 unread_mode='few' if values['is_relaxed'] else 'none',
                 max_readers=MAX_READERS_WHEN_RELAXED, limit=RESULT_LIMIT)
         except (AccessError, UserError) as exc:
@@ -104,6 +114,10 @@ class RecoPortal(http.Controller):
         """Titel, upphov och motivering. Återanvänder wizardens LLM-väg och mall."""
         advisor = request.env['clio.reco.advisor'].sudo().new({'use_llm': True})
         recs = advisor._enrich(recs)
+        works = request.env['clio.media.work'].sudo().browse([r['work_id'] for r in recs])
+        for rec, work in zip(recs, works):
+            rec['title_en'] = work.title_en if work.title_en != work.name else False
+            rec['has_poster'] = work.work_type_id.code != 'book' and bool(work.image_128)
         texts, _source = advisor._motivations(recs, person_count)
         for rec in recs:
             rec['motivation'] = texts.get(rec['work_id']) or motivation.template_text(rec)

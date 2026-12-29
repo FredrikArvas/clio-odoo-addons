@@ -21,3 +21,4 @@ from . import reco_isbn
 from . import reco_storytel
 from . import reco_goodreads
 from . import reco_netflix
+from . import reco_tmdb

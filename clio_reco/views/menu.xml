@@ -67,39 +67,12 @@
         sequence="42"
         groups="clio_reco.group_clio_reco_manager"/>
 
-    <menuitem id="menu_clio_reco_storytel"
-        name="Importera Storytel"
-        parent="menu_clio_reco_root"
-        action="action_clio_reco_storytel"
-        sequence="43"
-        groups="clio_reco.group_clio_reco_manager"/>
-
-    <menuitem id="menu_clio_reco_goodreads"
-        name="Importera Goodreads"
-        parent="menu_clio_reco_root"
-        action="action_clio_reco_goodreads"
-        sequence="44"
-        groups="clio_reco.group_clio_reco_manager"/>
-
-    <menuitem id="menu_clio_reco_netflix"
-        name="Importera Netflix"
-        parent="menu_clio_reco_root"
-        action="action_clio_reco_netflix"
-        sequence="45"
-        groups="clio_reco.group_clio_reco_manager"/>
-
     <menuitem id="menu_clio_reco_person"
         name="Personer"
         parent="menu_clio_reco_root"
         action="action_clio_reco_person"
         sequence="5"
         groups="clio_reco.group_clio_reco_manager"/>
-
-    <menuitem id="menu_clio_reco_book"
-        name="Böcker"
-        parent="menu_clio_reco_root"
-        action="action_clio_reco_book"
-        sequence="8"/>
 
     <menuitem id="menu_clio_reco_tag"
         name="Taggar"
@@ -112,6 +85,50 @@
         parent="menu_clio_reco_root"
         action="action_clio_reco_membership"
         sequence="40"
+        groups="clio_reco.group_clio_reco_manager"/>
+
+    <menuitem id="menu_clio_reco_media"
+        name="Media"
+        parent="menu_clio_reco_root"
+        sequence="8"/>
+
+    <menuitem id="menu_clio_reco_book"
+        name="Böcker"
+        parent="menu_clio_reco_media"
+        action="action_clio_reco_book"
+        sequence="10"/>
+
+    <menuitem id="menu_clio_reco_film"
+        name="Film"
+        parent="menu_clio_reco_media"
+        action="action_clio_reco_film"
+        sequence="20"/>
+
+    <menuitem id="menu_clio_reco_import"
+        name="Importera"
+        parent="menu_clio_reco_root"
+        sequence="43"
+        groups="clio_reco.group_clio_reco_manager"/>
+
+    <menuitem id="menu_clio_reco_storytel"
+        name="Storytel"
+        parent="menu_clio_reco_import"
+        action="action_clio_reco_storytel"
+        sequence="10"
+        groups="clio_reco.group_clio_reco_manager"/>
+
+    <menuitem id="menu_clio_reco_goodreads"
+        name="Goodreads"
+        parent="menu_clio_reco_import"
+        action="action_clio_reco_goodreads"
+        sequence="20"
+        groups="clio_reco.group_clio_reco_manager"/>
+
+    <menuitem id="menu_clio_reco_netflix"
+        name="Netflix"
+        parent="menu_clio_reco_import"
+        action="action_clio_reco_netflix"
+        sequence="30"
         groups="clio_reco.group_clio_reco_manager"/>
 
 </odoo>

@@ -87,8 +87,8 @@ class RecoQueue(models.AbstractModel):
             return []
         types = self.env['clio.reco.engine'].sudo()._types(kind)
         return self.env['clio.media.work'].sudo().search(
-            [('work_type_id', 'in', types.ids), '|', ('name', 'ilike', term),
-             ('author', 'ilike', term)], limit=limit).ids
+            [('work_type_id', 'in', types.ids), '|', '|', ('name', 'ilike', term),
+             ('author', 'ilike', term), ('title_en', 'ilike', term)], limit=limit).ids
 
     # ------------------------------------------------------------ svar
 

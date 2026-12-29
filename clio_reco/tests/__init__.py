@@ -7,3 +7,4 @@ from . import test_reco_opt_out
 from . import test_reco_storytel
 from . import test_reco_goodreads
 from . import test_reco_netflix
+from . import test_reco_tmdb

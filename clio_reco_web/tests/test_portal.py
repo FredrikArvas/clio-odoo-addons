@@ -72,6 +72,27 @@ class TestRecoPortal(HttpCase):
         return self.env['clio.reco.reading'].search(
             [('work_id', '=', work.id), ('status', '=', 'to-read')])
 
+    def test_film_suggestions_and_words(self):
+        film = self.env['clio.media.work'].create(
+            {'name': 'Påhittad film', 'work_type_id': self.env.ref('clio_media.work_type_film').id})
+        context = self.env.ref('clio_reco.context_filmbetyg')
+        shared = [self.env['clio.media.work'].create(
+            {'name': f'Delad film {i}', 'work_type_id': film.work_type_id.id}) for i in range(5)]
+        self.env['clio.reco.rating'].create([
+            {'work_id': w.id, 'context_id': context.id, 'user_id': person.id, 'score': score}
+            for person in (self.anna, self.tora) for w, score in zip(shared, [5, 5, 1, 2, 4])
+        ] + [{'work_id': film.id, 'context_id': context.id, 'user_id': self.tora.id, 'score': 5}])
+        self._login(self.anna)
+        form = self.url_open('/my/reco?kind=film').text
+        self.assertIn('Vad ska vi se härnäst?', form)
+        text = self._run(kind='film', person=str(self.anna.id))
+        self.assertIn('Påhittad film', text)
+        self.assertNotIn('Tvillingens tips', text)
+        self.assertIn('Vill se', text)
+        self.assertIn('TMDB', text)
+        self.assertEqual(self.url_open(f'/my/reco/poster/{film.id}').status_code, 404)
+        self.assertEqual(self.url_open(f'/my/reco/poster/{self.tip.id}').status_code, 404)
+
     def test_anonymous_is_sent_to_login(self):
         response = self.url_open('/my/reco', allow_redirects=False)
         self.assertIn(response.status_code, (302, 303))
