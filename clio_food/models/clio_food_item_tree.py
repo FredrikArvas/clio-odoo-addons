@@ -4,11 +4,12 @@ import logging
 from odoo import api, models
 
 from ..lib import resolve, tree
+from .clio_food_preference import FORMS
 
 _logger = logging.getLogger(__name__)
 
 # Strängast först: avgör vilken rad som vinner när två födoämnen slås ihop.
-STRICTNESS = ('allergy', 'intolerance', 'avoid', 'dislike', 'like', 'ok')
+STRICTNESS = ('allergy', 'intolerance', 'avoid', 'dislike', 'like', 'neutral', 'ok')
 
 
 class ClioFoodItem(models.Model):
@@ -74,7 +75,8 @@ class ClioFoodItem(models.Model):
                 source = by_partner[partner][rule[1]]
                 Preference.create({
                     'partner_id': partner.id, 'item_id': self.id, 'level': rule[0],
-                    'source': source.source, 'note': source.note})
+                    'source': source.source, 'note': source.note,
+                    **{field: source[field] for field, _label in FORMS}})
 
     def _merge_into(self, target):
         """Flytta preferenserna till target och arkivera dubbletten."""
@@ -88,7 +90,13 @@ class ClioFoodItem(models.Model):
                 mine.item_id = target
                 continue
             if STRICTNESS.index(mine.level) < STRICTNESS.index(theirs.level):
-                theirs.with_context(tracking_disable=True).level = mine.level
+                theirs.with_context(tracking_disable=True).write({
+                    'level': mine.level,
+                    **{field: mine[field] for field, _label in FORMS}})
+            elif mine.level == theirs.level:
+                # Samma nivå: bara former som går bra enligt båda raderna blir kvar.
+                theirs.with_context(tracking_disable=True).write(
+                    {field: mine[field] and theirs[field] for field, _label in FORMS})
             mine.unlink()
         self.child_ids.parent_id = target
         self.active = False

@@ -75,6 +75,15 @@ class TestFoodPortal(HttpCase):
         self.assertIn('Ärvt: Allergi', page.text)
         self.assertEqual(self._rows(self.anna).item_id, self.nuts)
 
+    def test_neutral_and_forms(self):
+        mushroom = self.env.ref('clio_food.item_mushroom')
+        self._post('/my/food/set', item_id=mushroom.id, level='neutral')
+        self.assertEqual(self._rows(self.anna).level, 'neutral')
+        self._post('/my/food/set', item_id=mushroom.id, level='avoid')
+        page = self._post('/my/food/set', item_id=mushroom.id, toggle_form='ok_blended')
+        self.assertTrue(self._rows(self.anna).ok_blended)
+        self.assertIn('går bra mixad', page.text)
+
     def test_confirm_and_clear_only_own(self):
         self._post('/my/food/add', item_id=self.nuts.id, level='allergy')
         self._post('/my/food/confirm')

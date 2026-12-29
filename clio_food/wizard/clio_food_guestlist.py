@@ -83,10 +83,11 @@ class ClioFoodGuestlist(models.TransientModel):
                 text = f'{partner.name} ({labels[level].lower()}'
                 if skip:
                     text += '; tål ' + ', '.join(items.browse(skip).mapped('name'))
-                note = partner.food_preference_ids.filtered(
-                    lambda p: p.item_id.id == row['item_id']).note
-                if note:
-                    text += f'; {note}'
+                preference = partner.food_preference_ids.filtered(
+                    lambda p: p.item_id.id == row['item_id'])
+                for extra in (preference._forms_text(), preference.note):
+                    if extra:
+                        text += f'; {extra}'
                 guests.append(text + ')')
             values.append({
                 'section': row['section'],

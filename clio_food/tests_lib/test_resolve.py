@@ -60,3 +60,12 @@ def test_summary_sections_and_overruled_soft_row():
                       'b': {PEANUT: 'dislike', ALMOND: 'like'}}, PARENTS)
     assert {(r['section'], r['item_id']) for r in rows} == {
         ('excluded', NUTS), ('avoid', PEANUT), ('like', ALMOND)}
+
+
+def test_neutral_overrides_family_taste_but_not_exclusion():
+    assert effective_rule(HAZEL, {NUTS: 'like', HAZEL: 'neutral'}, PARENTS) == ('neutral', HAZEL)
+    assert effective_rule(HAZEL, {NUTS: 'allergy', HAZEL: 'neutral'}, PARENTS) == ('allergy', NUTS)
+
+
+def test_neutral_is_not_summarized():
+    assert summarize({'Anna': {HAZEL: 'neutral'}}, PARENTS) == []

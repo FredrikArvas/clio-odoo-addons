@@ -10,7 +10,9 @@ bara av ett uttryckligt "tål". Att gilla eller ogilla något häver ingen aller
 # Strängast först. Ordningen används när flera gäster har regler för samma födoämne.
 EXCLUDING = ('allergy', 'intolerance', 'avoid')
 TOLERATES = 'ok'
-SOFT = ('dislike', 'like')
+# 'neutral' är ett ställningstagande utan verkan: det går före familjens gillar och
+# ogillar, häver ingen uteslutande regel och syns inte i gästlistan.
+SOFT = ('dislike', 'like', 'neutral')
 
 
 def effective_rule(item_id, rules, parents):

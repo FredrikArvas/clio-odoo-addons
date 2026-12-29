@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_clio_food_person_form_invite" model="ir.ui.view">
+        <field name="name">res.partner.form.clio.food.invite</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="clio_food.view_clio_food_person_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_food_invite" type="object" string="Lägg upp och bjud in"
+                        icon="fa-envelope" groups="base.group_system" invisible="not id"
+                        confirm="Ett portalkonto skapas och en inloggningslänk mejlas till adressen på kortet."/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

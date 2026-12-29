@@ -30,7 +30,9 @@ class FoodPortal(http.Controller):
             'open_ids': {int(i) for i in (focused.parent_path or '').split('/')[:-2]},
             'ask': ask,
             'page_name': 'food',
-            'preferences': partner.food_preference_ids.sorted(lambda p: p.item_id.complete_name),
+            # Neutrala val syns i trädet men skulle skymma resten i listan överst.
+            'preferences': partner.food_preference_ids.filtered(
+                lambda p: p.level != 'neutral').sorted(lambda p: p.item_id.complete_name),
             'confirmed_date': partner.food_confirmed_date,
             'consent_date': partner.food_consent_date,
             'items': items,
@@ -43,8 +45,11 @@ class FoodPortal(http.Controller):
         }
 
     @http.route('/my/food/set', type='http', auth='user', website=True, methods=['POST'])
-    def food_set(self, item_id=None, level=None, note=None, confirmed=None, origin=None, **post):
+    def food_set(self, item_id=None, level=None, note=None, confirmed=None, origin=None,
+                 toggle_form=None, **post):
         item = request.env['clio.food.item'].sudo().browse(self._to_int(item_id)).exists()
+        if item and toggle_form:
+            return self._toggle(item, toggle_form, note)
         # Utan nivå i anropet görs inget: tom nivå betyder ta bort.
         if not item or level is None:
             return request.redirect('/my/food?saved=invalid')
@@ -65,6 +70,14 @@ class FoodPortal(http.Controller):
         if not item or not item.active:
             return request.redirect('/my/food?saved=invalid')
         return self._apply(item, level, None, False, 'tree')
+
+    def _toggle(self, item, form, note):
+        partner = self._own_partner()
+        if note is not None:
+            note = note.strip()[:NOTE_MAX_LENGTH]
+        result = item._toggle_form(partner, form, note=note)
+        return request.render('clio_food.portal_food', self._food_values(
+            partner, focus=item.id, message=result))
 
     def _apply(self, item, level, note, confirmed, origin):
         """Spara valet och rita sidan direkt, så att inget om mat hamnar i adressen."""

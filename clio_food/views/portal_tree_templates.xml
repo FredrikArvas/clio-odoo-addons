@@ -50,6 +50,12 @@
                                 <t t-set="color" t-value="'success'"/>
                             </t>
                         </t>
+                        <t t-if="not node['is_excluded'] or node['own'] == 'neutral'">
+                            <t t-call="clio_food.portal_food_button">
+                                <t t-set="level" t-value="'neutral'"/>
+                                <t t-set="color" t-value="'secondary'"/>
+                            </t>
+                        </t>
                         <t t-if="not node['is_excluded'] or node['own'] == 'dislike'">
                             <t t-call="clio_food.portal_food_button">
                                 <t t-set="level" t-value="'dislike'"/>
@@ -61,6 +67,16 @@
                             <t t-set="color" t-value="'danger'"/>
                         </t>
                     </span>
+                </div>
+                <div t-if="node['own'] in ('dislike', 'avoid')" class="small o_food_forms">
+                    <span class="me-1">Går bra om:</span>
+                    <t t-foreach="(('ok_blended', 'Mixad'), ('ok_flour', 'Mjöl'))" t-as="form">
+                        <button type="submit" name="toggle_form" t-att-value="form[0]"
+                                t-att-aria-pressed="'true' if node['forms'][form[0]] else 'false'"
+                                t-attf-class="btn btn-sm me-1 mb-1 #{'btn-primary' if node['forms'][form[0]] else 'btn-outline-primary'}">
+                            <t t-if="node['forms'][form[0]]">✓ </t><t t-out="form[1]"/>
+                        </button>
+                    </t>
                 </div>
                 <div t-if="node['inherited']" class="small text-muted">
                     Ärvt: <t t-out="level_labels[node['inherited'][0]]"/>

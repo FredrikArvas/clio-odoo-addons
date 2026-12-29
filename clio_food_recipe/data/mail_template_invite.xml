@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="email_template_food_invite" model="mail.template">
+        <field name="name">Mat: inbjudan</field>
+        <field name="model_id" ref="base.model_res_users"/>
+        <field name="subject">Du är inbjuden till {{ object.company_id.name }}</field>
+        <field name="email_to">{{ object.login }}</field>
+        <field name="body_html" type="html">
+            <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px;">
+                <p>Hej <t t-out="object.name"/>,</p>
+                <p>Du är inbjuden att lägga in din matlista, så att den som bjuder på mat vet
+                   vad du tål och tycker om. Du behöver inget lösenord.</p>
+                <div style="text-align: center; margin: 32px 0;">
+                    <a t-att-href="ctx.get('verify_url')"
+                       style="background-color: #714B67; color: white; padding: 12px 28px; text-decoration: none; border-radius: 4px; font-size: 16px;">
+                        Öppna min matlista
+                    </a>
+                </div>
+                <p>Länken gäller i 72 timmar och kan användas en gång. Nästa gång går du till
+                   <a t-att-href="object.get_base_url() + '/web/login'"><t t-out="object.get_base_url() + '/web/login'"/></a>,
+                   skriver din e-postadress och får en ny länk.</p>
+                <p style="color: #888; font-size: 13px;">
+                    Vet du inte vad det här gäller kan du bortse från mejlet.
+                </p>
+            </div>
+        </field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+
+</odoo>

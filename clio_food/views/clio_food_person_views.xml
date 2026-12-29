@@ -57,6 +57,10 @@
                               decoration-success="level in ('like', 'ok')">
                             <field name="item_id" options="{'no_quick_create': True}"/>
                             <field name="level"/>
+                            <field name="ok_blended" optional="show"
+                                   readonly="level not in ('dislike', 'avoid')"/>
+                            <field name="ok_flour" optional="show"
+                                   readonly="level not in ('dislike', 'avoid')"/>
                             <field name="source"/>
                             <field name="note"/>
                         </list>

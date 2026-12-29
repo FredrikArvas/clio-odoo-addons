@@ -79,7 +79,7 @@ class ClioFoodGuide(models.TransientModel):
         values = {
             'item_id': node['id'],
             'name': f"Hela gruppen {node['name']}" if is_heading else node['name'],
-            'own': node['own'], 'note': node['note'],
+            'own': node['own'], 'note': node['note'], **node['forms'],
             'inherited': inherited and f'Ärvt: {dict(LEVELS)[inherited[0]]} ({inherited[1]})',
             'is_excluded': node['is_excluded'],
             'choice_count': node['count'],
@@ -109,6 +109,15 @@ class ClioFoodGuide(models.TransientModel):
             raise UserError(CONSENT_MISSING)
         self._fill(asking=(item.id, level) if result == 'confirm' else None)
 
+    def _toggle_form(self, item, form):
+        self.ensure_one()
+        if not self.source:
+            raise UserError('Välj först var uppgifterna kommer från.')
+        self.partner_id._check_food_visible()
+        if item._toggle_form(self.partner_id, form, source=self.source) != 'saved':
+            raise UserError('"Går bra" kan bara anges för Ogillar och Äter inte.')
+        self._fill()
+
     def _go_to(self, node):
         self.ensure_one()
         self.node_id = node
@@ -130,6 +139,8 @@ class ClioFoodGuideLine(models.TransientModel):
     name = fields.Char(readonly=True)
     own = fields.Selection(LEVELS, string='Val', readonly=True)
     note = fields.Char(string='Anteckning', readonly=True)
+    ok_blended = fields.Boolean(readonly=True)
+    ok_flour = fields.Boolean(readonly=True)
     inherited = fields.Char(string='Ärvt', readonly=True)
     is_excluded = fields.Boolean(readonly=True)
     choice_count = fields.Integer(readonly=True)
@@ -144,6 +155,10 @@ class ClioFoodGuideLine(models.TransientModel):
         if level not in dict(LEVELS):
             raise UserError('Okänd nivå.')
         self.guide_id._set(self.item_id, False if level == self.own else level)
+
+    def action_toggle_form(self):
+        self.ensure_one()
+        self.guide_id._toggle_form(self.item_id, self.env.context.get('food_form'))
 
     def action_confirm(self):
         self.ensure_one()

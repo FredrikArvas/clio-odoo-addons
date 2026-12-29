@@ -10,16 +10,16 @@ när clio_magic_login saknar account i sina deps).
 Template-routes (/web/login GET/POST) testas ej — asset-pipeline kraschar
 i HttpCase utan --update. De verifieras live.
 """
-from odoo.tests.common import HttpCase, TransactionCase
+from odoo.tests.common import HttpCase, TransactionCase, new_test_user
 
 
 def _get_portal_user(env):
-    """Hämtar en befintlig aktiv portalanvändare."""
+    """En befintlig aktiv portalanvändare, i en tom databas en ny."""
     user = env['res.users'].search(
         [('share', '=', True), ('active', '=', True)], limit=1
     )
     if not user:
-        raise Exception('Inga portalanvändare hittades i databasen')
+        user = new_test_user(env, login='magic.portal', groups='base.group_portal')
     return user
 
 

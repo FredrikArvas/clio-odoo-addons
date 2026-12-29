@@ -1,5 +1,5 @@
 import logging
-from urllib.parse import quote as url_quote, urlencode as url_encode
+from urllib.parse import urlencode as url_encode
 
 from odoo import http, _
 from odoo.addons.auth_signup.controllers.main import AuthSignupHome
@@ -34,7 +34,8 @@ class MagicLoginController(AuthSignupHome):
 
         return response
 
-    @http.route('/web/magic_login/verify', type='http', auth='none', methods=['GET'], csrf=False)
+    @http.route('/web/magic_login/verify', type='http', auth='none', methods=['GET'], csrf=False,
+                readonly=False)
     def magic_login_verify(self, token='', redirect='', **kw):
         ensure_db()
 
@@ -63,6 +64,8 @@ class MagicLoginController(AuthSignupHome):
         request.session['pre_uid'] = user.id
         request.session.finalize(request.env)
         request.update_env(user=user)
+        # Inloggningsdatumet ingår i nyckeln: länken slutar gälla efter första användningen.
+        request.env['res.users'].browse(user.id).sudo()._update_last_login()
 
         _logger.info("Magic link login: user %s (%s) logged in from %s",
                      user.login, user.id, request.httprequest.remote_addr)
@@ -110,33 +113,8 @@ class MagicLoginController(AuthSignupHome):
         return new_response
 
     def _send_magic_link_email(self, user, redirect=''):
-        partner = user.partner_id.sudo()
-        # signup_prepare is the correct Odoo 19 API — writes token to partner.signup_token
-        partner.signup_prepare(signup_type='magic', expiration=MAGIC_LINK_EXPIRY_HOURS)
-        token = partner.signup_token
-
-        base_url = request.env['ir.config_parameter'].sudo().get_param('web.base.url', '')
-        verify_url = '%s/web/magic_login/verify?token=%s' % (base_url, token)
-        if redirect:
-            verify_url += '&redirect=%s' % url_quote(redirect)
-
-        template = request.env.ref(
-            'clio_magic_login.email_template_magic_link', raise_if_not_found=False
-        )
-        if not template:
-            raise RuntimeError("Mail-template clio_magic_login.email_template_magic_link saknas")
-
-        # Use company email as sender — generic, works in any database
-        company = user.sudo().company_id
-        email_from = (
-            company.email
-            or request.env['ir.config_parameter'].sudo().get_param('mail.default.from', '')
-        )
-        email_values = {'email_from': email_from} if email_from else {}
-
-        template.sudo().with_context(verify_url=verify_url).send_mail(
-            user.id, force_send=True, email_values=email_values
-        )
+        template = request.env.ref('clio_magic_login.email_template_magic_link')
+        user._send_magic_link(template, MAGIC_LINK_EXPIRY_HOURS, redirect)
 
     def _notify_admin_unknown_login(self, login):
         ICP = request.env['ir.config_parameter'].sudo()

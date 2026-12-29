@@ -55,6 +55,8 @@
                             <ul>
                                 <li>Allergi, Intolerans eller Äter inte: det serveras inte till dig.</li>
                                 <li>Ogillar: undviks helst.</li>
+                                <li>Neutral: går bra, varken eller.</li>
+                                <li>Går bra om (vid Ogillar och Äter inte): till exempel mixad.</li>
                                 <li>Tål (undantag): går bra trots en regel för familjen, till exempel
                                     Mandel när du har Nötter.</li>
                                 <li>Gillar: tips till den som lagar.</li>
@@ -97,6 +99,8 @@
                             <div>
                                 <strong t-out="preference.item_id.complete_name"/>:
                                 <t t-out="level_labels[preference.level]"/>
+                                <t t-set="forms" t-value="preference._forms_text()"/>
+                                <t t-if="forms">, <t t-out="forms"/></t>
                                 <div t-if="preference.note" class="small text-muted" t-out="preference.note"/>
                             </div>
                             <form action="/my/food/set" method="post">

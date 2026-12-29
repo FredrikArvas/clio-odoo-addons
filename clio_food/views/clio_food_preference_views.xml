@@ -11,6 +11,8 @@
                 <field name="partner_id"/>
                 <field name="item_id"/>
                 <field name="level"/>
+                <field name="ok_blended" optional="show"/>
+                <field name="ok_flour" optional="show"/>
                 <field name="source" optional="show"/>
                 <field name="note" optional="show"/>
             </list>
@@ -28,6 +30,8 @@
                             <field name="partner_id"/>
                             <field name="item_id"/>
                             <field name="level"/>
+                            <field name="ok_blended" invisible="level not in ('dislike', 'avoid')"/>
+                            <field name="ok_flour" invisible="level not in ('dislike', 'avoid')"/>
                         </group>
                         <group>
                             <field name="source"/>

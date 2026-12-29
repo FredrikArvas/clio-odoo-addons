@@ -3,7 +3,7 @@ from odoo import api, models
 
 from ..lib import resolve
 from ..lib.suggestions import SUGGESTIONS
-from .clio_food_preference import HEALTH_LEVELS, LEVELS
+from .clio_food_preference import FORM_LEVELS, FORMS, HEALTH_LEVELS, LEVELS
 
 
 class ClioFoodItem(models.Model):
@@ -33,6 +33,7 @@ class ClioFoodItem(models.Model):
                 'id': item.id, 'name': item.name,
                 'search': f'{item.name} {item.synonyms or ""}'.casefold(),
                 'own': bool(row) and row.level, 'note': bool(row) and row.note or '',
+                'forms': {field: bool(row) and row[field] for field, _label in FORMS},
                 'inherited': inherited,
                 'is_excluded': bool(inherited) and inherited[0] in resolve.EXCLUDING,
                 'count': 0, 'children': [],
@@ -98,6 +99,21 @@ class ClioFoodItem(models.Model):
             self.env['clio.food.preference'].sudo().with_context(
                 mail_create_nosubscribe=True).create(
                     dict(values, partner_id=partner.id, item_id=self.id))
+        return 'saved'
+
+    def _toggle_form(self, partner, form, note=None, source='self'):
+        """Slå av eller på att en form går bra. Kräver eget val Ogillar eller Äter inte.
+
+        Returnerar 'saved' eller 'invalid'.
+        """
+        self.ensure_one()
+        row = partner.food_preference_ids.filtered(lambda p: p.item_id == self)
+        if form not in dict(FORMS) or row.level not in FORM_LEVELS:
+            return 'invalid'
+        values = {form: not row[form], 'source': source}
+        if note is not None:
+            values['note'] = note
+        row.write(values)
         return 'saved'
 
     @api.model

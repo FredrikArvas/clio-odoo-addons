@@ -67,6 +67,14 @@ konto** (Fredriks val 2026-12-26). Medlemmarna synkas från sällskapet, och en
 constraint på `discuss.channel.member` stoppar inbjudningar och gästlänkar förbi det.
 Portalanvändare kommer till `/discuss/channel/<id>`.
 
+## Neutral och "går bra om"
+
+`neutral` är ett ställningstagande utan verkan (`resolve.SOFT`): häver ingen regel,
+syns inte i gästlistan eller i listan överst på `/my/food`. `ok_blended` och
+`ok_flour` gäller bara Ogillar och Äter inte (`FORM_LEVELS`) och släpps när nivån
+byts. De visas i gästlistan men ändrar inte receptbedömningen: "Äter inte" spärrar
+receptet även om en form går bra.
+
 ## Chatter
 
 Alla formulär för sparade poster har chatter. Preferensraderna loggar i sin egen
