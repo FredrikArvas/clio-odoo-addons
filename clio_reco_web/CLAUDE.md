@@ -37,3 +37,11 @@ odoo -c /etc/odoo/odoo.conf --addons-path=/tmp/reco_web_ci,<ordinarie path> \
 - Urval och svar ligger i `clio.reco.queue`; controllern har ingen egen urvalslogik.
 - Inget betyg är förvalt. Inget användar-id tas emot från anropet.
 - Film visas som flik först när katalogen har filmer.
+
+## Film och serier
+
+- `/my/reco?kind=film` ger förslag; genrevalet visas bara för böcker (film saknar genrer).
+  Förslagen kräver att fler i smakgruppen har lagt in filmer.
+- Affischer serveras av `/my/reco/poster/<id>` (inloggad, bara film och serier). `sudo()`
+  eftersom portalen saknar läsrätt på verken.
+- Sidor med filmer måste ange TMDB som källa (mallen `reco_tmdb_credit`).

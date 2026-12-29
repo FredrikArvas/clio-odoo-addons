@@ -23,7 +23,8 @@ Smakrådgivaren är en familjetjänst med egen databas `smakradgivaren`
 | — | `wizard/reco_hidden_test.py` + `lib/hidden_test.py` | Gömt-bok-testet (se ADR-003) |
 | — | `lib/matching.py`, `lib/parsers.py` | Titel/författare-matchning, Goodreads (CSV + xlsx)/Notion/Bokregister-parsers (ren Python) |
 | — | `models/reco_person.py`, `reco_membership.py` | SQL-vyer för menyerna Personer och Medlemmar (bara administratör) |
-| — | `views/reco_book_views.xml`, `reco_tag_views.xml` | Menyerna Böcker och Taggar (kurator; räknar det användaren får se) |
+| — | `views/reco_book_views.xml`, `reco_tag_views.xml` | Menyerna Media → Böcker/Film och Taggar (kurator; räknar det användaren får se) |
+| — | `views/menu.xml` | Importera → Storytel, Goodreads, Netflix (reco-administratör) |
 | — | `scripts/` | `normalize_sources.py` (lokalt), `setup_people.py` + `run_import.py` (odoo shell) |
 
 ## Betygskön (`models/reco_queue.py` + `lib/queue.py`)
