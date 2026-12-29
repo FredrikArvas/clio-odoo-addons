@@ -29,7 +29,11 @@ class TestRecoTmdb(TransactionCase):
         return lookup
 
     def test_found_work_gets_title_and_poster_but_keeps_its_name(self):
-        self._cron({'tmdb_id': 7, 'title_en': 'Invented Film', 'poster_path': '/x.png'})
+        self._cron({'tmdb_id': 7, 'title_en': 'Invented Film',
+                    'overview': 'Om <b> skog.', 'creators': 'Vera Skog',
+                    'poster_path': '/x.png'})
+        self.assertEqual(self.film.author, 'Vera Skog')
+        self.assertIn('Om &lt;b&gt; skog.', self.film.description)
         self.assertEqual((self.film.name, self.film.title_en, self.film.tmdb_state),
                          ('Påhittad film', 'Invented Film', 'found'))
         self.assertTrue(self.film.image_128)
@@ -50,3 +54,12 @@ class TestRecoTmdb(TransactionCase):
         with patch.dict(os.environ, {'TMDB_API_KEY': ''}), patch.object(tmdb, 'lookup') as lookup:
             self.works._cron_tmdb()
         lookup.assert_not_called()
+
+    def test_own_description_is_kept(self):
+        self.film.description = '<p>Egen text</p>'
+        self.film.author = 'Eget namn'
+        self._cron({'tmdb_id': 7, 'title_en': 'Invented Film', 'overview': 'Från TMDB',
+                    'creators': 'Vera Skog', 'poster_path': ''})
+        self.assertEqual(self.film.author, 'Eget namn')
+        self.assertIn('Egen text', self.film.description)
+        self.assertNotIn('Från TMDB', self.film.description)

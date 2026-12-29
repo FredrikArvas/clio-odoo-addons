@@ -1,4 +1,4 @@
-"""Engelsk titel och affisch för filmer och serier från TMDB. Ingen Odoo.
+"""Engelsk titel, beskrivning, upphov och affisch för filmer och serier från TMDB. Ingen Odoo.
 
 Bara titeln och typen (film eller serie) skickas, aldrig vem som har sett något.
 TMDB kräver att källan anges och att uppgifterna hämtas om inom sex månader.
@@ -23,7 +23,7 @@ PATHS = {'film': 'movie', 'series': 'tv'}
 
 
 def lookup(title: str, kind: str, api_key: str, tmdb_id: int | None = None) -> dict | None:
-    """{'tmdb_id', 'title_en', 'poster_path'} eller None när träffen är osäker.
+    """{'tmdb_id', 'title_en', 'overview', 'creators', 'poster_path'} eller None när träffen är osäker.
 
     Med ``tmdb_id`` (satt för hand) hämtas just den posten. Nätverksfel släpps
     vidare så att anroparen kan försöka igen senare.
@@ -34,12 +34,34 @@ def lookup(title: str, kind: str, api_key: str, tmdb_id: int | None = None) -> d
         tmdb_id = pick(title, found.get('results') or [])
     if not tmdb_id:
         return None
-    detail = _get(f'{path}/{int(tmdb_id)}', api_key, language='en-US')
+    detail = _get(f'{path}/{int(tmdb_id)}', api_key, language='en-US',
+                  append_to_response='translations,credits')
     return {
         'tmdb_id': int(tmdb_id),
         'title_en': detail.get('title') or detail.get('name') or '',
+        'overview': overview(detail),
+        'creators': creators(detail, kind),
         'poster_path': detail.get('poster_path') or '',
     }
+
+
+def creators(detail: dict, kind: str) -> str:
+    """Regissören för en film, skaparen för en serie. Flera skiljs med komma."""
+    if kind == 'series':
+        people = detail.get('created_by') or []
+    else:
+        crew = (detail.get('credits') or {}).get('crew') or []
+        people = [p for p in crew if p.get('job') == 'Director']
+    return ', '.join(dict.fromkeys(p['name'] for p in people if p.get('name')))
+
+
+def overview(detail: dict) -> str:
+    """Svensk beskrivning om TMDB har en, annars den engelska."""
+    for item in (detail.get('translations') or {}).get('translations') or []:
+        text = ((item.get('data') or {}).get('overview') or '').strip()
+        if item.get('iso_639_1') == 'sv' and text:
+            return text
+    return (detail.get('overview') or '').strip()
 
 
 def pick(title: str, results: list[dict]) -> int | None:

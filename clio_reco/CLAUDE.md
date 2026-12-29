@@ -106,6 +106,8 @@ som skrivs ut av Python på Windows och pipas över ssh får ett osynligt `\r`. 
 Netflix (R6b): menyn **Importera Netflix** (`lib/netflix.py`, `models/reco_netflix.py`) tar
 profilens egen visningshistorik (`Title`, `Date`; hämtas per profil på Netflix) och, som tillval,
 `Ratings.csv` ur kontoexporten (då anges profilens namn). Läs aldrig andra filer ur kontoexporten.
+**Bara filmerna** (`_import_catalog`) lägger in verken utan person: inga tittningar, betyg eller
+profil. Motorn föreslår ett sådant verk först när någon jämförbar person har kopplats till det.
 Historiken saknar tittartid, upphov och typ:
 - Serie känns igen på säsongs- eller avsnittsled, eller på ett namn som flera titlar börjar med
   (säsong 1 skrivs ofta `Serie: Avsnitt`). Resten är filmer.
@@ -114,7 +116,7 @@ Historiken saknar tittartid, upphov och typ:
 - Tummar 1/2/3 → betyg 2/4/5 i Filmbetyg.
 
 **TMDB** (`lib/tmdb.py`, `models/reco_tmdb.py`): cron hämtar engelsk titel och affisch till
-filmer och serier. Nyckeln ur `TMDB_API_KEY` i `/opt/odoo19/.env` (parametern
+filmer och serier, samt beskrivning (svensk, annars engelsk) när verket saknar en, och regissör (film) eller skapare (serie) i `author`. Nyckeln ur `TMDB_API_KEY` i `/opt/odoo19/.env` (parametern
 `clio_reco.tmdb_api_key_env` byter namnet). Bara titel och typ skickas. Osäkra träffar lämnas
 tomma; ange `TMDB-id` på verket för att rätta. TMDB kräver källangivelse i portalen och ny
 hämtning inom sex månader (här 150 dagar).

@@ -56,6 +56,7 @@
                 <field name="image_128" widget="image" string="Affisch" options="{'size': [0, 48]}"/>
                 <field name="name"/>
                 <field name="title_en"/>
+                <field name="author" string="Regi/skapare"/>
                 <field name="work_type_id"/>
                 <field name="year" optional="show"/>
                 <field name="genre_ids" widget="many2many_tags" optional="hide"/>
@@ -72,8 +73,10 @@
         <field name="arch" type="xml">
             <search>
                 <field name="name" filter_domain="['|', ('name', 'ilike', self), ('title_en', 'ilike', self)]"/>
+                <field name="author" string="Regi/skapare"/>
                 <filter name="only_film" string="Filmer" domain="[('work_type_id.code', '=', 'film')]"/>
                 <filter name="only_series" string="Serier" domain="[('work_type_id.code', '=', 'series')]"/>
+                <filter name="group_author" string="Regi/skapare" context="{'group_by': 'author'}"/>
                 <filter name="group_type" string="Typ" context="{'group_by': 'work_type_id'}"/>
                 <filter name="group_year" string="År" context="{'group_by': 'year'}"/>
             </search>

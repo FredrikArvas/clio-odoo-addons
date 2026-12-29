@@ -15,11 +15,13 @@
                     <h3 class="mb-0">Importen är klar</h3>
                 </div>
                 <group invisible="state == 'done'">
-                    <field name="user_id" options="{'no_create': True}"/>
+                    <field name="catalog_only"/>
+                    <field name="user_id" options="{'no_create': True}" invisible="catalog_only"
+                           required="not catalog_only and state != 'done'"/>
                     <field name="file" string="Visningshistorik (CSV)" filename="filename"
                            options="{'accepted_file_extensions': '.csv'}" required="state != 'done'"/>
                     <field name="filename" invisible="1"/>
-                    <field name="ratings_file" filename="ratings_filename"
+                    <field name="ratings_file" filename="ratings_filename" invisible="catalog_only"
                            options="{'accepted_file_extensions': '.csv'}"/>
                     <field name="ratings_filename" invisible="1"/>
                     <field name="profile" invisible="not ratings_file"

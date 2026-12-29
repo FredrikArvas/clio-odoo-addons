@@ -19,6 +19,11 @@
                     </button>
                 </div>
             </xpath>
+            <!-- Större affisch än standardens avatar. -->
+            <xpath expr="//field[@name='image_1920']" position="attributes">
+                <attribute name="class">float-end ms-3 mb-3</attribute>
+                <attribute name="options">{'preview_image': 'image_512', 'size': [0, 360]}</attribute>
+            </xpath>
             <xpath expr="//field[@name='year']" position="after">
                 <field name="title_en"/>
                 <field name="tmdb_id"/>
@@ -37,6 +42,18 @@
                     </field>
                 </page>
             </xpath>
+        </field>
+    </record>
+
+    <!-- Liten bild i listan Verk -->
+    <record id="view_clio_media_work_list_reco" model="ir.ui.view">
+        <field name="name">clio.media.work.list.reco</field>
+        <field name="model">clio.media.work</field>
+        <field name="inherit_id" ref="clio_media.view_clio_media_work_list"/>
+        <field name="arch" type="xml">
+            <field name="name" position="before">
+                <field name="image_128" widget="image" string="Bild" options="{'size': [0, 32]}"/>
+            </field>
         </field>
     </record>
 

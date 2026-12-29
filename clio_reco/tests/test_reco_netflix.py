@@ -120,3 +120,35 @@ class TestRecoNetflix(TransactionCase):
         self.assertEqual((wizard.state, bool(wizard.file), bool(wizard.ratings_file)),
                          ('done', False, False))
         self.assertEqual(len(self._readings()), 1)
+
+    def test_catalog_only_creates_works_without_links(self):
+        content = _file(_view('Påhittad film'), _episode(1))
+        maps = self.env['clio.reco.person.map']
+        before = (self.env['clio.reco.reading'].search_count([]),
+                  self.env['clio.reco.rating'].search_count([]), maps.search_count([]))
+        preview = self.importer._import_catalog(content)
+        self.assertEqual(preview['new_works'], 2)
+        self.assertFalse(self._work('Påhittad film'))
+        first = self.importer._import_catalog(content, dry_run=False)
+        second = self.importer._import_catalog(content, dry_run=False)
+        self.assertEqual((first['new_works'], second['new_works']), (2, 0))
+        self.assertEqual(self._work('Påhittad serie').work_type_id.code, 'series')
+        self.assertEqual(before, (self.env['clio.reco.reading'].search_count([]),
+                                  self.env['clio.reco.rating'].search_count([]),
+                                  maps.search_count([])))
+
+    def test_wizard_without_person_needs_catalog_only(self):
+        manager = self.env['res.users'].create({
+            'name': 'Admin', 'login': 'catalog_admin@test.local',
+            'group_ids': [(6, 0, [self.env.ref('base.group_user').id,
+                                  self.env.ref('clio_reco.group_clio_reco_manager').id])]})
+        wizard = self.env['clio.reco.netflix.wizard'].with_user(manager).create({
+            'file': base64.b64encode(_file(_view('Påhittad film')))})
+        with self.assertRaises(UserError):
+            wizard.action_preview()
+        wizard.catalog_only = True
+        wizard.action_preview()
+        wizard.action_import()
+        self.assertEqual((wizard.state, bool(wizard.file)), ('done', False))
+        self.assertTrue(self._work('Påhittad film'))
+        self.assertFalse(self._readings())

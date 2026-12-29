@@ -1,11 +1,14 @@
-"""Engelsk titel och affisch på filmer och serier, hämtade från TMDB i bakgrunden."""
+"""Engelsk titel, beskrivning, upphov och affisch på filmer och serier, hämtade från TMDB i bakgrunden."""
 import base64
 import logging
 import os
 import time
 from datetime import timedelta
 
+from markupsafe import Markup
+
 from odoo import api, fields, models
+from odoo.tools import is_html_empty
 
 from ..lib import tmdb
 
@@ -81,6 +84,11 @@ class ClioMediaWorkTmdb(models.Model):
         vals = {'tmdb_state': 'found' if info else 'missing', 'tmdb_checked_at': fields.Datetime.now()}
         if info:
             vals.update(tmdb_id=info['tmdb_id'], title_en=info['title_en'] or False)
+            # Upphov och beskrivning som redan finns skrivs aldrig över.
+            if info['creators'] and not self.author:
+                vals['author'] = info['creators']
+            if info['overview'] and is_html_empty(self.description):
+                vals['description'] = Markup('<p>%s</p>') % info['overview']
             if info['poster_path']:
                 vals['image_1920'] = base64.b64encode(tmdb.poster(info['poster_path']))
         self.write(vals)

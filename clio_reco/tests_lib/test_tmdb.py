@@ -36,5 +36,22 @@ def test_lookup_uses_given_id_and_reads_english_title(monkeypatch):
 
     monkeypatch.setattr(tmdb, '_get', fake)
     assert tmdb.lookup('Skogen', 'series', 'nyckel', tmdb_id=7) == {
-        'tmdb_id': 7, 'title_en': 'The Forest', 'poster_path': '/x.jpg'}
+        'tmdb_id': 7, 'title_en': 'The Forest', 'overview': '', 'creators': '', 'poster_path': '/x.jpg'}
     assert calls == ['tv/7']
+
+
+def test_overview_prefers_swedish_and_falls_back_to_english():
+    swedish = {'iso_639_1': 'sv', 'data': {'overview': 'En skog.'}}
+    detail = {'overview': 'A forest.', 'translations': {'translations': [swedish]}}
+    assert tmdb.overview(detail) == 'En skog.'
+    swedish['data']['overview'] = ''
+    assert tmdb.overview(detail) == 'A forest.'
+    assert tmdb.overview({}) == ''
+
+
+def test_creators_are_director_or_series_creator():
+    crew = [{'job': 'Director', 'name': 'Vera Skog'}, {'job': 'Editor', 'name': 'Bo Sjö'}]
+    assert tmdb.creators({'credits': {'crew': crew}}, 'film') == 'Vera Skog'
+    created = [{'name': 'Bo Sjö'}, {'name': 'Vera Skog'}]
+    assert tmdb.creators({'created_by': created}, 'series') == 'Bo Sjö, Vera Skog'
+    assert tmdb.creators({}, 'film') == ''

@@ -55,6 +55,34 @@ class RecoNetflix(models.AbstractModel):
         _logger.info('clio_reco: Netflix-import (dry_run=%s) %s', dry_run, stats)
         return stats
 
+    @api.model
+    def _import_catalog(self, content, dry_run=True):
+        """Lägg bara in filmerna och serierna: ingen tittning, inget betyg, ingen profil.
+
+        Inget som sparas säger vems historik filen var.
+        """
+        if len(content) > MAX_BYTES:
+            raise UserError('Filen är för stor för att vara en Netflix-export.')
+        self = self.sudo()
+        try:
+            found = netflix.titles(netflix.parse_history(content), fields.Date.context_today(self))
+        except netflix.NetflixError as error:
+            raise UserError(str(error)) from error
+
+        def run():
+            index = self._index()
+            stats = {'titles': len(found), 'new_works': 0}
+            # Sorterat: verkens ordning ska inte spegla i vilken ordning något setts.
+            for item in sorted(found, key=lambda entry: entry['title']):
+                self._work(index, item['title'], item['kind'], stats)
+            if not dry_run:
+                self.env.ref('clio_reco.ir_cron_reco_tmdb')._trigger()
+            return stats
+
+        stats = self.env['clio.reco.import']._run_preview(run, dry_run)
+        _logger.info('clio_reco: Netflix-katalogimport (dry_run=%s) %s', dry_run, stats)
+        return stats
+
     # ------------------------------------------------------------ profil
 
     @api.model
