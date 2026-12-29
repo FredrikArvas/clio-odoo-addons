@@ -127,13 +127,60 @@ class TestRecoRatePortal(HttpCase):
         self.assertEqual(counts['all_left'], total - 1)
         self._login(self.anna)
         text = self.url_open('/my/reco/rate?view=all').text
-        self.assertIn('Alla böcker', text)
+        self.assertIn('Min smakgrupp', text)
         self.assertIn('Betygsatta: 1', text)
 
     def test_save_in_all_tab_stays_there(self):
         self._login(self.anna)
         response = self._post(
-            '/my/reco/rate/save', shown=str(self.first.id), view='all', page='1',
+            '/my/reco/rate/save', shown=str(self.first.id), view='all', offset='0',
             **{f'answer_{self.first.id}': '5'})
         self.assertIn('view=all', response.url)
         self.assertEqual(self._rating(self.anna).score, 5)
+
+    def test_catalogue_puts_likely_seen_first_and_filters_genre(self):
+        film = self.env.ref('clio_media.work_type_film')
+        genre = self.env['clio.media.genre'].create({'name': 'Klickgenre'})
+        few, many = self.env['clio.media.work'].create([
+            {'name': 'Klickfilm A', 'work_type_id': film.id, 'tmdb_votes': 5},
+            {'name': 'Klickfilm B', 'work_type_id': film.id, 'tmdb_votes': 500,
+             'genre_ids': [(6, 0, genre.ids)]}])
+        queue = self.env['clio.reco.queue']
+        ids = queue._catalogue(self.anna, 'film', 0, 10000)[1]
+        self.assertLess(ids.index(many.id), ids.index(few.id))
+        self.assertEqual(queue._catalogue(self.anna, 'film', 0, 25, genre.id), (1, many.ids))
+        self._login(self.anna)
+        text = self.url_open(f'/my/reco/rate?kind=film&view=all&genre={genre.id}').text
+        self.assertIn('Klickfilm B', text)
+        self.assertNotIn('Klickfilm A', text)
+
+    def test_genre_choices_are_saved_and_sink_in_catalogue(self):
+        film = self.env.ref('clio_media.work_type_film')
+        horror, action = self.env['clio.media.genre'].create(
+            [{'name': 'Klickskräck'}, {'name': 'Klickaction'}])
+        works = self.env['clio.media.work'].create([
+            {'name': f'Klickfilm {name}', 'work_type_id': film.id, 'tmdb_votes': votes,
+             'genre_ids': [(6, 0, genre.ids)]}
+            for name, votes, genre in (('skräck', 900, horror), ('action', 800, action),
+                                       ('annan', 1, horror.browse()))])
+        self._login(self.anna)
+        self._post('/my/reco/profile', share='1', has_genres='1',
+                   **{f'genre_{horror.id}': 'never', f'genre_{action.id}': 'avoid'})
+        self.assertEqual((self.anna.reco_genre_never_ids, self.anna.reco_genre_avoid_ids),
+                         (horror, action))
+        ids = self.env['clio.reco.queue']._catalogue(self.anna, 'film', 0, 10000)[1]
+        order = [ids.index(works[i].id) for i in (2, 1, 0)]
+        self.assertEqual(order, sorted(order))
+
+    def test_save_in_all_tab_moves_to_next_page(self):
+        self.env['clio.media.work'].create(
+            {'name': 'Klickbok tre', 'work_type_id': self.env.ref('clio_media.work_type_book').id})
+        self._login(self.anna)
+        queue = self.env['clio.reco.queue']
+        before = queue._catalogue(self.anna, 'book', 0, None)[1]
+        shown = before[:2]
+        response = self._post(
+            '/my/reco/rate/save', shown=','.join(map(str, shown)), view='all', offset='0',
+            **{f'answer_{shown[0]}': 'not_read'})
+        after = queue._catalogue(self.anna, 'book', 0, None)[1]
+        self.assertIn(f'offset={after.index(before[2])}', response.url)

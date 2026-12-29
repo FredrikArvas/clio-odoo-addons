@@ -37,7 +37,7 @@ odoo -c /etc/odoo/odoo.conf --addons-path=/tmp/reco_web_ci,<ordinarie path> \
 - Urval och svar ligger i `clio.reco.queue`; controllern har ingen egen urvalslogik.
 - Inget betyg är förvalt. Inget användar-id tas emot från anropet.
 - Flikar: smakgruppens kö (egna lästa utan betyg och gruppens verk över trösklarna) och
-  "Alla" (hela katalogen, obesvarade först). Filmflikarna visas först när katalogen har filmer.
+  "Alla" (hela katalogen, troligast sedd först, genrefilter). Filmflikarna visas först när katalogen har filmer.
 - Räknarna: egna betyg och vad som är kvar i den valda fliken.
 
 ## Film och serier

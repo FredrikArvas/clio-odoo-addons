@@ -119,6 +119,7 @@ class RecoPortal(http.Controller):
         works = request.env['clio.media.work'].sudo().browse([r['work_id'] for r in recs])
         for rec, work in zip(recs, works):
             rec['title_en'] = work.title_en if work.title_en != work.name else False
+            rec['tmdb_url'] = work.tmdb_url
             rec['has_poster'] = work.work_type_id.code != 'book' and bool(work.image_128)
         texts, _source = advisor._motivations(recs, person_count)
         for rec in recs:

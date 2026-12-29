@@ -165,6 +165,17 @@ class TestRecoQueue(TransactionCase):
         self.assertEqual(reading.status, 'read')
         self.assertFalse(self.env['clio.reco.skip'].search(own))
 
+    def test_unwanted_is_marked_and_can_be_changed(self):
+        skips = self.env['clio.reco.skip']
+        domain = [('user_id', '=', self.anna.id), ('work_id', '=', self.common.id)]
+        self._answer(self.anna, self.common, 'unwanted')
+        self.assertTrue(skips.search(domain).is_unwanted)
+        self.assertNotIn(self.common.id, self._queue(self.anna))
+        self._answer(self.anna, self.common, 'not_read')
+        self.assertFalse(skips.search(domain).is_unwanted)
+        self._answer(self.anna, self.common, 'wish')
+        self.assertFalse(skips.search(domain))
+
     def test_invalid_answer_is_rejected(self):
         for answer in ('5', None, True):
             with self.assertRaises(UserError):

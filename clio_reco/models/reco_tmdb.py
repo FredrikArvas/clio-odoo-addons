@@ -30,7 +30,16 @@ class ClioMediaWorkTmdb(models.Model):
         help='Fylls i automatiskt. Ange för hand när träffen saknas eller är fel.')
     tmdb_state = fields.Selection(
         [('found', 'Hittad'), ('missing', 'Saknas')], string='TMDB', copy=False, index=True)
+    tmdb_votes = fields.Integer(string='Röster på TMDB', copy=False, index=True)
+    tmdb_url = fields.Char(string='TMDB-sida', compute='_compute_tmdb_url')
     tmdb_checked_at = fields.Datetime(string='Hämtad från TMDB', copy=False)
+
+    @api.depends('tmdb_id', 'work_type_id')
+    def _compute_tmdb_url(self):
+        for work in self:
+            path = tmdb.PATHS.get(work.work_type_id.code)
+            work.tmdb_url = (f'https://www.themoviedb.org/{path}/{work.tmdb_id}'
+                             if path and work.tmdb_id else False)
 
     def write(self, vals):
         # Ett id angivet för hand hämtas vid nästa körning.
@@ -84,7 +93,11 @@ class ClioMediaWorkTmdb(models.Model):
         vals = {'tmdb_state': 'found' if info else 'missing', 'tmdb_checked_at': fields.Datetime.now()}
         if info:
             vals.update(tmdb_id=info['tmdb_id'], title_en=info['title_en'] or False)
-            # Upphov och beskrivning som redan finns skrivs aldrig över.
+            vals['tmdb_votes'] = info['votes']
+            # Upphov, genrer och beskrivning som redan finns skrivs aldrig över.
+            if info['genres'] and not self.genre_ids:
+                importer = self.env['clio.reco.import']
+                vals['genre_ids'] = [(6, 0, [importer._genre(n).id for n in info['genres']])]
             if info['creators'] and not self.author:
                 vals['author'] = info['creators']
             if info['overview'] and is_html_empty(self.description):

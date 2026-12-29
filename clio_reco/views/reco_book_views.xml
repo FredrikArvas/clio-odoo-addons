@@ -59,7 +59,7 @@
                 <field name="author" string="Regi/skapare"/>
                 <field name="work_type_id"/>
                 <field name="year" optional="show"/>
-                <field name="genre_ids" widget="many2many_tags" optional="hide"/>
+                <field name="genre_ids" widget="many2many_tags" optional="show"/>
                 <field name="rating_count"/>
                 <field name="reading_count" string="Antal tittningar"/>
             </list>
@@ -74,6 +74,7 @@
             <search>
                 <field name="name" filter_domain="['|', ('name', 'ilike', self), ('title_en', 'ilike', self)]"/>
                 <field name="author" string="Regi/skapare"/>
+                <field name="genre_ids" string="Genre"/>
                 <filter name="only_film" string="Filmer" domain="[('work_type_id.code', '=', 'film')]"/>
                 <filter name="only_series" string="Serier" domain="[('work_type_id.code', '=', 'series')]"/>
                 <filter name="group_author" string="Regi/skapare" context="{'group_by': 'author'}"/>

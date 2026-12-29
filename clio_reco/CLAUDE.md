@@ -35,8 +35,11 @@ Gemensam för portal och backoffice. Metoderna börjar med `_` (inte nåbara via
 
 - Först egna lästa utan betyg, sedan tre "vanliga" (≥ 2 andra läsare i mina smakgrupper)
   och två "delade" (≥ 3 betyg, störst spridning). Visa aldrig vem eller hur många.
+- Genreval per person: "Aldrig" filtreras bort ur förslag och gruppens kö, "Helst inte"
+  sorteras sist (`engine_core.rank`, `avoided`). I en grupp räcker att en har valt det.
 - "Inte läst" sparas i `clio.reco.skip`; läsningen behålls (annars återskapar importen den)
-  med status `not_seen`. Import gör den aldrig läst igen; betyg eller en ändring för hand gör det.
+  med status `not_seen`. "Vill inte läsa" är samma post med `is_unwanted`: verket föreslås
+  inte för personen eller grupper där hen ingår. Import gör den aldrig läst igen; betyg eller en ändring för hand gör det.
 - `entered_by_id` ("Ifyllt av") sätts alltid i modellen. Utan `sudo()` blir `origin`
   `manual`; import går via `sudo()` och behåller `import`.
 - Ombud kräver reco-administratör och sker med `sudo()` i metoden: administratörer har
@@ -117,7 +120,7 @@ Historiken saknar tittartid, upphov och typ:
 - Tummar 1/2/3 → betyg 2/4/5 i Filmbetyg.
 
 **TMDB** (`lib/tmdb.py`, `models/reco_tmdb.py`): cron hämtar engelsk titel och affisch till
-filmer och serier, samt beskrivning (svensk, annars engelsk) när verket saknar en, och regissör (film) eller skapare (serie) i `author`. Nyckeln ur `TMDB_API_KEY` i `/opt/odoo19/.env` (parametern
+filmer och serier, samt beskrivning (svensk, annars engelsk) när verket saknar en, och regissör (film) eller skapare (serie) i `author`, genrer och antal röster (`tmdb_votes`). Nyckeln ur `TMDB_API_KEY` i `/opt/odoo19/.env` (parametern
 `clio_reco.tmdb_api_key_env` byter namnet). Bara titel och typ skickas. Osäkra träffar lämnas
 tomma; ange `TMDB-id` på verket för att rätta. TMDB kräver källangivelse i portalen och ny
 hämtning inom sex månader (här 150 dagar).

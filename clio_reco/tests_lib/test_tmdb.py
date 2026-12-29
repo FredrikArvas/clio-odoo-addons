@@ -36,7 +36,7 @@ def test_lookup_uses_given_id_and_reads_english_title(monkeypatch):
 
     monkeypatch.setattr(tmdb, '_get', fake)
     assert tmdb.lookup('Skogen', 'series', 'nyckel', tmdb_id=7) == {
-        'tmdb_id': 7, 'title_en': 'The Forest', 'overview': '', 'creators': '', 'poster_path': '/x.jpg'}
+        'tmdb_id': 7, 'title_en': 'The Forest', 'overview': '', 'creators': '', 'genres': [], 'votes': 0, 'poster_path': '/x.jpg'}
     assert calls == ['tv/7']
 
 
@@ -55,3 +55,11 @@ def test_creators_are_director_or_series_creator():
     created = [{'name': 'Bo Sjö'}, {'name': 'Vera Skog'}]
     assert tmdb.creators({'created_by': created}, 'series') == 'Bo Sjö, Vera Skog'
     assert tmdb.creators({}, 'film') == ''
+
+
+def test_genres_are_swedish_with_english_fallback(monkeypatch):
+    monkeypatch.setattr(tmdb, '_get', lambda path, key, **params: {'genres': [{'id': 1, 'name': 'Skräck'}]})
+    tmdb.genre_names.cache_clear()
+    detail = {'genres': [{'id': 1, 'name': 'Horror'}, {'id': 2, 'name': 'Reality'}]}
+    assert tmdb.genres(detail, 'movie', 'nyckel') == ['Skräck', 'Reality']
+    tmdb.genre_names.cache_clear()

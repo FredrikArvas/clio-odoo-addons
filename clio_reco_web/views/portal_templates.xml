@@ -99,6 +99,8 @@
                             <h5 class="card-title mb-0" t-out="rec['title']"/>
                             <div t-if="rec['title_en']" class="small fst-italic" t-out="rec['title_en']"/>
                             <div class="text-muted mb-2" t-out="rec['author']"/>
+                            <a t-if="rec['tmdb_url']" t-att-href="rec['tmdb_url']" target="_blank"
+                               rel="noopener noreferrer" class="small">Visa på TMDB</a>
                             <p class="card-text" t-out="rec['motivation']"/>
                             <p t-if="rec['twin_names']" class="small fw-bold mb-2">
                                 Gillad av <t t-out="', '.join(rec['twin_names'])"/>

@@ -28,6 +28,8 @@
                 <field name="title_en"/>
                 <field name="tmdb_id"/>
                 <field name="tmdb_state" readonly="1"/>
+                <!-- widget url öppnar i nytt fönster -->
+                <field name="tmdb_url" widget="url" text="Visa på TMDB" invisible="not tmdb_url"/>
             </xpath>
             <xpath expr="//notebook" position="inside">
                 <page string="Betyg" name="ratings">

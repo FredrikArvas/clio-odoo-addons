@@ -46,9 +46,16 @@ class RecoEngine(models.AbstractModel):
         read_by, wished_by = self._group_reading_state(persons, types, signals)
         candidates = self._candidates(twins, signals, types, genres, read_by,
                                       unread_mode, max_readers)
+        # Det någon i gruppen inte vill läsa eller se föreslås inte.
+        candidates -= self.env['clio.reco.skip'].sudo().search(
+            [('user_id', 'in', persons.ids), ('is_unwanted', '=', True)]).work_id
+        never, avoid = self._disliked_genres(persons)
+        candidates = candidates.filtered(lambda w: not w.genre_ids & never)
         genres_by_work = self._genres_by_work(candidates | self._works_in(signals, persons))
+        avoided = {w.id for w in candidates if w.genre_ids & avoid}
         recs = engine_core.rank(signals, persons.ids, twins, candidates.ids,
-                                genres_by_work, params, wished=set(wished_by))
+                                genres_by_work, params, wished=set(wished_by),
+                                avoided=avoided)
         return {
             'recommendations': [self._rec_dict(r, read_by, wished_by, twins, signals) for r in recs],
             'twins': [self._twin_dict(t) for t in twins],
@@ -238,6 +245,13 @@ class RecoEngine(models.AbstractModel):
         if genres:
             domain.append(('genre_ids', 'in', genres.ids))
         return self.env['clio.media.work'].sudo().search(domain)
+
+    @api.model
+    def _disliked_genres(self, persons):
+        """(aldrig, helst inte) för gruppen: det räcker att en person har valt det."""
+        persons = persons.sudo()
+        never = persons.reco_genre_never_ids
+        return never, persons.reco_genre_avoid_ids - never
 
     @api.model
     def _works_in(self, signals, persons):

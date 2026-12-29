@@ -31,7 +31,10 @@ class TestRecoTmdb(TransactionCase):
     def test_found_work_gets_title_and_poster_but_keeps_its_name(self):
         self._cron({'tmdb_id': 7, 'title_en': 'Invented Film',
                     'overview': 'Om <b> skog.', 'creators': 'Vera Skog',
-                    'poster_path': '/x.png'})
+                    'genres': ['Påhittad genre'], 'votes': 12, 'poster_path': '/x.png'})
+        self.assertEqual((self.film.genre_ids.mapped('name'), self.film.tmdb_votes),
+                         (['Påhittad genre'], 12))
+        self.assertEqual(self.film.tmdb_url, 'https://www.themoviedb.org/movie/7')
         self.assertEqual(self.film.author, 'Vera Skog')
         self.assertIn('Om &lt;b&gt; skog.', self.film.description)
         self.assertEqual((self.film.name, self.film.title_en, self.film.tmdb_state),
@@ -59,7 +62,7 @@ class TestRecoTmdb(TransactionCase):
         self.film.description = '<p>Egen text</p>'
         self.film.author = 'Eget namn'
         self._cron({'tmdb_id': 7, 'title_en': 'Invented Film', 'overview': 'Från TMDB',
-                    'creators': 'Vera Skog', 'poster_path': ''})
+                    'creators': 'Vera Skog', 'genres': [], 'votes': 0, 'poster_path': ''})
         self.assertEqual(self.film.author, 'Eget namn')
         self.assertIn('Egen text', self.film.description)
         self.assertNotIn('Från TMDB', self.film.description)

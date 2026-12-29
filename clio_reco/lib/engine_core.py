@@ -163,10 +163,13 @@ def genre_affinity(normalized_by_person: dict, group, genres_by_work: dict) -> d
 
 
 def rank(signals_by_person: dict, group, twins: list[Twin], candidates,
-         genres_by_work: dict, params: EngineParams, wished=None) -> list[Recommendation]:
+         genres_by_work: dict, params: EngineParams, wished=None,
+         avoided=frozenset()) -> list[Recommendation]:
     """Rankar kandidatverk utifrån tvillingarnas normaliserade signaler.
 
     `wished` = verk som någon i gruppen har på vill-läsa-listan (liten knuff).
+    `avoided` = verk i en genre någon helst inte vill ha: sist, om inte dubbelt
+    så många tvillingar som vanligt har gillat verket.
     """
     normalized = {p: normalize(s) for p, s in signals_by_person.items()}
     affinity = genre_affinity(normalized, group, genres_by_work)
@@ -181,13 +184,18 @@ def rank(signals_by_person: dict, group, twins: list[Twin], candidates,
             scored.append(rec)
     scored.sort(key=lambda r: (-r.score, _sort_key(r.work)))
     strict = [r for r in scored if r.liker_count >= params.min_twin_likes]
-    if len(strict) >= params.limit:
-        return strict[:params.limit]
+    def is_demoted(rec):
+        return rec.work in avoided and rec.liker_count < 2 * params.min_twin_likes
+
+    wanted = [r for r in strict if not is_demoted(r)]
+    if len(wanted) >= params.limit:
+        return wanted[:params.limit]
     relaxed = [r for r in scored if 1 <= r.liker_count < params.min_twin_likes]
     for r in relaxed:
         r.is_relaxed = True
         r.confidence = 'low'
-    return (strict + relaxed)[:params.limit]
+    # Stabil sortering: i övrigt står de säkra före de osäkra som förut.
+    return sorted(strict + relaxed, key=is_demoted)[:params.limit]
 
 
 def _score_work(work, twins, signals_by_person, normalized, affinity,
