@@ -56,3 +56,12 @@ class TestRecoOptOut(TransactionCase):
         result = self.env['clio.reco.engine'].with_user(self.anna).recommend(
             self.anna.with_user(self.anna))
         self.assertEqual(result['stats']['comparable'], 2)
+
+    def test_internal_user_without_curator_role_gets_recommendations(self):
+        dan = new_test_user(self.env, login='dan@optout.test', groups='base.group_user')
+        self.env['clio.reco.group'].search(
+            [('member_ids', 'in', self.anna.ids)]).member_ids = [(4, dan.id)]
+        engine = self.env['clio.reco.engine'].with_user(dan)
+        result = engine.recommend(dan.with_user(dan))
+        self.assertEqual(result['stats']['comparable'], 3)
+        self.assertEqual(engine.liked_work_ids(), [])

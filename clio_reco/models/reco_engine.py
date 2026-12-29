@@ -33,7 +33,8 @@ class RecoEngine(models.AbstractModel):
         if (persons - self.env.user).sudo().filtered('reco_is_opted_out'):
             raise UserError('Någon av de valda deltar inte i andras förslag.')
         params = self._params(limit)
-        contexts = contexts or self._default_contexts(kind)
+        # Referensdata: portal och interna utan kuratorroll saknar egen läsrätt.
+        contexts = (contexts or self._default_contexts(kind)).sudo()
         if any(c.is_sensitive for c in contexts):
             raise UserError('Känsliga sammanhang ingår aldrig i smakjämförelsen.')
         types = self._types(kind)
@@ -117,7 +118,8 @@ class RecoEngine(models.AbstractModel):
 
     @api.model
     def _types(self, kind):
-        return self.env['clio.media.work.type'].search([('code', 'in', WORK_TYPE_CODES[kind])])
+        return self.env['clio.media.work.type'].sudo().search(
+            [('code', 'in', WORK_TYPE_CODES[kind])])
 
     # ------------------------------------------------------------ behörighet
 
@@ -158,7 +160,7 @@ class RecoEngine(models.AbstractModel):
     @api.model
     def _default_contexts(self, kind):
         xmlid = 'clio_reco.context_bokbetyg' if kind == 'book' else 'clio_reco.context_filmbetyg'
-        return self.env.ref(xmlid)
+        return self.env.ref(xmlid).sudo()
 
     # ------------------------------------------------------------ signaler
 
