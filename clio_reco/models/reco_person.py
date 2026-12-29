@@ -19,20 +19,29 @@ class RecoPerson(models.Model):
 
     def init(self):
         tools.drop_view_if_exists(self.env.cr, self._table)
+        # Alla med mappning, läsning eller betyg: import och portal skapar ingen mappning.
         self.env.cr.execute("""
             CREATE VIEW clio_reco_person AS
+            WITH people AS (
+                SELECT user_id FROM clio_reco_person_map
+                UNION SELECT user_id FROM clio_reco_reading
+                UNION SELECT user_id FROM clio_reco_rating WHERE user_id IS NOT NULL
+            )
             SELECT
-                m.id,
-                m.label AS name,
-                m.user_id,
+                u.id,
+                COALESCE(m.label, p.name) AS name,
+                u.id AS user_id,
                 count(r.id) FILTER (WHERE r.status = 'read') AS read_count,
                 count(r.id) FILTER (WHERE r.status = 'reading') AS reading_count,
                 count(r.id) FILTER (WHERE r.status = 'to-read') AS to_read_count,
                 count(r.id) FILTER (WHERE r.status = 'dnf') AS dnf_count,
-                (SELECT count(*) FROM clio_reco_rating t WHERE t.user_id = m.user_id) AS rating_count
-            FROM clio_reco_person_map m
-            LEFT JOIN clio_reco_reading r ON r.user_id = m.user_id
-            GROUP BY m.id, m.label, m.user_id
+                (SELECT count(*) FROM clio_reco_rating t WHERE t.user_id = u.id) AS rating_count
+            FROM people
+            JOIN res_users u ON u.id = people.user_id
+            JOIN res_partner p ON p.id = u.partner_id
+            LEFT JOIN clio_reco_person_map m ON m.user_id = u.id
+            LEFT JOIN clio_reco_reading r ON r.user_id = u.id
+            GROUP BY u.id, m.label, p.name
         """)
 
     def action_view_readings(self):

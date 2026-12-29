@@ -33,6 +33,16 @@ class TestRecoOverviews(TransactionCase):
         self.assertEqual((person.read_count, person.to_read_count, person.rating_count), (1, 2, 0))
         self.assertEqual(person.action_view_readings()['domain'], [('user_id', '=', self.user.id)])
 
+    def test_person_without_mapping_is_listed(self):
+        reader = self.env['res.users'].create({
+            'name': 'Utan mappning', 'login': 'unmapped@test.local',
+            'group_ids': [(6, 0, [self.env.ref('base.group_portal').id])]})
+        work = self.env['clio.media.work'].create(
+            {'name': 'Ensam bok', 'work_type_id': self.env.ref('clio_media.work_type_book').id})
+        self.env['clio.reco.reading'].create({'user_id': reader.id, 'work_id': work.id})
+        person = self.env['clio.reco.person'].search([('user_id', '=', reader.id)])
+        self.assertEqual((person.name, person.read_count, person.rating_count), ('Utan mappning', 1, 0))
+
     def test_membership_and_tag(self):
         rows = self.env['clio.reco.membership'].search([('group_id', '=', self.group.id)])
         self.assertEqual(rows.user_id, self.user)
