@@ -4,6 +4,7 @@ Körs från `odoo shell` (scripts/run_import.py) eller från tester. Ingen fil-I
 här — anroparen läser källfilerna och skickar in listor med dictar.
 """
 import logging
+from datetime import timedelta
 
 from odoo import api, fields, models
 
@@ -16,6 +17,7 @@ CONTEXT_BY_TYPE = {
     'film': 'clio_reco.context_filmbetyg',
     'series': 'clio_reco.context_filmbetyg',
 }
+SAME_READING = timedelta(days=60)  # närmare än så är det samma läsning som i en annan källa
 NOLOG = {'mail_create_nolog': True, 'mail_create_nosubscribe': True, 'tracking_disable': True}
 
 
@@ -92,35 +94,66 @@ class RecoImport(models.AbstractModel):
 
     @api.model
     def _write_entry(self, user, work, entry):
-        """Upsert av läsning och (vid betyg) betyg. Manuella betyg skrivs aldrig över."""
-        written = {'reading': 0, 'rating': 0}
+        """Upsert av läsning och (vid betyg) betyg. Manuella betyg skrivs aldrig över.
+
+        En läsning från en annan källa behåller källa, format och tillagt datum.
+        ``outcome`` är 'new_readings', 'updated' eller 'unchanged'.
+        """
+        written = {'reading': 1, 'rating': 0}
         reading_model = self.env['clio.reco.reading'].with_context(**NOLOG)
         date_read = entry.get('date_read') or False
-        reading = self._find_reading(reading_model, user, work, date_read)
+        source = entry.get('source') or 'manual'
+        reading = self._find_reading(reading_model, user, work, date_read, source)
         status = entry.get('status') or 'read'
         if reading and self._keeps_status(reading, status, entry):
             status = reading.status
-        vals = {
-            'status': status,
-            'date_added': entry.get('date_added') or False,
-            'source': entry.get('source') or 'manual',
-            'format': entry.get('format') or 'unknown',
-        }
+        vals = self._reading_vals(reading, entry, status, source)
+        if reading:
+            if date_read and not reading.date_read:
+                vals['date_read'] = date_read
+            changes = self._changes(reading, vals)
+            if changes:
+                reading.write(changes)
+            written['outcome'] = 'updated' if changes else 'unchanged'
+        else:
+            reading_model.create(dict(vals, user_id=user.id, work_id=work.id, date_read=date_read))
+            written['outcome'] = 'new_readings'
+        if entry.get('rating'):
+            written['rating'] = self._write_rating(user, work, entry)
+        return written
+
+    @api.model
+    def _reading_vals(self, reading, entry, status, source):
+        vals = {'status': status}
+        # En önskad men oläst bok tar källan som säger att den är läst.
+        if not reading or reading.source == source or (not reading.is_read and status != 'to-read'):
+            vals['source'] = source
+        if entry.get('format') and entry['format'] != 'unknown':
+            vals['format'] = entry['format']
+        if entry.get('date_added') and (not reading.date_added or reading.source == source):
+            vals['date_added'] = entry['date_added']
         if entry.get('progress') is not None:
             vals['progress'] = entry['progress']
         if entry.get('tags'):
             # Bara tillägg: taggar satta i Odoo ska överleva en ny import.
             vals['tag_ids'] = [(4, tag.id) for tag in self._tags(entry['tags'])]
-        if reading:
-            if date_read and not reading.date_read:
-                vals['date_read'] = date_read
-            reading.write(vals)
-        else:
-            reading_model.create(dict(vals, user_id=user.id, work_id=work.id, date_read=date_read))
-        written['reading'] = 1
-        if entry.get('rating'):
-            written['rating'] = self._write_rating(user, work, entry)
-        return written
+        return vals
+
+    @api.model
+    def _changes(self, reading, vals):
+        """Det i ``vals`` som faktiskt skiljer sig från läsningen."""
+        changes = {}
+        for name, value in vals.items():
+            if name == 'tag_ids':
+                added = [command for command in value if command[1] not in reading.tag_ids.ids]
+                if added:
+                    changes[name] = added
+                continue
+            if name in ('date_read', 'date_added'):
+                value = fields.Date.to_date(value)
+            if reading[name] != value:
+                changes[name] = value
+        return changes
 
     @api.model
     def _keeps_status(self, reading, status, entry):
@@ -144,20 +177,27 @@ class RecoImport(models.AbstractModel):
         return tags | tag_model.create([{'name': name} for name in sorted(missing)])
 
     @api.model
-    def _find_reading(self, reading_model, user, work, date_read):
+    def _find_reading(self, reading_model, user, work, date_read, source='manual'):
         """Befintlig läsning att uppdatera i stället för att skapa en dubblett.
 
         Samma datum matchar alltid. Annars: en källa med datum fyller i en
-        odaterad läsning, och en källa utan datum uppdaterar den senaste
-        läsningen. Två olika datum är två läsningar (omläsning).
+        odaterad läsning eller träffar en annan källas läsning inom 60 dagar,
+        och en källa utan datum uppdaterar den senaste läsningen. Två olika
+        datum i övrigt är två läsningar (omläsning).
         """
         base = [('user_id', '=', user.id), ('work_id', '=', work.id)]
         reading = reading_model.search(base + [('date_read', '=', date_read)], limit=1)
         if reading:
             return reading
-        if date_read:
-            return reading_model.search(base + [('date_read', '=', False)], limit=1)
-        return reading_model.search(base, order='date_read desc', limit=1)
+        if not date_read:
+            return reading_model.search(base, order='date_read desc', limit=1)
+        undated = reading_model.search(base + [('date_read', '=', False)], limit=1)
+        if undated:
+            return undated
+        day = fields.Date.to_date(date_read)
+        return reading_model.search(base + [
+            ('source', '!=', source), ('date_read', '>=', day - SAME_READING),
+            ('date_read', '<=', day + SAME_READING)], limit=1)
 
     @api.model
     def _write_rating(self, user, work, entry):
@@ -182,6 +222,20 @@ class RecoImport(models.AbstractModel):
         return 1
 
     # ------------------------------------------------------------ hjälpare
+
+    @api.model
+    def _run_preview(self, run, dry_run):
+        """Förhandsvisningen är en riktig körning som rullas tillbaka: exakta siffror."""
+        savepoint = self.env.cr.savepoint()
+        try:
+            result = run()
+        except Exception:
+            savepoint.close(rollback=True)
+            raise
+        savepoint.close(rollback=dry_run)
+        if dry_run:
+            self.env.invalidate_all(flush=False)
+        return result
 
     @api.model
     def _work_type(self, code):

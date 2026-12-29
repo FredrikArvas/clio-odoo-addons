@@ -132,6 +132,18 @@ Författare hämtas från Libris på ISBN (`lib/libris.py`, bara numret skickas)
 - Flera författare ska skrivas med `&`: ett ensamt kommatecken tolkas som "Efternamn, Förnamn".
 - Personuppgiftstexten nämner inte Libris än.
 
+## Goodreads-import (`models/reco_goodreads.py`, `lib/goodreads.py`)
+
+Guiden **Importera Goodreads** (reco-administratör) tar den egna bibliotekscsv:n
+(goodreads.com/review/import → Export Library). GDPR-exporten (zip) saknar författare och ISBN
+och stöds inte.
+
+- `Exclusive Shelf` blir status, övriga hyllor taggar, betyg 0 = inget betyg. Format lämnas okänt.
+- Recensioner och privata anteckningar läses inte.
+- Exporten har inget konto-id: kontrollera att rätt person är vald.
+- En läsning från en annan källa behåller källa och format; taggar och betyg läggs till.
+- `_import_file(user, content, dry_run)` är tänkt att återanvändas av portalen.
+
 ## Konfiguration (Systemparametrar, prefix `clio_reco.`)
 
 `min_overlap`, `shrinkage`, `pearson_weight`, `min_twin_likes`, `genre_penalty`,

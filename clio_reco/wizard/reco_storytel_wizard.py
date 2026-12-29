@@ -40,6 +40,19 @@ class RecoStorytelWizard(models.TransientModel):
     def action_import(self):
         return self._run(dry_run=False)
 
+    def _import_lines(self, content, dry_run):
+        """Kör importen och returnera raderna i resultatrutan."""
+        stats = self.env['clio.reco.storytel']._import_file(self.user_id, content, dry_run=dry_run)
+        lines = self._stat_lines(stats, RESULT_LINES)
+        if stats['pending_isbn']:
+            lines += ['', f'{stats["pending_isbn"]} ISBN slås upp i bakgrunden hos Libris. '
+                          'Kör samma fil igen senare för att få med dem. Inget dubbleras.']
+        return lines
+
+    def _stat_lines(self, stats, result_lines):
+        lines = [f'Böcker i filen: {stats["books"]}']
+        return lines + [f'{label}: {stats[key]}' for key, label in result_lines if stats[key]]
+
     def _run(self, dry_run):
         self.ensure_one()
         # Importen skriver i en annan persons namn: bara reco-administratörer.
@@ -47,13 +60,7 @@ class RecoStorytelWizard(models.TransientModel):
             raise AccessError('Bara administratörer för rekommendationer får importera.')
         if not self.file:
             raise UserError('Välj en fil först.')
-        stats = self.env['clio.reco.storytel']._import_file(
-            self.user_id, base64.b64decode(self.file), dry_run=dry_run)
-        lines = [f'Böcker i filen: {stats["books"]}']
-        lines += [f'{label}: {stats[key]}' for key, label in RESULT_LINES if stats[key]]
-        if stats['pending_isbn']:
-            lines += ['', f'{stats["pending_isbn"]} ISBN slås upp i bakgrunden hos Libris. '
-                          'Kör samma fil igen senare för att få med dem. Inget dubbleras.']
+        lines = self._import_lines(base64.b64decode(self.file), dry_run)
         vals = {'result': '\n'.join(lines), 'state': 'preview' if dry_run else 'done'}
         if not dry_run:
             vals.update(file=False, filename=False)  # filen sparas inte efter importen

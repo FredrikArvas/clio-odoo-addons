@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_clio_reco_goodreads_wizard_form" model="ir.ui.view">
+        <field name="name">clio.reco.goodreads.wizard.form</field>
+        <field name="model">clio.reco.goodreads.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Importera Goodreads">
+                <field name="state" invisible="1"/>
+                <group invisible="state == 'done'">
+                    <field name="user_id" options="{'no_create': True}"/>
+                    <field name="file" filename="filename" options="{'accepted_file_extensions': '.csv'}"
+                           required="state != 'done'"/>
+                    <field name="filename" invisible="1"/>
+                </group>
+                <field name="result" nolabel="1" invisible="not result"/>
+                <footer>
+                    <button name="action_preview" type="object" string="Förhandsvisa" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_import" type="object" string="Importera" class="btn-primary"
+                            invisible="state != 'preview'"/>
+                    <button name="action_preview" type="object" string="Förhandsvisa igen"
+                            invisible="state != 'preview'"/>
+                    <button special="cancel" string="Stäng"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_clio_reco_goodreads" model="ir.actions.act_window">
+        <field name="name">Importera Goodreads</field>
+        <field name="res_model">clio.reco.goodreads.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

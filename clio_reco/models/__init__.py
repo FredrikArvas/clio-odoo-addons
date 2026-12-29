@@ -19,3 +19,4 @@ from . import reco_queue
 from . import reco_import
 from . import reco_isbn
 from . import reco_storytel
+from . import reco_goodreads

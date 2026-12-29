@@ -74,6 +74,13 @@
         sequence="43"
         groups="clio_reco.group_clio_reco_manager"/>
 
+    <menuitem id="menu_clio_reco_goodreads"
+        name="Importera Goodreads"
+        parent="menu_clio_reco_root"
+        action="action_clio_reco_goodreads"
+        sequence="44"
+        groups="clio_reco.group_clio_reco_manager"/>
+
     <menuitem id="menu_clio_reco_person"
         name="Personer"
         parent="menu_clio_reco_root"

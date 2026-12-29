@@ -4,19 +4,16 @@ Metoderna börjar med ``_`` och nås därför inte via RPC. Anroparen ansvarar f
 att kontrollera att den inloggade får importera åt personen.
 """
 import logging
-from datetime import timedelta
-
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 from ..lib import matching, storytel
-from .reco_import import NOLOG
+from .reco_import import NOLOG, SAME_READING
 
 _logger = logging.getLogger(__name__)
 
 SOURCE = 'storytel'
 MAX_BYTES = 2 * 1024 * 1024
-SAME_READING = timedelta(days=60)  # närmare än så är det samma läsning som i en annan källa
 
 STATS = ('books', 'new_readings', 'updated', 'unchanged', 'new_works', 'queued',
          'ignored', 'waiting', 'skipped')
@@ -44,18 +41,13 @@ class RecoStorytel(models.AbstractModel):
         books = storytel.books(rows, {**lookups._results(r['isbn'] for r in rows), **catalogue},
                                fields.Date.context_today(self))
 
-        # Förhandsvisningen är en riktig körning som rullas tillbaka: exakta siffror.
-        savepoint = self.env.cr.savepoint()
-        try:
+        def run():
             stats = self._import_books(user, books)
             if not dry_run:
                 self._remember_account(user, account)
-        except Exception:
-            savepoint.close(rollback=True)
-            raise
-        savepoint.close(rollback=dry_run)
-        if dry_run:
-            self.env.invalidate_all(flush=False)
+            return stats
+
+        stats = self.env['clio.reco.import']._run_preview(run, dry_run)
         stats['pending_isbn'] = pending
         _logger.info('clio_reco: Storytel-import (dry_run=%s) %s', dry_run, stats)
         return stats
