@@ -205,3 +205,13 @@ class TestRecoRatePortal(HttpCase):
         self.assertGreater(ids.index(work.id), 0)
         self.assertEqual(ids[-1], work.id)
         self.assertEqual(queue._counts(self.anna, 'book')['all_left'], before - 1)
+
+    def test_given_score_is_coloured_but_not_preselected(self):
+        self.env['clio.reco.rating'].create(
+            {'user_id': self.anna.id, 'work_id': self.first.id, 'score': 4,
+             'context_id': self.env.ref('clio_reco.context_bokbetyg').id})
+        self._login(self.anna)
+        for url in ('/my/reco/rate?q=Klickbok ett', '/my/reco/ratings'):
+            text = self.url_open(url).text
+            self.assertEqual(text.count('o_reco_given'), 1, url)
+            self.assertNotRegex(text, r'class="btn-check"[^>]*checked')

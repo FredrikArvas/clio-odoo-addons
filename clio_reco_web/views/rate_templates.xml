@@ -47,7 +47,7 @@
                 <t t-call="clio_reco_web.reco_answer_button">
                     <t t-set="value" t-value="score"/>
                     <t t-set="label" t-value="score"/>
-                    <t t-set="style" t-value="'btn-outline-primary px-3'"/>
+                    <t t-set="style" t-value="'btn-success px-3 o_reco_given' if score == current else 'btn-outline-primary px-3'"/>
                 </t>
             </t>
         </fieldset>
@@ -151,7 +151,7 @@
                             <a t-if="card['tmdb_url']" t-att-href="card['tmdb_url']" target="_blank"
                                rel="noopener noreferrer" class="small">Visa på TMDB</a>
                             <div t-if="card['score']" class="small fw-bold">
-                                Ditt betyg: <t t-out="card['score']"/>
+                                Ditt betyg: <span class="badge text-bg-success" t-out="card['score']"/>
                             </div>
                             <div t-elif="card['is_unwanted']" class="small" t-out="'Markerad: vill inte se' if kind == 'film' else 'Markerad: vill inte läsa'"/>
                             <div t-elif="card['is_skipped']" class="small" t-out="'Markerad som inte sedd' if kind == 'film' else 'Markerad som inte läst'"/>
@@ -159,6 +159,7 @@
                             <div t-elif="card['is_read']" class="small" t-out="'Står som sedd' if kind == 'film' else 'Står som läst'"/>
                             <div class="mt-2">
                                 <t t-set="card_id" t-value="card['id']"/>
+                                <t t-set="current" t-value="card['score']"/>
                                 <t t-call="clio_reco_web.reco_score_buttons"/>
                                 <t t-if="card['can_wish']">
                                     <t t-call="clio_reco_web.reco_answer_button">
@@ -289,12 +290,13 @@
                     <a t-if="row['tmdb_url']" t-att-href="row['tmdb_url']" target="_blank"
                        rel="noopener noreferrer" class="small d-block">Visa på TMDB</a>
                     <div class="small">
-                        Ditt betyg: <t t-out="row['score']"/>
+                        Ditt betyg: <span class="badge text-bg-success" t-out="row['score']"/>
                         <t t-if="row['note']"> (<t t-out="row['note']"/>)</t>
                     </div>
                     <details>
                         <summary class="small">Ändra</summary>
                         <t t-set="card_id" t-value="row['work_id']"/>
+                        <t t-set="current" t-value="row['score']"/>
                         <t t-call="clio_reco_web.reco_score_buttons"/>
                         <button type="submit" class="btn btn-sm btn-primary">Spara</button>
                     </details>
