@@ -293,7 +293,7 @@ class RecoImport(models.AbstractModel):
 
     @api.model
     def _genre(self, name):
-        genre = self.env['clio.media.genre'].search([('name', '=', name)], limit=1)
+        genre = self.env['clio.media.genre'].search([('name', '=ilike', name)], order='id', limit=1)
         return genre or self.env['clio.media.genre'].create({'name': name})
 
     @api.model

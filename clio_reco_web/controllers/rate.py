@@ -63,7 +63,7 @@ class RecoRatePortal(http.Controller):
     @http.route('/my/reco/rate/save', type='http', auth='user', website=True, methods=['POST'])
     def rate_save(self, shown='', skip='', q='', kind=DEFAULT_KIND, back='', page='', view='', genre='', offset='', **post):
         saved, failed, unanswered = 0, 0, []
-        is_list = view == 'all' and not q and back != 'profile'
+        is_list = view == 'all' and not q and back != 'ratings'
         following = []
         if is_list:
             # Det som stod efter den här sidan, innan svaren flyttar om listan.
@@ -78,9 +78,9 @@ class RecoRatePortal(http.Controller):
             else:
                 failed += 1
         result = {'saved': saved, 'failed': failed}
-        if back == 'profile':
+        if back == 'ratings':
             result['page'] = max(1, self._to_int(page))
-            return request.redirect(f'/my/reco/profile?{urlencode(result)}')
+            return request.redirect(f'/my/reco/ratings?{urlencode(result)}')
         result['kind'] = self._kind(kind)
         if view == 'all':
             result['view'] = 'all'
@@ -97,16 +97,22 @@ class RecoRatePortal(http.Controller):
         return request.redirect(f'/my/reco/rate?{urlencode(result)}')
 
     @http.route('/my/reco/profile', type='http', auth='user', website=True, methods=['GET'])
-    def profile_page(self, page='', saved='', failed='', settings='', **kw):
+    def profile_page(self, settings='', **kw):
         return request.render('clio_reco_web.portal_profile', dict(
-            self._rating_page(self._to_int(page)),
             page_name='reco',
             user=request.env.user,
             genre_choices=self._genre_choices(),
+            is_settings_saved=bool(settings),
+        ))
+
+    @http.route('/my/reco/ratings', type='http', auth='user', website=True, methods=['GET'])
+    def ratings_page(self, page='', saved='', failed='', **kw):
+        return request.render('clio_reco_web.portal_ratings', dict(
+            self._rating_page(self._to_int(page)),
+            page_name='reco',
             scores=SCORES,
             saved_count=self._to_int(saved),
             failed_count=self._to_int(failed),
-            is_settings_saved=bool(settings),
         ))
 
     @http.route('/my/reco/profile', type='http', auth='user', website=True, methods=['POST'])
@@ -178,6 +184,8 @@ class RecoRatePortal(http.Controller):
             'has_poster': kind == 'film' and bool(work.image_128),
             'author': work.author,
             'tmdb_url': work.tmdb_url,
+            'genres': ', '.join(work.genre_ids.mapped('name')),
+            'is_wished': 'to-read' in statuses.get(work.id, ()),
             'score': scores.get(work.id),
             'is_read': 'read' in statuses.get(work.id, ()),
             'is_skipped': work.id in skipped,
@@ -211,7 +219,9 @@ class RecoRatePortal(http.Controller):
         elif filled_by and filled_by.id != request.env.uid:
             note = f'ifyllt av {filled_by.name}'
         return {'work_id': work.id, 'title': work.name, 'author': work.author,
-                'score': rating.score, 'note': note}
+                'score': rating.score, 'note': note, 'tmdb_url': work.tmdb_url,
+                'genres': ', '.join(work.genre_ids.mapped('name')),
+                'has_poster': work.work_type_id.code in WORK_TYPE_CODES['film'] and bool(work.image_128)}
 
     def _has_films(self):
         return bool(request.env['clio.media.work'].sudo().search_count(

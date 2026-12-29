@@ -101,7 +101,7 @@ class TestRecoRatePortal(HttpCase):
             {'user_id': self.bo.id, 'work_id': self.second.id, 'context_id': context.id,
              'score': 3}])
         self._login(self.anna)
-        text = self.url_open('/my/reco/profile').text
+        text = self.url_open('/my/reco/ratings').text
         self.assertIn('Klickbok ett', text)
         self.assertNotIn('Klickbok två', text)
 
@@ -184,3 +184,24 @@ class TestRecoRatePortal(HttpCase):
             **{f'answer_{shown[0]}': 'not_read'})
         after = queue._catalogue(self.anna, 'book', 0, None)[1]
         self.assertIn(f'offset={after.index(before[2])}', response.url)
+
+    def test_card_shows_genre_and_tmdb_link(self):
+        genre = self.env['clio.media.genre'].create({'name': 'Klickgenre'})
+        self.env['clio.media.work'].create(
+            {'name': 'Klickfilm länk', 'work_type_id': self.env.ref('clio_media.work_type_film').id,
+             'tmdb_id': 7, 'genre_ids': [(6, 0, genre.ids)]})
+        self._login(self.anna)
+        text = self.url_open('/my/reco/rate?q=Klickfilm&kind=film').text
+        self.assertIn('https://www.themoviedb.org/movie/7', text)
+        self.assertIn('Klickgenre', text)
+
+    def test_wished_book_moves_last_in_catalogue(self):
+        queue = self.env['clio.reco.queue']
+        work = self.env['clio.media.work'].create(
+            {'name': 'AAA Klickbok', 'work_type_id': self.env.ref('clio_media.work_type_book').id})
+        before = queue._counts(self.anna, 'book')['all_left']
+        queue._answer(self.anna, work, 'wish')
+        ids = queue._catalogue(self.anna, 'book', 0, None)[1]
+        self.assertGreater(ids.index(work.id), 0)
+        self.assertEqual(ids[-1], work.id)
+        self.assertEqual(queue._counts(self.anna, 'book')['all_left'], before - 1)

@@ -32,7 +32,7 @@ odoo -c /etc/odoo/odoo.conf --addons-path=/tmp/reco_web_ci,<ordinarie path> \
 
 ## Betygsättning och egna uppgifter
 
-- `/my/reco/rate` (kö och sökning), `/my/reco/profile` (egna val och betyg),
+- `/my/reco/rate` (kö och sökning), `/my/reco/ratings` (egna betyg), `/my/reco/profile` (egna val),
   `/my/reco/privacy` (publik, utan inloggning; ansvarig Arvas International AB).
 - Urval och svar ligger i `clio.reco.queue`; controllern har ingen egen urvalslogik.
 - Inget betyg är förvalt. Inget användar-id tas emot från anropet.

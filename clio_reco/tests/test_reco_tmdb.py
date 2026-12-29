@@ -66,3 +66,8 @@ class TestRecoTmdb(TransactionCase):
         self.assertEqual(self.film.author, 'Eget namn')
         self.assertIn('Egen text', self.film.description)
         self.assertNotIn('Från TMDB', self.film.description)
+
+    def test_genre_is_reused_whatever_the_case(self):
+        importer = self.env['clio.reco.import']
+        first = importer._genre('Påhittad Fiktion')
+        self.assertEqual(importer._genre('påhittad fiktion'), first)

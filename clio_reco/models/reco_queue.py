@@ -46,7 +46,7 @@ class RecoQueue(models.AbstractModel):
         return {
             'rated': len(rated),
             'group_left': len(queue.eligible(own_unrated, group_works)),
-            'all_left': total - len(rated | skipped),
+            'all_left': total - len(rated | skipped | self._wished(person, types)),
             'not_seen': len(skipped - rated),
         }
 
@@ -73,7 +73,7 @@ class RecoQueue(models.AbstractModel):
         never, avoid = set(never.ids), set(avoid.ids)
         dislike = {r['id']: 2 if never & set(r['genre_ids']) else 1 if avoid & set(r['genre_ids']) else 0
                    for r in rows}
-        answered, own = rated | skipped, set(own_unrated)
+        answered, own = rated | skipped | self._wished(person, types), set(own_unrated)
         # Stabil sortering: i övrigt behålls titelordningen.
         rows.sort(key=lambda r: (r['id'] in answered, r['id'] not in own,
                                  dislike[r['id']], r['id'] not in common, -r['tmdb_votes']))
@@ -87,6 +87,11 @@ class RecoQueue(models.AbstractModel):
         return self.env['clio.media.genre'].sudo().search(
             [('id', 'in', self.env['clio.media.work'].sudo().search(
                 [('work_type_id', 'in', types.ids)]).genre_ids.ids)], order='name')
+
+    def _wished(self, person, types):
+        return set(self.env['clio.reco.reading'].sudo().search(
+            [('user_id', '=', person.id), ('work_type_id', 'in', types.ids),
+             ('status', '=', 'to-read')]).work_id.ids)
 
     def _rated_and_skipped(self, person, kind, types):
         domain = [('user_id', '=', person.id)]
