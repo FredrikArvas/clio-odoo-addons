@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_blankett" model="report.paperformat">
+        <field name="name">Fullmaktsblankett (A4 stående)</field>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">12</field>
+        <field name="margin_bottom">10</field>
+        <field name="margin_left">18</field>
+        <field name="margin_right">18</field>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+    </record>
+
+    <!-- En sida. Förväntar: typ ('engang' eller 'staende'), logga, datum, fastigheter, rader.
+         Alla block har fast höjd så att underskriftsraderna inte flyttar sig. -->
+    <template id="blankett_sida">
+        <div class="page" style="font-size: 16px; line-height: 1.4; color: #000; page-break-after: always;">
+            <div style="height: 120px; text-align: center;">
+                <img t-att-src="logga" alt="Guldboda Samfällighetsförening" style="height: 110px;"/>
+            </div>
+            <div style="height: 62px; text-align: center; font-size: 28px;">
+                <t t-if="typ == 'engang'">ENGÅNGSFULLMAKT</t>
+                <t t-else="">STÅENDE FULLMAKT</t>
+            </div>
+
+            <div style="height: 34px; overflow: hidden; white-space: nowrap;">
+                Fastighet:
+                <b t-if="fastigheter" t-out="fastigheter"/>
+                <span t-else="" style="display: inline-block; width: 480px; border-bottom: 1px dotted #000;">&#160;</span>
+            </div>
+            <div style="height: 34px;">
+                Jag/vi ger
+                <span style="display: inline-block; width: 420px; border-bottom: 1px dotted #000;">&#160;</span>
+                (ombudets namn)
+            </div>
+            <div style="height: 58px; overflow: hidden;">
+                <t t-if="typ == 'engang'">
+                    fullmakt att företräda mig/oss på Guldboda Samfällighetsförenings stämma den
+                    <b t-if="datum" t-out="datum"/>
+                    <span t-else="" style="display: inline-block; width: 180px; border-bottom: 1px dotted #000;">&#160;</span>.
+                </t>
+                <t t-else="">
+                    fullmakt att företräda mig/oss på Guldboda Samfällighetsförenings ordinarie och extra stämmor.
+                </t>
+            </div>
+            <div style="height: 40px;">
+                Ombudets telefon eller e-post:
+                <span style="display: inline-block; width: 390px; border-bottom: 1px dotted #000;">&#160;</span>
+            </div>
+
+            <div style="height: 112px; overflow: hidden; font-size: 14px;">
+                <p style="margin: 0 0 4px 0;" t-if="typ == 'staende'">
+                    Fullmakten gäller tills den återkallas. Den återkallas genom ett meddelande till
+                    styrelsen, info@guldboda.se.
+                </p>
+                <p style="margin: 0 0 4px 0;">
+                    Ett ombud får inte företräda mer än en medlem (49 § lagen (1973:1150) om
+                    förvaltning av samfälligheter).
+                </p>
+                <p style="margin: 0;">
+                    <b>Samtliga lagfarna ägare som inte själva närvarar vid stämman måste skriva under.</b>
+                </p>
+            </div>
+
+            <div style="height: 40px;">
+                Ort och datum:
+                <span style="display: inline-block; width: 500px; border-bottom: 1px dotted #000;">&#160;</span>
+            </div>
+
+            <table style="width: 100%; border-collapse: collapse; table-layout: fixed; border: 0;">
+                <tr style="height: 30px; border: 0;">
+                    <td style="width: 50%; border: 0; padding: 0;">Underskrift</td>
+                    <td style="width: 50%; border: 0; padding: 0;">Namnförtydligande</td>
+                </tr>
+                <tr t-foreach="rader" t-as="namn" style="height: 52px; border: 0;">
+                    <td style="height: 52px; vertical-align: bottom; border: 0; padding: 0 24px 0 0;">
+                        <div style="border-bottom: 1px dotted #000;">&#160;</div>
+                    </td>
+                    <td style="height: 52px; vertical-align: bottom; border: 0; padding: 0;">
+                        <div style="border-bottom: 1px dotted #000; white-space: nowrap; overflow: hidden;">
+                            <t t-out="namn"/>&#160;
+                        </div>
+                    </td>
+                </tr>
+            </table>
+
+            <div style="margin-top: 24px; font-size: 11px; text-align: center;">
+                Guldboda Samfällighetsförening · Org.nr 716420-8428 · www.guldboda.se · info@guldboda.se
+            </div>
+        </div>
+    </template>
+
+    <template id="report_blankett_engang">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.basic_layout">
+                    <t t-set="stamma" t-value="doc._blankett_stamma()"/>
+                    <t t-call="gsf_stamma.blankett_sida">
+                        <t t-set="typ" t-value="'engang'"/>
+                        <t t-set="logga" t-value="doc._blankett_logga()"/>
+                        <t t-set="datum" t-value="stamma.date"/>
+                        <t t-set="fastigheter" t-value="doc._blankett_fastigheter()"/>
+                        <t t-set="rader" t-value="doc._blankett_rader()"/>
+                    </t>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_blankett_staende">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.basic_layout">
+                    <t t-call="gsf_stamma.blankett_sida">
+                        <t t-set="typ" t-value="'staende'"/>
+                        <t t-set="logga" t-value="doc._blankett_logga()"/>
+                        <t t-set="datum" t-value="False"/>
+                        <t t-set="fastigheter" t-value="doc._blankett_fastigheter()"/>
+                        <t t-set="rader" t-value="doc._blankett_rader()"/>
+                    </t>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_blankett_engang_tom">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.basic_layout">
+                    <t t-call="gsf_stamma.blankett_sida">
+                        <t t-set="typ" t-value="'engang'"/>
+                        <t t-set="logga" t-value="doc._blankett_logga()"/>
+                        <t t-set="datum" t-value="doc.date"/>
+                        <t t-set="fastigheter" t-value="False"/>
+                        <t t-set="rader" t-value="doc._blankett_tomma_rader()"/>
+                    </t>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_blankett_staende_tom">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.basic_layout">
+                    <t t-call="gsf_stamma.blankett_sida">
+                        <t t-set="typ" t-value="'staende'"/>
+                        <t t-set="logga" t-value="doc._blankett_logga()"/>
+                        <t t-set="datum" t-value="False"/>
+                        <t t-set="fastigheter" t-value="False"/>
+                        <t t-set="rader" t-value="doc._blankett_tomma_rader()"/>
+                    </t>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_blankett_engang" model="ir.actions.report">
+        <field name="name">Engångsfullmakt</field>
+        <field name="model">gsf.medlem</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gsf_stamma.report_blankett_engang</field>
+        <field name="print_report_name">'Engångsfullmakt %s' % object._blankett_fastigheter()</field>
+        <field name="paperformat_id" ref="paperformat_blankett"/>
+        <field name="binding_model_id" ref="model_gsf_medlem"/>
+        <field name="group_ids" eval="[Command.link(ref('gsf_stamma.group_funktionar'))]"/>
+    </record>
+
+    <record id="action_report_blankett_staende" model="ir.actions.report">
+        <field name="name">Stående fullmakt</field>
+        <field name="model">gsf.medlem</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gsf_stamma.report_blankett_staende</field>
+        <field name="print_report_name">'Stående fullmakt %s' % object._blankett_fastigheter()</field>
+        <field name="paperformat_id" ref="paperformat_blankett"/>
+        <field name="binding_model_id" ref="model_gsf_medlem"/>
+        <field name="group_ids" eval="[Command.link(ref('gsf_stamma.group_funktionar'))]"/>
+    </record>
+
+    <record id="action_report_blankett_engang_tom" model="ir.actions.report">
+        <field name="name">Tom engångsfullmakt</field>
+        <field name="model">gsf.stamma</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gsf_stamma.report_blankett_engang_tom</field>
+        <field name="print_report_name">'Engångsfullmakt %s' % object.date</field>
+        <field name="paperformat_id" ref="paperformat_blankett"/>
+        <field name="binding_model_id" ref="model_gsf_stamma"/>
+        <field name="group_ids" eval="[Command.link(ref('gsf_stamma.group_funktionar'))]"/>
+    </record>
+
+    <record id="action_report_blankett_staende_tom" model="ir.actions.report">
+        <field name="name">Tom stående fullmakt</field>
+        <field name="model">gsf.stamma</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gsf_stamma.report_blankett_staende_tom</field>
+        <field name="print_report_name">'Stående fullmakt'</field>
+        <field name="paperformat_id" ref="paperformat_blankett"/>
+        <field name="binding_model_id" ref="model_gsf_stamma"/>
+        <field name="group_ids" eval="[Command.link(ref('gsf_stamma.group_funktionar'))]"/>
+    </record>
+</odoo>

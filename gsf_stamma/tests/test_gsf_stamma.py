@@ -317,3 +317,27 @@ class TestGsfStamma(TransactionCase):
             "gsf_stamma.report_rostlangd", self.stamma.ids
         )[0]
         self.assertIn(b"TAK 1:0", html)
+
+    def _blankett(self, ref, post):
+        html, _typ = self.env["ir.actions.report"]._render_qweb_html(f"gsf_stamma.{ref}", post.ids)
+        return html.decode()
+
+    def test_blankett_ifylld(self):
+        html = self._blankett("report_blankett_engang", self.medlem)
+        self.assertIn("ENGÅNGSFULLMAKT", html)
+        self.assertIn("TEST 1:1", html)
+        self.assertIn("Test Ägare", html)
+        html = self._blankett("report_blankett_staende", self.medlem)
+        self.assertIn("STÅENDE FULLMAKT", html)
+        self.assertIn("återkallas", html)
+
+    def test_blankett_tom(self):
+        html = self._blankett("report_blankett_engang_tom", self.stamma)
+        self.assertIn("2027-06-27", html)
+        self.assertNotIn("Test Ägare", html)
+        self.assertIn("STÅENDE FULLMAKT", self._blankett("report_blankett_staende_tom", self.stamma))
+
+    def test_blankett_rader(self):
+        """Alltid sex underskriftsrader, fler bara om ägarna kräver det."""
+        self.assertEqual(self.medlem._blankett_rader(), ["Test Ägare", "", "", "", "", ""])
+        self.assertEqual(len(self.stamma._blankett_tomma_rader()), 6)
