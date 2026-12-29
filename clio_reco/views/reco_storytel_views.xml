@@ -7,6 +7,13 @@
         <field name="arch" type="xml">
             <form string="Importera Storytel">
                 <field name="state" invisible="1"/>
+
+                <div class="alert alert-info" role="status" invisible="state != 'preview'">
+                    <h3 class="mb-0">Förhandsvisning: inget är sparat än</h3>
+                </div>
+                <div class="alert alert-success" role="status" invisible="state != 'done'">
+                    <h3 class="mb-0">Importen är klar</h3>
+                </div>
                 <group invisible="state == 'done'">
                     <field name="user_id" options="{'no_create': True}"/>
                     <field name="file" filename="filename" options="{'accepted_file_extensions': '.csv'}"
