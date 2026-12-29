@@ -81,6 +81,13 @@
         sequence="44"
         groups="clio_reco.group_clio_reco_manager"/>
 
+    <menuitem id="menu_clio_reco_netflix"
+        name="Importera Netflix"
+        parent="menu_clio_reco_root"
+        action="action_clio_reco_netflix"
+        sequence="45"
+        groups="clio_reco.group_clio_reco_manager"/>
+
     <menuitem id="menu_clio_reco_person"
         name="Personer"
         parent="menu_clio_reco_root"

@@ -102,7 +102,16 @@ en odaterad läsning, en källa utan datum uppdaterar den senaste, och en läst 
 Inloggningar och hemligheter som sätts via skript: läs värdena ur serverns egen `.env` — värden
 som skrivs ut av Python på Windows och pipas över ssh får ett osynligt `\r`. Verifiera i databasen.
 
-Netflix-exporten: läs **endast** `ViewingActivity.csv` och `Ratings.csv` (R6b).
+Netflix (R6b): menyn **Importera Netflix** (`lib/netflix.py`, `models/reco_netflix.py`) tar
+profilens egen visningshistorik (`Title`, `Date`; hämtas per profil på Netflix) och, som tillval,
+`Ratings.csv` ur kontoexporten (då anges profilens namn). Läs aldrig andra filer ur kontoexporten.
+Historiken saknar tittartid, upphov och typ:
+- Serie känns igen på säsongs- eller avsnittsled, eller på ett namn som flera titlar börjar med
+  (säsong 1 skrivs ofta `Serie: Avsnitt`). Resten är filmer.
+- Alla filmer räknas som sedda. Serie: ≥ 3 avsnitt = sedd, 1–2 = avbruten (pågår inom 60 dagar).
+- Titlar kopplas bara vid exakt träff inom samma verkstyp (ingen kö).
+- Tummar 1/2/3 → betyg 2/4/5 i Filmbetyg.
+
 FileMaker-betyg importeras inte förrän Pers-ID-mappningen är verifierad.
 
 ## Storytel-import (`models/reco_storytel.py`, `lib/storytel.py`)

@@ -134,6 +134,8 @@ class RecoImport(models.AbstractModel):
             vals['date_added'] = entry['date_added']
         if entry.get('progress') is not None:
             vals['progress'] = entry['progress']
+        if entry.get('episode_count'):
+            vals['episode_count'] = entry['episode_count']
         if entry.get('tags'):
             # Bara tillägg: taggar satta i Odoo ska överleva en ny import.
             vals['tag_ids'] = [(4, tag.id) for tag in self._tags(entry['tags'])]
