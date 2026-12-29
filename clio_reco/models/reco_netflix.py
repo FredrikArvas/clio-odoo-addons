@@ -164,7 +164,8 @@ class RecoNetflix(models.AbstractModel):
     @api.model
     def _own_changes(self, reading, readings, item):
         """En äldre Netflix-läsning följer med när man sett mer."""
-        status = 'read' if reading.status == 'read' else item['status']  # sett blir aldrig osett
+        # Sett blir aldrig osett, och ett svar "inte sett" står kvar.
+        status = reading.status if reading.status in ('read', 'not_seen') else item['status']
         vals = {'status': status}
         if item['episode_count']:
             vals['episode_count'] = max(reading.episode_count, item['episode_count'])

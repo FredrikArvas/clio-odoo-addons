@@ -179,9 +179,11 @@ class RecoStorytel(models.AbstractModel):
             new = self._reading_vals(book)
             if reading.status == 'read':
                 new['status'] = 'read'  # en läst bok blir aldrig oläst
+            elif reading.status == 'not_seen':
+                new['status'] = 'not_seen'  # personens svar står kvar
             new['progress'] = max(reading.progress, new['progress'])
             vals = {k: v for k, v in new.items() if reading[k] != v}
-        elif not reading.is_read or (reading.status != 'read' and book['status'] == 'read'):
+        elif reading.status != 'not_seen' and (not reading.is_read or (reading.status != 'read' and book['status'] == 'read')):
             vals = self._reading_vals(book)
         # Ett satt läsdatum flyttas aldrig: bokmärket rör sig när man lyssnar igen.
         if book['date_read'] and not reading.date_read and book['date_read'] not in readings.mapped('date_read'):

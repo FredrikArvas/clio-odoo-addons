@@ -6,7 +6,7 @@
         <field name="model">clio.reco.reading</field>
         <field name="arch" type="xml">
             <list decoration-success="status == 'read'" decoration-info="status == 'reading'"
-                  decoration-muted="status == 'to-read'" decoration-danger="status == 'dnf'">
+                  decoration-muted="status == 'to-read'" decoration-danger="status == 'dnf'" decoration-warning="status == 'not_seen'">
                 <field name="user_id"/>
                 <field name="work_id"/>
                 <field name="work_type_id" optional="show"/>
@@ -108,6 +108,7 @@
                 <filter name="reading" string="Pågår" domain="[('status', '=', 'reading')]"/>
                 <filter name="to_read" string="Vill läsa" domain="[('status', '=', 'to-read')]"/>
                 <filter name="dnf" string="Avbruten" domain="[('status', '=', 'dnf')]"/>
+                <filter name="not_seen" string="Inte läst/sett" domain="[('status', '=', 'not_seen')]"/>
                 <separator/>
                 <filter name="group_user" string="Person" context="{'group_by': 'user_id'}"/>
                 <filter name="group_work" string="Verk" context="{'group_by': 'work_id'}"/>

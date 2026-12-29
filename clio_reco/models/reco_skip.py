@@ -15,6 +15,9 @@ class RecoSkip(models.Model):
     work_id = fields.Many2one('clio.media.work', string='Verk', required=True, index=True,
                               ondelete='cascade')
 
+    is_unwanted = fields.Boolean(
+        string='Vill inte', help='Vill inte läsa eller se: föreslås inte för personen.')
+
     _unique_user_work = models.Constraint(
         'UNIQUE(user_id, work_id)',
         'Verket är redan noterat som inte läst.',

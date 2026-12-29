@@ -1,6 +1,7 @@
 from odoo import api, fields, models
 
 READ_STATUSES = ('read', 'reading', 'dnf')
+NOT_SEEN = 'not_seen'
 
 SOURCE_SELECTION = [
     ('goodreads', 'Goodreads'),
@@ -24,7 +25,7 @@ class RecoReading(models.Model):
                               string='Verk')
     work_type_id = fields.Many2one(related='work_id.work_type_id', store=True, string='Verkstyp')
     status = fields.Selection(
-        [('read', 'Läst/sett'), ('reading', 'Pågår'), ('to-read', 'Vill läsa'), ('dnf', 'Avbruten')],
+        [('read', 'Läst/sett'), ('reading', 'Pågår'), ('to-read', 'Vill läsa'), ('dnf', 'Avbruten'), (NOT_SEEN, 'Inte läst/sett')],
         required=True, default='read', index=True, tracking=True,
     )
     date_read = fields.Date(string='Läst/sett', copy=False)
@@ -51,6 +52,42 @@ class RecoReading(models.Model):
         "(user_id, work_id, COALESCE(date_read, '1900-01-01'::date))",
         'En person kan bara ha en läsning av samma verk per datum.',
     )
+
+    # Har personen svarat "inte sett" får en import inte göra verket sett igen.
+    # Ändrar en människa till "läst/sett" är det svaret som gäller.
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        vals_list = [dict(vals) for vals in vals_list]
+        for vals in vals_list:
+            if vals.get('status', 'read') != 'read':
+                continue
+            skip = self._skip_of(vals.get('user_id') or self.env.uid, vals.get('work_id'))
+            if skip and self.env.su:  # importen går via sudo()
+                vals['status'] = NOT_SEEN
+            else:
+                skip.unlink()
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if vals.get('status') != 'read':
+            return super().write(vals)
+        skipped = self.browse()
+        for rec in self:
+            skip = rec._skip_of(vals.get('user_id') or rec.user_id.id,
+                                vals.get('work_id') or rec.work_id.id)
+            if skip and self.env.su:
+                skipped |= rec
+            else:
+                skip.unlink()
+        if skipped:
+            super(RecoReading, skipped).write(dict(vals, status=NOT_SEEN))
+        return super(RecoReading, self - skipped).write(vals)
+
+    @api.model
+    def _skip_of(self, user_id, work_id):
+        return self.env['clio.reco.skip'].sudo().search(
+            [('user_id', '=', user_id), ('work_id', '=', work_id)])
 
     @api.depends('status')
     def _compute_is_read(self):

@@ -152,3 +152,11 @@ class TestRecoNetflix(TransactionCase):
         self.assertEqual((wizard.state, bool(wizard.file)), ('done', False))
         self.assertTrue(self._work('Påhittad film'))
         self.assertFalse(self._readings())
+
+    def test_not_seen_survives_reimport(self):
+        content = _file(_view('Påhittad film'))
+        self._run(content)
+        work = self._work('Påhittad film')
+        self.env['clio.reco.queue']._answer(self.user, work, 'not_read')
+        again = self._run(content)
+        self.assertEqual((again['unchanged'], self._readings().status), (1, 'not_seen'))

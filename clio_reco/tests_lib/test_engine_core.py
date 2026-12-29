@@ -8,7 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from lib.engine_core import (  # noqa: E402
-    EngineParams, Signal, find_twins, jaccard, normalize, person_mean, rank,
+    EngineParams, Signal, find_twins, jaccard, normalize, person_mean, rank, Twin,
 )
 
 PARAMS = EngineParams(min_overlap=3, shrinkage=2.0, min_twin_likes=1, limit=5)
@@ -135,3 +135,20 @@ def test_ranking_is_deterministic():
 def test_jaccard():
     assert jaccard({1, 2}, {2, 3}) == 1 / 3
     assert jaccard(set(), set()) == 0.0
+
+
+def test_avoided_genre_is_ranked_last_unless_many_like_it():
+    params = EngineParams(min_twin_likes=1, limit=5)
+    signals = {p: {} for p in ('jag', 'a', 'b')}
+    for person in ('a', 'b'):
+        signals[person][2] = Signal(5.0, 1.0, True)
+    signals['a'][1] = Signal(5.0, 1.0, True)
+    signals['a'][3] = Signal(4.0, 1.0, True)
+    twins = [Twin(p, 1.0, 5, 1.0, 1.0) for p in ('a', 'b')]
+
+    def order(avoided):
+        recs = rank(signals, ['jag'], twins, [1, 2, 3], {}, params, avoided=avoided)
+        return [r.work for r in recs]
+
+    assert order({1})[-1] == 1
+    assert order({2}) == order(frozenset())  # två gillar: står kvar

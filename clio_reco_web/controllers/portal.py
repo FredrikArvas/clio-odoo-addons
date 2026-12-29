@@ -50,6 +50,8 @@ class RecoPortal(http.Controller):
                 'user_id': request.env.uid, 'work_id': work.id, 'status': 'to-read',
                 'date_added': fields.Date.context_today(Reading), 'source': 'manual',
             })
+        Reading.search(own + [('status', '=', 'not_seen')]).write({'status': 'to-read'})
+        request.env['clio.reco.skip'].search(own).unlink()
         kind = 'book' if work.work_type_id.code == 'book' else 'film'
         return request.redirect(f'/my/reco?kind={kind}&wished=1')
 
@@ -117,6 +119,7 @@ class RecoPortal(http.Controller):
         works = request.env['clio.media.work'].sudo().browse([r['work_id'] for r in recs])
         for rec, work in zip(recs, works):
             rec['title_en'] = work.title_en if work.title_en != work.name else False
+            rec['tmdb_url'] = work.tmdb_url
             rec['has_poster'] = work.work_type_id.code != 'book' and bool(work.image_128)
         texts, _source = advisor._motivations(recs, person_count)
         for rec in recs:

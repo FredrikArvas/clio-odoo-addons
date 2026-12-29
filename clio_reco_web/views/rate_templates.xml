@@ -10,6 +10,9 @@
                 <a href="/my/reco/rate" t-attf-class="nav-link #{'active' if active == 'rate' else ''}">Betygsätt</a>
             </li>
             <li class="nav-item">
+                <a href="/my/reco/ratings" t-attf-class="nav-link #{'active' if active == 'ratings' else ''}">Mina betyg</a>
+            </li>
+            <li class="nav-item">
                 <a href="/my/reco/profile" t-attf-class="nav-link #{'active' if active == 'profile' else ''}">Min profil</a>
             </li>
         </ul>
@@ -44,7 +47,7 @@
                 <t t-call="clio_reco_web.reco_answer_button">
                     <t t-set="value" t-value="score"/>
                     <t t-set="label" t-value="score"/>
-                    <t t-set="style" t-value="'btn-outline-primary px-3'"/>
+                    <t t-set="style" t-value="'btn-success px-3 o_reco_given' if score == current else 'btn-outline-primary px-3'"/>
                 </t>
             </t>
         </fieldset>
@@ -55,26 +58,69 @@
             <div class="mx-auto py-3" style="max-width: 40rem;">
                 <t t-call="clio_reco_web.reco_nav"><t t-set="active" t-value="'rate'"/></t>
                 <h2>Betygsätt</h2>
-                <ul t-if="has_films" class="nav nav-tabs mb-3">
+                <!-- Två korta rader i stället för fyra långa flikar, som bröts. -->
+                <ul t-if="has_films" class="nav nav-pills nav-fill border rounded p-1 mb-2 o_reco_kind">
                     <li class="nav-item">
-                        <a href="/my/reco/rate?kind=book" t-attf-class="nav-link #{'active' if kind == 'book' else ''}">Böcker</a>
+                        <a t-attf-href="/my/reco/rate?kind=book#{'&amp;view=all' if is_all else ''}" t-attf-class="nav-link py-1 #{'active' if kind == 'book' else ''}">Böcker</a>
                     </li>
                     <li class="nav-item">
-                        <a href="/my/reco/rate?kind=film" t-attf-class="nav-link #{'active' if kind == 'film' else ''}">Film och serier</a>
+                        <a t-attf-href="/my/reco/rate?kind=film#{'&amp;view=all' if is_all else ''}" t-attf-class="nav-link py-1 #{'active' if kind == 'film' else ''}">Film och serier</a>
+                    </li>
+                </ul>
+                <ul class="nav nav-tabs nav-fill mb-3 o_reco_scope">
+                    <li class="nav-item">
+                        <a t-attf-href="/my/reco/rate?kind=#{kind}" t-attf-class="nav-link #{'' if is_all else 'active'}">Min smakgrupp</a>
+                    </li>
+                    <li class="nav-item">
+                        <a t-attf-href="/my/reco/rate?kind=#{kind}&amp;view=all" t-attf-class="nav-link #{'active' if is_all else ''}">Alla</a>
                     </li>
                 </ul>
 
+                <p class="small o_reco_help">
+                    <t t-if="is_all">
+                        Hela katalogen, det du troligast har <t t-out="'sett' if kind == 'film' else 'läst'"/> först:
+                        dina egna utan betyg, sedan sådant flera i din smakgrupp har <t t-out="'sett' if kind == 'film' else 'läst'"/>,
+                        <t t-if="kind == 'film'">sedan det många har röstat på hos TMDB.</t>
+                        <t t-else="">sedan övriga i titelordning.</t>
+                        Det du redan har svarat på ligger sist och går att ändra.
+                    </t>
+                    <t t-else="">
+                        Fem i taget. Först det du har <t t-out="'sett' if kind == 'film' else 'läst'"/>
+                        men inte betygsatt, senaste först. Sedan sådant du inte har något på, som
+                        minst två andra i din smakgrupp har <t t-out="'sett' if kind == 'film' else 'läst'"/>
+                        eller som minst tre har gett olika betyg.
+                    </t>
+                </p>
+                <p class="small text-muted o_reco_counts">
+                    Betygsatta: <t t-out="counts['rated']"/> · Kvar: <t t-out="counts['all_left'] if is_all else counts['group_left']"/>
+                    <t t-if="is_all and counts['not_seen']"> · <t t-out="'Inte sedda' if kind == 'film' else 'Inte lästa'"/>: <t t-out="counts['not_seen']"/></t>
+                </p>
+
                 <t t-call="clio_reco_web.reco_saved"/>
+
+                <form t-if="is_all and genres and not search" action="/my/reco/rate" method="get" class="input-group mb-2 o_reco_genre">
+                    <input type="hidden" name="kind" t-att-value="kind"/>
+                    <input type="hidden" name="view" value="all"/>
+                    <select name="genre" class="form-select" aria-label="Genre">
+                        <option value="">Alla genrer</option>
+                        <option t-foreach="genres" t-as="item" t-att-value="item.id"
+                                t-att-selected="item.id == genre_id or None" t-out="item.name"/>
+                    </select>
+                    <button type="submit" class="btn btn-outline-primary">Visa</button>
+                </form>
 
                 <form action="/my/reco/rate" method="get" class="input-group mb-3" role="search">
                     <input type="hidden" name="kind" t-att-value="kind"/>
+                    <input t-if="is_all" type="hidden" name="view" value="all"/>
                     <input type="search" name="q" class="form-control" minlength="2" maxlength="60"
                            placeholder="Sök titel eller författare" aria-label="Sök titel eller författare"
                            t-att-value="search"/>
                     <button type="submit" class="btn btn-outline-primary">Sök</button>
                 </form>
                 <p t-if="search">
-                    <a t-attf-href="/my/reco/rate?kind=#{kind}">Tillbaka till kön</a>
+                    <a t-attf-href="/my/reco/rate?kind=#{kind}#{'&amp;view=all' if is_all else ''}">
+                        <t t-out="'Tillbaka till listan' if is_all else 'Tillbaka till kön'"/>
+                    </a>
                 </p>
 
                 <div t-if="not cards" class="alert alert-info" role="status">
@@ -86,22 +132,34 @@
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                     <input type="hidden" name="kind" t-att-value="kind"/>
                     <input type="hidden" name="q" t-att-value="search"/>
+                    <input t-if="is_all" type="hidden" name="view" value="all"/>
+                    <input t-if="is_all" type="hidden" name="offset" t-att-value="offset"/>
+                    <input t-if="is_all and genre_id" type="hidden" name="genre" t-att-value="genre_id"/>
                     <input type="hidden" name="skip" t-att-value="skip"/>
                     <input type="hidden" name="shown" t-att-value="shown"/>
                     <div t-foreach="cards" t-as="card" class="card mb-3 o_reco_rate">
                         <div class="card-body">
-                            <img t-if="card['has_poster']" t-attf-src="/my/reco/poster/#{card['id']}"
-                                 class="float-end ms-3 rounded" style="width: 6rem;" loading="lazy"
-                                 t-att-alt="'Affisch: ' + card['title']"/>
+                            <a t-if="card['has_poster']" t-att-href="card['tmdb_url'] or None" target="_blank"
+                               rel="noopener noreferrer" class="float-end ms-3">
+                                <img t-attf-src="/my/reco/poster/#{card['id']}" class="rounded" style="width: 6rem;"
+                                     loading="lazy" t-att-alt="'Affisch: ' + card['title']"/>
+                            </a>
                             <h5 class="card-title mb-0" t-out="card['title']"/>
                             <div t-if="card['title_en']" class="small fst-italic" t-out="card['title_en']"/>
                             <div class="text-muted" t-out="card['author']"/>
+                            <div t-if="card['genres']" class="small text-muted o_reco_genre_names" t-out="card['genres']"/>
+                            <a t-if="card['tmdb_url']" t-att-href="card['tmdb_url']" target="_blank"
+                               rel="noopener noreferrer" class="small">Visa på TMDB</a>
                             <div t-if="card['score']" class="small fw-bold">
-                                Ditt betyg: <t t-out="card['score']"/>
+                                Ditt betyg: <span class="badge text-bg-success" t-out="card['score']"/>
                             </div>
+                            <div t-elif="card['is_unwanted']" class="small" t-out="'Markerad: vill inte se' if kind == 'film' else 'Markerad: vill inte läsa'"/>
+                            <div t-elif="card['is_skipped']" class="small" t-out="'Markerad som inte sedd' if kind == 'film' else 'Markerad som inte läst'"/>
+                            <div t-elif="card['is_wished']" class="small" t-out="'Står på Vill se' if kind == 'film' else 'Står på Vill läsa'"/>
                             <div t-elif="card['is_read']" class="small" t-out="'Står som sedd' if kind == 'film' else 'Står som läst'"/>
                             <div class="mt-2">
                                 <t t-set="card_id" t-value="card['id']"/>
+                                <t t-set="current" t-value="card['score']"/>
                                 <t t-call="clio_reco_web.reco_score_buttons"/>
                                 <t t-if="card['can_wish']">
                                     <t t-call="clio_reco_web.reco_answer_button">
@@ -117,10 +175,19 @@
                                         <t t-set="style" t-value="'btn-outline-secondary'"/>
                                     </t>
                                 </t>
-                                <t t-call="clio_reco_web.reco_answer_button">
-                                    <t t-set="value" t-value="'skip'"/>
-                                    <t t-set="label">Hoppa över</t>
-                                    <t t-set="style" t-value="'btn-outline-secondary'"/>
+                                <t t-if="not card['score'] and not card['is_read']">
+                                    <t t-call="clio_reco_web.reco_answer_button">
+                                        <t t-set="value" t-value="'unwanted'"/>
+                                        <t t-set="label" t-value="'Vill inte se' if kind == 'film' else 'Vill inte läsa'"/>
+                                        <t t-set="style" t-value="'btn-outline-danger'"/>
+                                    </t>
+                                </t>
+                                <t t-if="not is_all">
+                                    <t t-call="clio_reco_web.reco_answer_button">
+                                        <t t-set="value" t-value="'skip'"/>
+                                        <t t-set="label">Hoppa över</t>
+                                        <t t-set="style" t-value="'btn-outline-secondary'"/>
+                                    </t>
                                 </t>
                             </div>
                         </div>
@@ -130,6 +197,15 @@
                         <t t-else="">Spara och visa nästa</t>
                     </button>
                 </form>
+                <nav t-if="is_all and not search and total > page_size" class="d-flex justify-content-between mt-3" aria-label="Sidor">
+                    <span>
+                        <a t-if="offset > 0" t-attf-href="/my/reco/rate?kind=#{kind}&amp;view=all&amp;offset=#{max(0, offset - page_size)}&amp;genre=#{genre_id or ''}">Föregående</a>
+                    </span>
+                    <span><t t-out="min(offset + 1, total)"/>–<t t-out="min(offset + page_size, total)"/> av <t t-out="total"/></span>
+                    <span>
+                        <a t-if="offset + page_size &lt; total" t-attf-href="/my/reco/rate?kind=#{kind}&amp;view=all&amp;offset=#{offset + page_size}&amp;genre=#{genre_id or ''}">Nästa</a>
+                    </span>
+                </nav>
                 <t t-if="kind == 'film'" t-call="clio_reco_web.reco_tmdb_credit"/>
                 <t t-call="clio_reco_web.reco_privacy_link"/>
             </div>
@@ -138,7 +214,7 @@
 
     <template id="reco_tmdb_credit" name="Mediarådgivaren: källa TMDB">
         <p class="small text-muted mt-4">
-            Engelska titlar och affischer kommer från <a href="https://www.themoviedb.org/">TMDB</a>.
+            Engelska titlar, affischer, genrer och röstantal kommer från <a href="https://www.themoviedb.org/">TMDB</a>.
             This product uses the TMDB API but is not endorsed or certified by TMDB.
         </p>
     </template>
@@ -150,7 +226,6 @@
                 <h2>Min profil</h2>
 
                 <div t-if="is_settings_saved" class="alert alert-success" role="status">Dina val är sparade.</div>
-                <t t-call="clio_reco_web.reco_saved"/>
 
                 <form action="/my/reco/profile" method="post" class="mb-4">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
@@ -168,39 +243,74 @@
                             Visa mitt namn som smaktvilling
                         </label>
                     </div>
+                    <fieldset t-if="genre_choices" class="mb-3 o_reco_genres">
+                        <legend class="h5">Genrer</legend>
+                        <p class="small"><b>Aldrig</b> föreslås inte. <b>Helst inte</b> hamnar långt ner och
+                            kommer med bara när mycket talar för verket.</p>
+                        <input type="hidden" name="has_genres" value="1"/>
+                        <div t-foreach="genre_choices" t-as="choice" class="d-flex justify-content-between align-items-center mb-1">
+                            <label class="mb-0" t-attf-for="genre_#{choice[0].id}" t-out="choice[0].name"/>
+                            <select class="form-select form-select-sm w-auto" t-attf-name="genre_#{choice[0].id}"
+                                    t-attf-id="genre_#{choice[0].id}">
+                                <option value="">Gärna</option>
+                                <option value="avoid" t-att-selected="choice[1] == 'avoid' or None">Helst inte</option>
+                                <option value="never" t-att-selected="choice[1] == 'never' or None">Aldrig</option>
+                            </select>
+                        </div>
+                    </fieldset>
                     <button type="submit" class="btn btn-primary">Spara mina val</button>
                 </form>
 
-                <h4>Mina betyg (<t t-out="rating_total"/>)</h4>
+                <t t-call="clio_reco_web.reco_privacy_link"/>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_ratings" name="Mediarådgivaren: mina betyg">
+        <t t-call="portal.portal_layout">
+            <div class="mx-auto py-3" style="max-width: 40rem;">
+                <t t-call="clio_reco_web.reco_nav"><t t-set="active" t-value="'ratings'"/></t>
+                <h2>Mina betyg (<t t-out="rating_total"/>)</h2>
+                <t t-call="clio_reco_web.reco_saved"/>
                 <p t-if="not ratings">Du har inte satt några betyg än.</p>
                 <form t-foreach="ratings" t-as="row" action="/my/reco/rate/save" method="post"
-                      class="border-bottom py-2 o_reco_own">
+                      class="border-bottom py-2 overflow-hidden o_reco_own">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                    <input type="hidden" name="back" value="profile"/>
+                    <input type="hidden" name="back" value="ratings"/>
                     <input type="hidden" name="page" t-att-value="page"/>
                     <input type="hidden" name="shown" t-att-value="row['work_id']"/>
+                    <a t-if="row['has_poster']" t-att-href="row['tmdb_url'] or None" target="_blank"
+                               rel="noopener noreferrer" class="float-end ms-3">
+                                <img t-attf-src="/my/reco/poster/#{row['work_id']}" class="rounded" style="width: 6rem;"
+                                     loading="lazy" t-att-alt="'Affisch: ' + row['title']"/>
+                            </a>
                     <div class="fw-bold" t-out="row['title']"/>
                     <div class="text-muted small" t-out="row['author']"/>
+                    <div t-if="row['genres']" class="small text-muted" t-out="row['genres']"/>
+                    <a t-if="row['tmdb_url']" t-att-href="row['tmdb_url']" target="_blank"
+                       rel="noopener noreferrer" class="small d-block">Visa på TMDB</a>
                     <div class="small">
-                        Ditt betyg: <t t-out="row['score']"/>
+                        Ditt betyg: <span class="badge text-bg-success" t-out="row['score']"/>
                         <t t-if="row['note']"> (<t t-out="row['note']"/>)</t>
                     </div>
                     <details>
                         <summary class="small">Ändra</summary>
                         <t t-set="card_id" t-value="row['work_id']"/>
+                        <t t-set="current" t-value="row['score']"/>
                         <t t-call="clio_reco_web.reco_score_buttons"/>
                         <button type="submit" class="btn btn-sm btn-primary">Spara</button>
                     </details>
                 </form>
                 <nav t-if="page_count > 1" class="d-flex justify-content-between mt-3" aria-label="Sidor">
                     <span>
-                        <a t-if="page > 1" t-attf-href="/my/reco/profile?page=#{page - 1}">Föregående</a>
+                        <a t-if="page > 1" t-attf-href="/my/reco/ratings?page=#{page - 1}">Föregående</a>
                     </span>
                     <span>Sida <t t-out="page"/> av <t t-out="page_count"/></span>
                     <span>
-                        <a t-if="page &lt; page_count" t-attf-href="/my/reco/profile?page=#{page + 1}">Nästa</a>
+                        <a t-if="page &lt; page_count" t-attf-href="/my/reco/ratings?page=#{page + 1}">Nästa</a>
                     </span>
                 </nav>
+                <t t-call="clio_reco_web.reco_tmdb_credit"/>
                 <t t-call="clio_reco_web.reco_privacy_link"/>
             </div>
         </t>
@@ -217,7 +327,7 @@
                 <p><strong>Ansvarig:</strong> Arvas International AB. Frågor:
                     <a href="mailto:fredrik@arvas.se">fredrik@arvas.se</a>.</p>
                 <p><strong>Vad vi sparar:</strong> namn, e-post, betyg, läsningar, "vill läsa",
-                    "inte läst" och vem som har fyllt i uppgiften.</p>
+                    "inte läst", "vill inte läsa eller se", genreval och vem som har fyllt i uppgiften.</p>
                 <p><strong>Varifrån:</strong> det du själv anger, det en administratör fyller i åt
                     dig och import, till exempel från Goodreads.</p>
                 <p><strong>Vem ser vad:</strong> du ser dina egna uppgifter. Administratörer kan se

@@ -9,9 +9,11 @@ from odoo.exceptions import AccessError, UserError
 
 from ..lib import queue
 from .reco_engine import WORK_TYPE_CODES
+from .reco_reading import NOT_SEEN
 
 WISH = 'wish'
 NOT_READ = 'not_read'
+UNWANTED = 'unwanted'
 SEARCH_LIMIT = 20
 MIN_SEARCH_LENGTH = 2
 
@@ -32,6 +34,70 @@ class RecoQueue(models.AbstractModel):
                               skip=set(skip_ids), count=count)
         read = set(own_unrated)
         return [{'work_id': w, 'is_read': w in read} for w in picked]
+
+    def _counts(self, person, kind='book'):
+        """Antal egna betyg, kvar i kön, kvar i katalogen och markerade som inte sedda."""
+        self._check_person(person)
+        types = self.env['clio.reco.engine'].sudo()._types(kind)
+        own_unrated, own_known = self._own_state(person, kind, types)
+        group_works = self._group_works(person, kind, types, own_known)
+        rated, skipped = self._rated_and_skipped(person, kind, types)
+        total = self.env['clio.media.work'].sudo().search_count([('work_type_id', 'in', types.ids)])
+        return {
+            'rated': len(rated),
+            'group_left': len(queue.eligible(own_unrated, group_works)),
+            'all_left': total - len(rated | skipped | self._wished(person, types)),
+            'not_seen': len(skipped - rated),
+        }
+
+    @api.model
+    def _catalogue(self, person, kind='book', offset=0, limit=25, genre_id=0):
+        """(antal, id) för katalogen, det personen troligast har sett eller läst först.
+
+        Obesvarade före besvarade. Bland dem: egna utan betyg, sådant minst
+        MIN_READERS andra i smakgruppen har sett, därefter antal röster på TMDB.
+        Gruppens antal används bara som ja/nej så att ingens läsning röjs.
+        """
+        self._check_person(person)
+        types = self.env['clio.reco.engine'].sudo()._types(kind)
+        own_unrated, own_known = self._own_state(person, kind, types)
+        common = {g.work for g in self._group_works(person, kind, types, own_known)
+                  if g.readers >= queue.MIN_READERS}
+        rated, skipped = self._rated_and_skipped(person, kind, types)
+        domain = [('work_type_id', 'in', types.ids)]
+        if genre_id:
+            domain.append(('genre_ids', 'in', [genre_id]))
+        rows = self.env['clio.media.work'].sudo().search_read(
+            domain, ['tmdb_votes', 'genre_ids'], order='name, id')
+        never, avoid = self.env['clio.reco.engine']._disliked_genres(person)
+        never, avoid = set(never.ids), set(avoid.ids)
+        dislike = {r['id']: 2 if never & set(r['genre_ids']) else 1 if avoid & set(r['genre_ids']) else 0
+                   for r in rows}
+        answered, own = rated | skipped | self._wished(person, types), set(own_unrated)
+        # Stabil sortering: i övrigt behålls titelordningen.
+        rows.sort(key=lambda r: (r['id'] in answered, r['id'] not in own,
+                                 dislike[r['id']], r['id'] not in common, -r['tmdb_votes']))
+        ids = [r['id'] for r in rows]
+        return len(ids), ids[offset:None if limit is None else offset + limit]
+
+    @api.model
+    def _genres(self, kind='book'):
+        """Genrer som finns på något verk av typen."""
+        types = self.env['clio.reco.engine'].sudo()._types(kind)
+        return self.env['clio.media.genre'].sudo().search(
+            [('id', 'in', self.env['clio.media.work'].sudo().search(
+                [('work_type_id', 'in', types.ids)]).genre_ids.ids)], order='name')
+
+    def _wished(self, person, types):
+        return set(self.env['clio.reco.reading'].sudo().search(
+            [('user_id', '=', person.id), ('work_type_id', 'in', types.ids),
+             ('status', '=', 'to-read')]).work_id.ids)
+
+    def _rated_and_skipped(self, person, kind, types):
+        domain = [('user_id', '=', person.id)]
+        skips = self.env['clio.reco.skip'].sudo().search(
+            domain + [('work_id.work_type_id', 'in', types.ids)])
+        return set(self._ratings(domain, kind, types).work_id.ids), set(skips.work_id.ids)
 
     def _own_state(self, person, kind, types):
         """(lästa utan betyg, senast först; alla verk personen redan har något på)."""
@@ -54,6 +120,10 @@ class RecoQueue(models.AbstractModel):
             lambda u: u.active and not u.reco_is_machine and not u.reco_is_opted_out) - person
         if not others:
             return []
+        never = self.env['clio.reco.engine']._disliked_genres(person)[0]
+        if never:
+            exclude = set(exclude) | set(self.env['clio.media.work'].sudo().search(
+                [('genre_ids', 'in', never.ids)]).ids)
         domain = [('user_id', 'in', others.ids), ('work_id', 'not in', list(exclude))]
         readers, scores = {}, {}
         for rating in self._ratings(domain + [('consent', '!=', 'withdrawn')], kind, types):
@@ -94,13 +164,13 @@ class RecoQueue(models.AbstractModel):
 
     @api.model
     def _answer(self, person, work, answer):
-        """Spara ett svar: ett betyg (heltal), 'wish' eller 'not_read'."""
+        """Spara ett svar: ett betyg (heltal), 'wish', 'not_read' eller 'unwanted'."""
         self._check_person(person)
         kind = self._kind_of(work)
         if answer == WISH:
             self._wish(person, work)
-        elif answer == NOT_READ:
-            self._not_read(person, work, kind)
+        elif answer in (NOT_READ, UNWANTED):
+            self._not_read(person, work, kind, is_unwanted=answer == UNWANTED)
         elif type(answer) is int:
             self._rate(person, work, kind, answer)
         else:
@@ -146,6 +216,8 @@ class RecoQueue(models.AbstractModel):
                 'user_id': person.id, 'work_id': work.id,
                 'context_id': self._context(kind).id, 'score': score})
         self._skips(person, work).unlink()
+        # Den som sätter betyg har sett verket.
+        self._not_seen(person, work).write({'status': 'read', 'is_hidden_signal': False})
 
     def _wish(self, person, work):
         Reading = self.env['clio.reco.reading']
@@ -154,16 +226,23 @@ class RecoQueue(models.AbstractModel):
                 'user_id': person.id, 'work_id': work.id, 'status': 'to-read',
                 'date_added': fields.Date.context_today(Reading), 'source': 'manual'})
         self._skips(person, work).unlink()
+        self._not_seen(person, work).write({'status': 'to-read'})
 
-    def _not_read(self, person, work, kind):
+    def _not_read(self, person, work, kind, is_unwanted=False):
         if self._own_rating(person, work, kind):
             raise UserError('Det finns redan ett betyg på verket.')
-        if not self._skips(person, work):
-            self.env['clio.reco.skip'].create({'user_id': person.id, 'work_id': work.id})
-        # Läsningen behålls (importen äger den) men räknas inte längre som gillande.
+        skip = self._skips(person, work)
+        if not skip:
+            skip = self.env['clio.reco.skip'].create({'user_id': person.id, 'work_id': work.id})
+        skip.is_unwanted = is_unwanted
+        # Läsningen behålls (annars skapar nästa import den igen) men är inte sedd.
         self.env['clio.reco.reading'].search([
             ('user_id', '=', person.id), ('work_id', '=', work.id),
-            ('status', '=', 'read')]).write({'is_hidden_signal': True})
+            ('status', '=', 'read')]).write({'status': NOT_SEEN})
+
+    def _not_seen(self, person, work):
+        return self.env['clio.reco.reading'].search(
+            [('user_id', '=', person.id), ('work_id', '=', work.id), ('status', '=', NOT_SEEN)])
 
     def _skips(self, person, work):
         return self.env['clio.reco.skip'].search(

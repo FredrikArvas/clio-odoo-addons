@@ -5,6 +5,7 @@ TMDB kräver att källan anges och att uppgifterna hämtas om inom sex månader.
 """
 from __future__ import annotations
 
+import functools
 import json
 import urllib.parse
 import urllib.request
@@ -23,7 +24,8 @@ PATHS = {'film': 'movie', 'series': 'tv'}
 
 
 def lookup(title: str, kind: str, api_key: str, tmdb_id: int | None = None) -> dict | None:
-    """{'tmdb_id', 'title_en', 'overview', 'creators', 'poster_path'} eller None när träffen är osäker.
+    """{'tmdb_id', 'title_en', 'overview', 'creators', 'genres', 'votes',
+    'poster_path'} eller None när träffen är osäker.
 
     Med ``tmdb_id`` (satt för hand) hämtas just den posten. Nätverksfel släpps
     vidare så att anroparen kan försöka igen senare.
@@ -41,8 +43,26 @@ def lookup(title: str, kind: str, api_key: str, tmdb_id: int | None = None) -> d
         'title_en': detail.get('title') or detail.get('name') or '',
         'overview': overview(detail),
         'creators': creators(detail, kind),
+        'genres': genres(detail, path, api_key),
+        'votes': detail.get('vote_count') or 0,
         'poster_path': detail.get('poster_path') or '',
     }
+
+
+@functools.lru_cache(maxsize=4)
+def genre_names(path: str, api_key: str) -> dict:
+    """{genre-id: svenskt namn}. Listan ändras sällan och hämtas en gång per process."""
+    found = _get(f'genre/{path}/list', api_key, language='sv')
+    return {g['id']: g['name'] for g in found.get('genres') or [] if g.get('name')}
+
+
+def genres(detail: dict, path: str, api_key: str) -> list[str]:
+    """Svenska genrenamn, engelska där översättning saknas."""
+    found = detail.get('genres') or []
+    if not found:
+        return []
+    swedish = genre_names(path, api_key)
+    return [name for g in found if (name := swedish.get(g.get('id')) or g.get('name'))]
 
 
 def creators(detail: dict, kind: str) -> str:
