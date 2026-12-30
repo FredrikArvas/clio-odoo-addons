@@ -11,6 +11,7 @@ RESULT_LINES = (
     ('new_works', 'Varav nya filmer och serier i katalogen'),
     ('ratings', 'Betyg från filen'),
     ('kept_ratings', 'Egna betyg som behålls'),
+    ('blocked', 'Spärrade titlar som hoppas över'),
 )
 
 
@@ -51,7 +52,8 @@ class RecoNetflixWizard(models.TransientModel):
             stats = self.env['clio.reco.netflix']._import_catalog(content, dry_run=dry_run)
             return [f'Filmer och serier i filen: {stats["titles"]}',
                     f'Nya i katalogen: {stats["new_works"]}',
-                    'Inga tittningar, betyg eller profiler sparas.']
+                    'Inga tittningar, betyg eller profiler sparas.',
+                    f'Spärrade titlar som hoppas över: {stats["blocked"]}']
         if not self.user_id:
             raise UserError('Välj en person, eller kryssa i Bara filmerna.')
         ratings = base64.b64decode(self.ratings_file) if self.ratings_file else None

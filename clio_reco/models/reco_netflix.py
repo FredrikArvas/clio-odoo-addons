@@ -18,7 +18,7 @@ MAX_BYTES = 10 * 1024 * 1024
 KINDS = ('film', 'series')
 
 STATS = ('titles', 'new_readings', 'updated', 'unchanged', 'new_works', 'ratings',
-         'kept_ratings')
+         'kept_ratings', 'blocked')
 
 
 class RecoNetflix(models.AbstractModel):
@@ -71,9 +71,10 @@ class RecoNetflix(models.AbstractModel):
 
         def run():
             index = self._index()
-            stats = {'titles': len(found), 'new_works': 0}
+            allowed, blocked = self._without_blocked(found)
+            stats = {'titles': len(found), 'new_works': 0, 'blocked': blocked}
             # Sorterat: verkens ordning ska inte spegla i vilken ordning något setts.
-            for item in sorted(found, key=lambda entry: entry['title']):
+            for item in sorted(allowed, key=lambda entry: entry['title']):
                 self._work(index, item['title'], item['kind'], stats)
             if not dry_run:
                 self.env.ref('clio_reco.ir_cron_reco_tmdb')._trigger()
@@ -119,11 +120,23 @@ class RecoNetflix(models.AbstractModel):
         return work
 
     @api.model
+    def _without_blocked(self, found):
+        """(tillåtna, antal spärrade)."""
+        importer = self.env['clio.reco.import']
+        keys = {kind: self.env['clio.reco.blocked']._keys(importer._work_type(kind)) for kind in KINDS}
+        kept = [item for item in found
+                if matching.title_keys(item['title'])[0] not in keys[item['kind']]]
+        return kept, len(found) - len(kept)
+
+    @api.model
     def _import_titles(self, user, found, rated):
         index = self._index()
         stats = dict.fromkeys(STATS, 0)
         stats['titles'] = len(found)
-        pending = dict(rated)
+        allowed, stats['blocked'] = self._without_blocked(found)
+        # Betyg på en spärrad titel ska inte heller skapa den på nytt.
+        gone = {item['title'] for item in found} - {item['title'] for item in allowed}
+        found, pending = allowed, {t: r for t, r in rated.items() if t not in gone}
         for item in found:
             rating = pending.pop(item['title'], None)
             work = self._work(index, item['title'], item['kind'], stats)

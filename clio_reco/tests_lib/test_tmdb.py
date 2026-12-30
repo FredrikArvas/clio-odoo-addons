@@ -36,7 +36,7 @@ def test_lookup_uses_given_id_and_reads_english_title(monkeypatch):
 
     monkeypatch.setattr(tmdb, '_get', fake)
     assert tmdb.lookup('Skogen', 'series', 'nyckel', tmdb_id=7) == {
-        'tmdb_id': 7, 'title_en': 'The Forest', 'overview': '', 'creators': '', 'genres': [], 'votes': 0, 'poster_path': '/x.jpg'}
+        'tmdb_id': 7, 'title_en': 'The Forest', 'overview': '', 'creators': '', 'genres': [], 'votes': 0, 'is_blocked': False, 'poster_path': '/x.jpg'}
     assert calls == ['tv/7']
 
 
@@ -63,3 +63,10 @@ def test_genres_are_swedish_with_english_fallback(monkeypatch):
     detail = {'genres': [{'id': 1, 'name': 'Horror'}, {'id': 2, 'name': 'Reality'}]}
     assert tmdb.genres(detail, 'movie', 'nyckel') == ['Skräck', 'Reality']
     tmdb.genre_names.cache_clear()
+
+
+def test_blocked_needs_the_whole_keyword():
+    assert tmdb.is_blocked({'keywords': {'keywords': [{'name': 'eroticism'}]}})
+    assert tmdb.is_blocked({'keywords': {'results': [{'name': 'Porn Star'}]}})
+    assert tmdb.is_blocked({'adult': True})
+    assert not tmdb.is_blocked({'keywords': {'keywords': [{'name': 'homoeroticism'}]}})

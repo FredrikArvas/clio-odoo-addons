@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_clio_reco_blocked_list" model="ir.ui.view">
+        <field name="name">clio.reco.blocked.list</field>
+        <field name="model">clio.reco.blocked</field>
+        <field name="arch" type="xml">
+            <list string="Spärrade titlar" editable="bottom">
+                <field name="name"/>
+                <field name="work_type_id"/>
+                <field name="reason"/>
+                <field name="create_date" string="Spärrad" readonly="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_clio_reco_blocked" model="ir.actions.act_window">
+        <field name="name">Spärrade titlar</field>
+        <field name="res_model">clio.reco.blocked</field>
+        <field name="view_mode">list</field>
+    </record>
+
+</odoo>

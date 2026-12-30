@@ -29,3 +29,4 @@ access_clio_reco_isbn_manager,clio.reco.isbn manager,model_clio_reco_isbn,group_
 access_clio_reco_storytel_wizard_manager,clio.reco.storytel.wizard manager,model_clio_reco_storytel_wizard,group_clio_reco_manager,1,1,1,1
 access_clio_reco_goodreads_wizard_manager,clio.reco.goodreads.wizard manager,model_clio_reco_goodreads_wizard,group_clio_reco_manager,1,1,1,1
 access_clio_reco_netflix_wizard_manager,clio.reco.netflix.wizard manager,model_clio_reco_netflix_wizard,group_clio_reco_manager,1,1,1,1
+access_clio_reco_blocked_manager,clio.reco.blocked manager,model_clio_reco_blocked,group_clio_reco_manager,1,1,1,1

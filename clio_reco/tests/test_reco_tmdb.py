@@ -31,7 +31,7 @@ class TestRecoTmdb(TransactionCase):
     def test_found_work_gets_title_and_poster_but_keeps_its_name(self):
         self._cron({'tmdb_id': 7, 'title_en': 'Invented Film',
                     'overview': 'Om <b> skog.', 'creators': 'Vera Skog',
-                    'genres': ['Påhittad genre'], 'votes': 12, 'poster_path': '/x.png'})
+                    'genres': ['Påhittad genre'], 'votes': 12, 'is_blocked': False, 'poster_path': '/x.png'})
         self.assertEqual((self.film.genre_ids.mapped('name'), self.film.tmdb_votes),
                          (['Påhittad genre'], 12))
         self.assertEqual(self.film.tmdb_url, 'https://www.themoviedb.org/movie/7')
@@ -62,7 +62,7 @@ class TestRecoTmdb(TransactionCase):
         self.film.description = '<p>Egen text</p>'
         self.film.author = 'Eget namn'
         self._cron({'tmdb_id': 7, 'title_en': 'Invented Film', 'overview': 'Från TMDB',
-                    'creators': 'Vera Skog', 'genres': [], 'votes': 0, 'poster_path': ''})
+                    'creators': 'Vera Skog', 'genres': [], 'votes': 0, 'is_blocked': False, 'poster_path': ''})
         self.assertEqual(self.film.author, 'Eget namn')
         self.assertIn('Egen text', self.film.description)
         self.assertNotIn('Från TMDB', self.film.description)
@@ -71,3 +71,10 @@ class TestRecoTmdb(TransactionCase):
         importer = self.env['clio.reco.import']
         first = importer._genre('Påhittad Fiktion')
         self.assertEqual(importer._genre('påhittad fiktion'), first)
+
+    def test_blocked_keyword_deletes_the_work(self):
+        self._cron({'tmdb_id': 7, 'title_en': '', 'overview': '', 'creators': '', 'genres': [],
+                    'votes': 1, 'is_blocked': True, 'poster_path': ''})
+        self.assertFalse(self.film.exists())
+        blocked = self.env['clio.reco.blocked'].search([('name', '=', 'Påhittad film')])
+        self.assertEqual(len(blocked), 1)

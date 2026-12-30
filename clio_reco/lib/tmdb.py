@@ -37,7 +37,7 @@ def lookup(title: str, kind: str, api_key: str, tmdb_id: int | None = None) -> d
     if not tmdb_id:
         return None
     detail = _get(f'{path}/{int(tmdb_id)}', api_key, language='en-US',
-                  append_to_response='translations,credits')
+                  append_to_response='translations,credits,keywords')
     return {
         'tmdb_id': int(tmdb_id),
         'title_en': detail.get('title') or detail.get('name') or '',
@@ -45,8 +45,25 @@ def lookup(title: str, kind: str, api_key: str, tmdb_id: int | None = None) -> d
         'creators': creators(detail, kind),
         'genres': genres(detail, path, api_key),
         'votes': detail.get('vote_count') or 0,
+        'is_blocked': is_blocked(detail),
         'poster_path': detail.get('poster_path') or '',
     }
+
+
+# Hela nyckelordet måste stämma: "homoeroticism" ska inte räknas.
+BLOCKED_KEYWORDS = frozenset({
+    'eroticism', 'erotica', 'erotic movie', 'softcore', 'hardcore pornography', 'pornography',
+    'pornographic video', 'porno', 'porn actor', 'porn actress', 'porn star', 'porn industry',
+    'sexploitation'})
+
+
+def is_blocked(detail: dict) -> bool:
+    """Sant för vuxenmärkta titlar och sådana med erotik- eller porrnyckelord."""
+    block = detail.get('keywords') or {}
+    # Filmer har listan under 'keywords', serier under 'results'.
+    words = block.get('keywords') or block.get('results') or []
+    return bool(detail.get('adult')) or any(
+        (w.get('name') or '').lower() in BLOCKED_KEYWORDS for w in words)
 
 
 @functools.lru_cache(maxsize=4)

@@ -53,6 +53,11 @@
         <field name="priority">41</field>
         <field name="arch" type="xml">
             <list string="Film">
+                <header>
+                    <button name="action_reco_block" type="object" string="Radera och spärra"
+                            groups="clio_reco.group_clio_reco_manager"
+                            confirm="Titlarna raderas med alla tittningar och betyg. Det går inte att ångra. De tas inte in igen vid import."/>
+                </header>
                 <field name="image_128" widget="image" string="Affisch" options="{'size': [0, 48]}"/>
                 <field name="name"/>
                 <field name="title_en"/>

@@ -160,3 +160,15 @@ class TestRecoNetflix(TransactionCase):
         self.env['clio.reco.queue']._answer(self.user, work, 'not_read')
         again = self._run(content)
         self.assertEqual((again['unchanged'], self._readings().status), (1, 'not_seen'))
+
+    def test_blocked_title_is_not_imported_again(self):
+        content = _file(_view('Påhittad film'), _view('Annan film'))
+        self._run(content)
+        self._work('Påhittad film')._reco_block('test')
+        self.assertFalse(self._work('Påhittad film'))
+        self.assertEqual(len(self._readings()), 1)
+        kwargs = {'profile': 'Vera', 'ratings': _ratings('Vera,Påhittad film,thumb,,3,2024-01-01 10:00:00')}
+        stats = self._run(content, **kwargs)
+        self.assertEqual((stats['blocked'], stats['new_works'], stats['ratings']), (1, 0, 0))
+        self.assertEqual(self.importer._import_catalog(content, dry_run=False)['blocked'], 1)
+        self.assertFalse(self._work('Påhittad film'))

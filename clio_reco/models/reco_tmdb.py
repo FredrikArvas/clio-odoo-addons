@@ -90,6 +90,10 @@ class ClioMediaWorkTmdb(models.Model):
     def _tmdb_fetch(self, key):
         self.ensure_one()
         info = tmdb.lookup(self.name, self.work_type_id.code, key, tmdb_id=self.tmdb_id or None)
+        if info and info['is_blocked']:
+            _logger.info('clio_reco: verk %s raderas och spärras (nyckelord hos TMDB).', self.id)
+            self._reco_block('Nyckelord hos TMDB')
+            return
         vals = {'tmdb_state': 'found' if info else 'missing', 'tmdb_checked_at': fields.Datetime.now()}
         if info:
             vals.update(tmdb_id=info['tmdb_id'], title_en=info['title_en'] or False)

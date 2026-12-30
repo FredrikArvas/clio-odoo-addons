@@ -249,3 +249,9 @@ Det är en annan motor än den som används, och saknar facit.
 **Integritet:** testet gäller alltid `env.user`, och bara verk hen själv gillat —
 annars skulle plats och antal tvillingar avslöja vad andra har läst.
 
+## Spärrade titlar (2026-12-30)
+
+`clio.reco.blocked`: verket raderas (med tittningar och betyg) och titeln hoppas över i
+Netflix-importen. TMDB-hämtningen gör det själv för nyckelorden i `lib/tmdb.py`
+(`BLOCKED_KEYWORDS`, bl.a. "eroticism"); för hand via **Radera och spärra** i Film-listan.
+Titlar utan TMDB-träff måste spärras för hand. Spärren tas bort under Spärrade titlar.
