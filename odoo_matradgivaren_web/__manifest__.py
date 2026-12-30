@@ -1,15 +1,17 @@
 {
     'name': 'Matrådgivaren — Webbplats',
-    'version': '19.0.1.0.2',
+    'version': '19.0.1.1.0',
     'summary': 'Publik startsida, meny och sidfot för matrådgivaren',
     'author': 'Arvas International AB',
     'website': 'https://github.com/FredrikArvas/clio-odoo-addons/tree/19.0/odoo_matradgivaren_web',
     'license': 'AGPL-3',
     'category': 'Website',
-    'depends': ['website', 'clio_food', 'clio_food_recipe', 'clio_magic_login'],
+    'depends': ['website', 'portal', 'clio_food', 'clio_food_recipe', 'clio_magic_login'],
     'data': [
         'views/homepage.xml',
         'views/layout.xml',
+        'views/start_page.xml',
+        'views/portal_home.xml',
         'data/website_setup.xml',
     ],
     'assets': {

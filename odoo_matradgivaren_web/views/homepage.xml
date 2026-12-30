@@ -35,7 +35,10 @@
                                 </div>
                             </div>
                         </div>
-                        <p class="text-center mt-4 mb-0">
+                        <p class="text-center mt-4 mb-1">
+                            <a href="/kom-igang">Ny här? Så kommer du igång</a>
+                        </p>
+                        <p class="text-center mb-0">
                             <a href="/my/food/privacy">Så hanterar vi dina personuppgifter</a>
                         </p>
                     </div>

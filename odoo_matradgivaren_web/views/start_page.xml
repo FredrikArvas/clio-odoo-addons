@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Webbplatssida som redigeras i Odoo. noupdate: en uppgradering skriver inte över ändringar
+     gjorda i webbplatsredigeraren, så senare textändringar här når bara nya databaser. -->
+<odoo noupdate="1">
+
+    <template id="page_start" name="Kom igång">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure">
+                <section class="pt32 pb32">
+                    <div class="container" style="max-width: 40rem;">
+                        <h1>Kom igång</h1>
+                        <p>Ta stegen i ordning. Du kan hoppa över ett steg och komma tillbaka senare.
+                            Du behöver vara inloggad, och tjänsten är för dig som fyllt 18.</p>
+                        <ol class="list-group list-group-numbered mb-3">
+                            <li class="list-group-item">
+                                <strong>Säg ja till att hälsouppgifter sparas.</strong> Det behövs innan du kan lägga in allergier eller intoleranser.
+                                <div><a href="/my/food">Öppna min matlista</a></div>
+                            </li>
+                            <li class="list-group-item">
+                                <strong>Klicka i det som gäller dig.</strong> Välj ett födoämne eller en hel familj, till exempel Nötter, och sedan nivå: allergi, intolerans, äter inte, ogillar, neutral eller gillar.
+                                <div><a href="/my/food">Gå igenom och klicka i</a></div>
+                            </li>
+                            <li class="list-group-item">
+                                <strong>Tryck "Listan stämmer i dag",</strong> även om du inte har något att lägga till. Annars vet värden inte om du saknar allergier eller bara inte har svarat.
+                                <div><a href="/my/food">Bekräfta listan</a></div>
+                            </li>
+                            <li class="list-group-item">
+                                <strong>Gå med i eller skapa ett sällskap.</strong> Har du fått en länk går du med via den. Vill du bjuda in andra skapar du ett eget sällskap under din matlista.
+                                <div><a href="/my/food">Mina sällskap</a></div>
+                            </li>
+                            <li class="list-group-item">
+                                <strong>Välj vad du delar.</strong> Inget delas förrän du själv slår på det, ett sällskap i taget, och du kan sluta dela när du vill.
+                                <div><a href="/my/food/profile">Min profil</a></div>
+                            </li>
+                            <li class="list-group-item">
+                                <strong>Recept (om du har fått tillgång).</strong> Sätt betyg och se vilka recept som fungerar för dem som ska äta.
+                                <div><a href="/my/recipes">Bläddra bland recepten</a></div>
+                            </li>
+                        </ol>
+                        <p class="alert alert-warning">Vid svår allergi: säg det även till den som lagar maten.</p>
+                        <p class="small"><a href="/my/food/privacy">Så hanterar vi dina personuppgifter</a></p>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <record id="website_page_start" model="website.page">
+        <field name="url">/kom-igang</field>
+        <field name="view_id" ref="page_start"/>
+        <field name="is_published" eval="True"/>
+    </record>
+
+</odoo>

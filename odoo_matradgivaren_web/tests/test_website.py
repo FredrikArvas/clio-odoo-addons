@@ -12,6 +12,18 @@ class TestWebsite(HttpCase):
         self.assertIn('<title>Start | Matrådgivaren</title>', page)
         self.assertEqual(self.url_open('/my/food/privacy').status_code, 200)
 
+    def test_start_page_is_public_and_links_every_step(self):
+        self.assertIn('href="/kom-igang"', self.url_open('/').text)
+        response = self.url_open('/kom-igang')
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn('/web/login', response.url)
+        for url in ['/my/food', '/my/food/profile', '/my/recipes', '/my/food/privacy']:
+            self.assertIn(f'href="{url}"', response.text)
+
+    def test_start_card_on_my_page(self):
+        self.authenticate('admin', 'admin')
+        self.assertIn('/kom-igang', self.url_open('/my').text)
+
     def test_signup_is_by_invitation(self):
         self.env['website']._setup_matradgivaren()
         self.assertEqual(
