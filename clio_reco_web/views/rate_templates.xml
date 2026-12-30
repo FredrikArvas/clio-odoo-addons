@@ -13,6 +13,9 @@
                 <a href="/my/reco/ratings" t-attf-class="nav-link #{'active' if active == 'ratings' else ''}">Mina betyg</a>
             </li>
             <li class="nav-item">
+                <a href="/my/reco/groups" t-attf-class="nav-link #{'active' if active == 'groups' else ''}">Grupper</a>
+            </li>
+            <li class="nav-item">
                 <a href="/my/reco/profile" t-attf-class="nav-link #{'active' if active == 'profile' else ''}">Min profil</a>
             </li>
         </ul>
@@ -359,12 +362,16 @@
                 <p><strong>Ansvarig:</strong> Arvas International AB. Frågor:
                     <a href="mailto:fredrik@arvas.se">fredrik@arvas.se</a>.</p>
                 <p><strong>Vad vi sparar:</strong> namn, e-post, betyg, läsningar, "vill läsa",
-                    "inte läst", "vill inte läsa eller se", genreval och vem som har fyllt i uppgiften.</p>
+                    "inte läst", "vill inte läsa eller se", genreval, vilka grupper du är med i och
+                    vem som har fyllt i uppgiften.</p>
                 <p><strong>Varifrån:</strong> det du själv anger, det en administratör fyller i åt
-                    dig och import, till exempel från Goodreads.</p>
+                    dig och import, till exempel från Goodreads. Den som går med via en inbjudningslänk lämnar
+                    själv namn och e-postadress.</p>
                 <p><strong>Vem ser vad:</strong> du ser dina egna uppgifter. Administratörer kan se
                     läsningar och fylla i betyg åt dig. Personer i din smakgrupp får förslag som
-                    bygger på gruppens smak. Ditt namn visas bara om du har valt det.</p>
+                    bygger på gruppens smak. Gruppens medlemmar ser ditt namn bland medlemmarna, och
+                    värden ser också din e-postadress. Vid ett förslag visas ditt namn som smaktvilling
+                    bara om du har valt det.</p>
                 <p><strong>Delning:</strong> vi säljer inte dina uppgifter och lämnar inte ut dem
                     till andra för deras egna ändamål.</p>
                 <p><strong>AI:</strong> motiveringen till ett förslag skrivs av en AI-tjänst hos

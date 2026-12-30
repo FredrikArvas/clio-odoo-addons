@@ -1,30 +1,24 @@
 """Gå med i ett sällskap via länken, även utan konto.
 
-Kontot skapas först när adressen är bevisad: besökaren får ett mejl med en signerad
-länk och bekräftar där. Vägen finns bara för den som har ett sällskaps länk, och den
-nya användaren väntar som vanligt på att värden godkänner. Svaret på formuläret är
-detsamma vare sig adressen har ett konto eller inte.
+Själva kontoskapandet ligger i ``clio_magic_login``. Vägen finns bara för den som har
+ett sällskaps länk, och den nya användaren väntar som vanligt på att värden godkänner.
 """
 import logging
 
-from odoo import fields, http
+from odoo import http
+from odoo.addons.clio_magic_login.controllers.link_signup import LinkSignup
 from odoo.http import request
-from odoo.tools import email_normalize, hash_sign, verify_hash_signed
 
 from .portal_circle import FoodCirclePortal
 
 _logger = logging.getLogger(__name__)
 
-SIGNUP_SCOPE = 'clio_food_circle_signup'
-SIGNUP_HOURS = 24
-LOGIN_HOURS = 0.25
-NAME_MAX_LENGTH = 60
-# Skydd mot att formuläret används för att skicka mängder av mejl.
-MAILS_PER_DAY = 30
-MAILS_PARAMETER = 'clio_food.signup_mails'
 
+class FoodJoinPortal(LinkSignup, FoodCirclePortal):
 
-class FoodJoinPortal(FoodCirclePortal):
+    signup_scope = 'clio_food_circle_signup'
+    signup_template = 'clio_food.email_template_circle_signup'
+    mails_parameter = 'clio_food.signup_mails'
 
     @http.route(auth='public')
     def circle_join(self, token, **post):
@@ -41,14 +35,13 @@ class FoodJoinPortal(FoodCirclePortal):
         circle = self._open_circle(token)
         if not circle:
             return request.not_found()
-        name = ' '.join((name or '').split())[:NAME_MAX_LENGTH]
-        email = email_normalize(email or '')
+        name, email = self._clean_signup(name, email)
         if not name or not email:
             return self._join_page(circle, token, state='invalid')
         if not self._may_send_mail():
             return self._join_page(circle, token, state='busy')
         try:
-            self._send_join_mail(circle, token, name, email)
+            self._send_join_mail(circle, token, f'/my/food/join/{token}', name, email)
         except Exception:
             _logger.exception('Mejlet för att gå med i sällskap %s kunde inte skickas', circle.id)
             return self._join_page(circle, token, state='failed')
@@ -62,13 +55,10 @@ class FoodJoinPortal(FoodCirclePortal):
             return request.not_found()
         if not request.env.user._is_public():
             return request.redirect(f'/my/food/join/{token}')
-        data = verify_hash_signed(request.env(su=True), SIGNUP_SCOPE, key) if key else None
-        if not data or data[0] != circle.id or data[1] != token:
+        signup = self._read_signup_key(key, circle, token)
+        if not signup:
             return self._join_page(circle, token, state='expired')
-        _circle_id, _token, name, email = data
-        # Finns kontot redan är länken förbrukad: den loggar aldrig in någon igen.
-        if request.env['res.users']._find_by_login(email):
-            return self._join_page(circle, token, state='expired')
+        name, email = signup
         # Kontot skapas av ett klick, inte av att ett mejlfilter öppnar länken.
         if request.httprequest.method != 'POST':
             return self._join_page(circle, token, state='confirm', key=key)
@@ -92,35 +82,3 @@ class FoodJoinPortal(FoodCirclePortal):
             'page_name': 'food', 'circle': circle, 'token': token,
             'state': state, 'key': key, 'underage': underage,
         })
-
-    def _send_join_mail(self, circle, token, name, email):
-        user = request.env['res.users']._find_by_login(email)
-        if user:
-            # Interna och avstängda konton får ingen länk.
-            if user.active and user.share:
-                template = request.env.ref('clio_magic_login.email_template_magic_link')
-                user._send_magic_link(template, LOGIN_HOURS, f'/my/food/join/{token}')
-            return
-        key = hash_sign(request.env(su=True), SIGNUP_SCOPE, [circle.id, token, name, email],
-                        expiration_hours=SIGNUP_HOURS)
-        template = request.env.ref('clio_food.email_template_circle_signup')
-        url = f'{circle.get_base_url()}/my/food/join/{token}/confirm?key={key}'
-        request.env['res.users']._send_access_mail(
-            template, circle.id, {'confirm_url': url}, email_to=email)
-
-    def _may_send_mail(self):
-        parameters = request.env['ir.config_parameter'].sudo()
-        today = str(fields.Date.context_today(request.env.user))
-        day, _sep, count = (parameters.get_param(MAILS_PARAMETER) or '').partition(':')
-        sent = int(count) if day == today and count.isdigit() else 0
-        if sent >= MAILS_PER_DAY:
-            return False
-        parameters.set_param(MAILS_PARAMETER, f'{today}:{sent + 1}')
-        return True
-
-    def _log_in(self, user):
-        request.session['pre_login'] = user.login
-        request.session['pre_uid'] = user.id
-        request.session.finalize(request.env)
-        request.update_env(user=user.id)
-        request.env['res.users'].browse(user.id).sudo()._update_last_login()

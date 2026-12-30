@@ -44,7 +44,8 @@
                 </div>
                 <div t-if="error" class="alert alert-danger" role="alert" t-out="error"/>
                 <div t-if="not members" class="alert alert-info">
-                    Du tillhör ingen smakgrupp än. Be den som förvaltar tjänsten lägga till dig.
+                    Du tillhör ingen smakgrupp än. <a href="/my/reco/groups">Skapa en grupp och bjud in</a>,
+                    eller be någon om en länk.
                 </div>
 
                 <form t-if="members" action="/my/reco" method="post" class="mb-4 o_reco_form">

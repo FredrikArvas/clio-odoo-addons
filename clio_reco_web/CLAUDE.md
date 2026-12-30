@@ -48,3 +48,14 @@ odoo -c /etc/odoo/odoo.conf --addons-path=/tmp/reco_web_ci,<ordinarie path> \
   eftersom portalen saknar läsrätt på verken.
 - Sidor med filmer måste ange TMDB som källa (mallen `reco_tmdb_credit`), och sidor med
   hämtade bokomslag Open Library (`reco_cover_credit`).
+
+## Grupper och inbjudningar
+
+- `/my/reco/groups`: den som skapar en grupp blir värd. `/my/reco/group/<id>` (bara värden):
+  länk, godkänn, ta bort, byt länk, avsluta (arkiverar).
+- Väntande ligger i `pending_ids`, aldrig i `member_ids`, så att motorn inte räknar dem.
+- `/my/reco/join/<token>`: konto skapas efter bekräftad e-post och ålderskryss, sedan
+  väntar personen på värden. Det är ett undantag från `b2b`, liksom sällskapslänken i
+  Matrådgivaren; gemensam kod i `clio_magic_login/controllers/link_signup.py`.
+- Administratören bjuder in från kontaktkortet (menyn Rekommendationer → Bjud in).
+- Grupper som skapats i backoffice saknar värd. Sätt `host_ids` för att de ska kunna bjuda in.

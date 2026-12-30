@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_clio_reco_group_form_invite" model="ir.ui.view">
+        <field name="name">clio.reco.group.form.invite</field>
+        <field name="model">clio.reco.group</field>
+        <field name="inherit_id" ref="clio_reco.view_clio_reco_group_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='member_count']" position="after">
+                <field name="host_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                <field name="pending_ids" widget="many2many_tags" options="{'no_create': True}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_partner_form_reco_invite" model="ir.ui.view">
+        <field name="name">res.partner.form.reco.invite</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_reco_invite" type="object" class="oe_stat_button"
+                        icon="fa-envelope" groups="base.group_system" invisible="not id or is_company"
+                        confirm="Ett portalkonto skapas om det saknas, och en inloggningslänk till Mediarådgivaren mejlas till adressen på kortet.">
+                    <span>Bjud in till Mediarådgivaren</span>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_reco_invite_contacts" model="ir.actions.act_window">
+        <field name="name">Bjud in</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="domain">[('is_company', '=', False)]</field>
+    </record>
+
+    <menuitem id="menu_clio_reco_invite"
+        name="Bjud in"
+        parent="clio_reco.menu_clio_reco_root"
+        action="action_reco_invite_contacts"
+        sequence="42"
+        groups="base.group_system"/>
+
+</odoo>

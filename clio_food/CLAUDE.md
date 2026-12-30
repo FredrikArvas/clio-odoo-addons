@@ -112,6 +112,8 @@ Kontot skapas först efter klick i ett mejl (bevisad adress), får bara portalgr
 (inte recepten), blir en ny kontakt (ett befintligt personkort kopplas inte, så att
 en felskriven adress aldrig ger någon annans hälsouppgifter) och väntar på värdens
 godkännande. Högst 30 mejl per dygn.
+Länkflödet (signerad nyckel, dagsgräns, utskick) ligger i
+`clio_magic_login/controllers/link_signup.py` och delas med smakgrupperna i `clio_reco_web`.
 Konto och utskick går genom `res.users` i `clio_magic_login`
 (`_create_portal_user`, `_send_magic_link`, `_send_access_mail`), samma kod som
 "Lägg upp och bjud in". Nya inbjudningsvägar ska använda dem; vem som får bjuda in

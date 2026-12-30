@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="portal_groups" name="Mediarådgivaren: mina smakgrupper">
+        <t t-call="portal.portal_layout">
+            <div class="mx-auto py-3" style="max-width: 40rem;">
+                <t t-call="clio_reco_web.reco_nav"><t t-set="active" t-value="'groups'"/></t>
+                <h2>Grupper</h2>
+                <div t-if="saved == 'invalid'" class="alert alert-danger" role="alert">Kontrollera uppgifterna.</div>
+                <div t-elif="saved == 'requested'" class="alert alert-success" role="status">
+                    Din förfrågan är skickad. Du är med när värden har godkänt dig.
+                </div>
+                <div t-elif="saved" class="alert alert-success" role="status">Sparat.</div>
+
+                <p t-if="not groups and not waiting">
+                    Du är inte med i någon grupp än. Skapa en och bjud in, eller be om en länk.
+                </p>
+                <div t-foreach="groups" t-as="group" class="card mb-2">
+                    <div class="card-body py-2">
+                        <strong t-out="group.name"/>
+                        <div class="small" t-out="', '.join(group.member_ids.filtered(
+                            lambda u: not u.reco_is_machine).mapped('name'))"/>
+                        <t t-if="me in group.host_ids">
+                            <a t-attf-href="/my/reco/group/#{group.id}" class="btn btn-sm btn-outline-primary mt-1">
+                                Hantera och bjud in
+                            </a>
+                            <span t-if="group.pending_ids" class="badge text-bg-warning ms-1">
+                                <t t-out="len(group.pending_ids)"/> väntar
+                            </span>
+                        </t>
+                        <form t-else="" action="/my/reco/groups/leave" method="post">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="group_id" t-att-value="group.id"/>
+                            <button type="submit" class="btn btn-sm btn-outline-danger mt-1">Lämna</button>
+                        </form>
+                    </div>
+                </div>
+                <div t-foreach="waiting" t-as="group" class="card mb-2">
+                    <div class="card-body py-2">
+                        <strong t-out="group.name"/>
+                        <div class="small">Väntar på att värden godkänner</div>
+                        <form action="/my/reco/groups/leave" method="post">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="group_id" t-att-value="group.id"/>
+                            <button type="submit" class="btn btn-sm btn-link p-0">Ta tillbaka förfrågan</button>
+                        </form>
+                    </div>
+                </div>
+
+                <h5 class="mt-4">Ny grupp</h5>
+                <form action="/my/reco/groups/new" method="post">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <label class="form-label" for="group_name">Namn</label>
+                    <input class="form-control mb-2" type="text" name="name" id="group_name"
+                           maxlength="60" required="required"/>
+                    <label class="form-label" for="group_kind">Typ</label>
+                    <select class="form-select mb-3" name="kind" id="group_kind">
+                        <option value="family">Familj</option>
+                        <option value="bookclub">Bokklubb</option>
+                        <option value="other">Annat</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary">Skapa grupp</button>
+                </form>
+                <t t-call="clio_reco_web.reco_privacy_link"/>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_group_manage" name="Mediarådgivaren: hantera grupp">
+        <t t-call="portal.portal_layout">
+            <div class="mx-auto py-3" style="max-width: 40rem;">
+                <t t-call="clio_reco_web.reco_nav"><t t-set="active" t-value="'groups'"/></t>
+                <h2 t-out="group.name"/>
+                <div t-if="saved" class="alert alert-success" role="status">Sparat.</div>
+
+                <h5>Bjud in</h5>
+                <p class="small text-muted">
+                    Skicka länken till dem du vill ha med. Den som saknar konto lägger upp ett via
+                    mejl. Alla väntar tills du godkänner dem.
+                </p>
+                <input class="form-control mb-2" type="text" readonly="readonly" aria-label="Inbjudningslänk"
+                       t-att-value="invite_url" onclick="this.select()"/>
+                <form t-attf-action="/my/reco/group/#{group.id}/newlink" method="post" class="mb-4">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <button type="submit" class="btn btn-link p-0">Byt länk (den gamla slutar gälla)</button>
+                </form>
+
+                <h5>Medlemmar</h5>
+                <div t-foreach="list(group.pending_ids) + list(members)" t-as="person" class="card mb-2">
+                    <div class="card-body d-flex justify-content-between align-items-center py-2">
+                        <div>
+                            <strong t-out="person.name"/>
+                            <span class="small text-muted" t-out="person.email"/>
+                            <div t-if="person in group.pending_ids" class="small">Vill gå med</div>
+                            <div t-elif="person in group.host_ids" class="small">Värd</div>
+                        </div>
+                        <form t-if="person not in group.host_ids"
+                              t-attf-action="/my/reco/group/#{group.id}/member" method="post">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="user_id" t-att-value="person.id"/>
+                            <button t-if="person in group.pending_ids" type="submit" name="action"
+                                    value="approve" class="btn btn-sm btn-success me-1">Godkänn</button>
+                            <button type="submit" name="action" value="remove"
+                                    class="btn btn-sm btn-outline-danger">Ta bort</button>
+                        </form>
+                    </div>
+                </div>
+
+                <details class="mt-4">
+                    <summary class="small">Avsluta gruppen</summary>
+                    <form t-attf-action="/my/reco/group/#{group.id}/close" method="post">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <p class="small">Gruppen försvinner för alla. Betyg och läsningar finns kvar.</p>
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Avsluta gruppen</button>
+                    </form>
+                </details>
+            </div>
+        </t>
+    </template>
+
+    <!-- Utan inloggning är svaret detsamma oavsett om adressen har ett konto. -->
+    <template id="portal_group_join" name="Mediarådgivaren: gå med i grupp">
+        <t t-call="portal.portal_layout">
+            <div class="mx-auto py-3" style="max-width: 32rem;">
+                <h2 t-out="group.name"/>
+                <p t-if="group.host_ids">Värd: <t t-out="', '.join(group.host_ids.mapped('name'))"/></p>
+                <p class="small">
+                    I en grupp används medlemmarnas betyg och läsningar i förslagen till de andra, och
+                    gruppen ser ditt namn. Du kan stänga av det under Min profil.
+                    <a href="/my/reco/privacy">Så hanteras uppgifterna</a>
+                </p>
+
+                <p t-if="state == 'member'">Du är redan med eller har redan frågat.</p>
+                <form t-elif="state == 'ask'" t-attf-action="/my/reco/join/#{token}" method="post">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <p>Värden ser ditt namn och din e-postadress när du frågar.</p>
+                    <button type="submit" class="btn btn-primary w-100">Be att få gå med</button>
+                </form>
+                <div t-elif="state == 'sent'" class="alert alert-success" role="status">
+                    Titta i din mejl. Där finns en länk för att gå vidare.
+                </div>
+                <t t-elif="state == 'confirm'">
+                    <p>Nu skapas ditt konto. Värden ser ditt namn och din e-postadress.</p>
+                    <form t-attf-action="/my/reco/join/#{token}/confirm" method="post">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <input type="hidden" name="key" t-att-value="key"/>
+                        <div t-if="underage" class="alert alert-danger" role="alert">
+                            Kryssa i rutan för att skapa kontot.
+                        </div>
+                        <div class="form-check mb-3">
+                            <input type="checkbox" class="form-check-input" name="adult" value="1"
+                                   id="join_adult" required="required"/>
+                            <label class="form-check-label" for="join_adult">Jag är minst 18 år.</label>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Skapa konto och gå med</button>
+                    </form>
+                </t>
+                <t t-else="">
+                    <div t-if="state == 'invalid'" class="alert alert-danger" role="alert">
+                        Fyll i namn och e-postadress.
+                    </div>
+                    <div t-if="state == 'expired'" class="alert alert-warning" role="alert">
+                        Länken i mejlet gäller inte längre. Skriv dina uppgifter igen.
+                    </div>
+                    <div t-if="state in ('busy', 'failed')" class="alert alert-danger" role="alert">
+                        Det gick inte att skicka mejlet. Försök igen senare eller säg till värden.
+                    </div>
+                    <p>Skriv namn och e-postadress så får du en länk. Du behöver inget lösenord.</p>
+                    <form t-attf-action="/my/reco/join/#{token}/request" method="post">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <label class="form-label" for="join_name">Namn</label>
+                        <input class="form-control mb-2" type="text" name="name" id="join_name"
+                               maxlength="60" required="required" autocomplete="name"/>
+                        <label class="form-label" for="join_email">E-postadress</label>
+                        <input class="form-control mb-2" type="email" name="email" id="join_email"
+                               required="required" autocomplete="email"/>
+                        <button type="submit" class="btn btn-primary w-100">Skicka länk</button>
+                    </form>
+                </t>
+            </div>
+        </t>
+    </template>
+
+</odoo>
