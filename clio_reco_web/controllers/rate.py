@@ -117,8 +117,9 @@ class RecoRatePortal(http.Controller):
         ))
 
     @http.route('/my/reco/profile', type='http', auth='user', website=True, methods=['POST'])
-    def profile_save(self, share=None, show_twin=None, **post):
-        vals = {'reco_is_opted_out': not share, 'reco_show_as_twin': bool(show_twin)}
+    def profile_save(self, share=None, show_twin=None, show_likes=None, **post):
+        vals = {'reco_is_opted_out': not share, 'reco_show_as_twin': bool(show_twin),
+                'reco_show_likes': bool(show_likes)}
         if post.get('has_genres'):
             ids = [genre.id for group, _choice, children in self._genre_choices()
                    for genre in [group] + [child for child, _child_choice in children]]

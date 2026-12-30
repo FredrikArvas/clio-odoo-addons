@@ -7,6 +7,9 @@
                 <a href="/my/reco" t-attf-class="nav-link #{'active' if active == 'advise' else ''}">Förslag</a>
             </li>
             <li class="nav-item">
+                <a href="/my/reco/meet" t-attf-class="nav-link #{'active' if active == 'meet' else ''}">Var möts vi?</a>
+            </li>
+            <li class="nav-item">
                 <a href="/my/reco/rate" t-attf-class="nav-link #{'active' if active == 'rate' else ''}">Betygsätt</a>
             </li>
             <li class="nav-item">
@@ -259,11 +262,19 @@
                             Mina betyg och läsningar får användas i förslag till mina smakgrupper
                         </label>
                     </div>
-                    <div class="form-check mb-3">
+                    <div class="form-check mb-2">
                         <input class="form-check-input" type="checkbox" name="show_twin" id="show_twin" value="1"
                                t-att-checked="user.reco_show_as_twin or None"/>
                         <label class="form-check-label" for="show_twin">
                             Visa mitt namn som smaktvilling
+                        </label>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" name="show_likes" id="show_likes" value="1"
+                               t-att-checked="user.reco_show_likes or None"/>
+                        <label class="form-check-label" for="show_likes">
+                            Min smakgrupp får se vilka titlar jag har gillat (betyg 4 och 5) och mina
+                            genreval i "Var möts vi?"
                         </label>
                     </div>
                     <fieldset t-if="genre_choices" class="mb-3 o_reco_genres">
@@ -371,7 +382,8 @@
                     läsningar och fylla i betyg åt dig. Personer i din smakgrupp får förslag som
                     bygger på gruppens smak. Gruppens medlemmar ser ditt namn bland medlemmarna, och
                     värden ser också din e-postadress. Vid ett förslag visas ditt namn som smaktvilling
-                    bara om du har valt det.</p>
+                    bara om du har valt det. Har du slagit på det under Min profil kan medlemmarna
+                    dessutom se vilka titlar du har gett betyg 4 eller 5 och dina genreval.</p>
                 <p><strong>Delning:</strong> vi säljer inte dina uppgifter och lämnar inte ut dem
                     till andra för deras egna ändamål.</p>
                 <p><strong>AI:</strong> motiveringen till ett förslag skrivs av en AI-tjänst hos

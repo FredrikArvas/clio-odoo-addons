@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="portal_venn" name="Mediarådgivaren: var möts vi">
+        <t t-call="portal.portal_layout">
+            <div class="mx-auto py-3" style="max-width: 40rem;">
+                <t t-call="clio_reco_web.reco_nav"><t t-set="active" t-value="'meet'"/></t>
+                <h2>Var möts vi?</h2>
+
+                <div t-if="not partners" class="alert alert-info">
+                    Det finns ingen i din smakgrupp att jämföra med än.
+                </div>
+                <t t-if="partners">
+                    <ul class="nav nav-tabs mb-3">
+                        <t t-foreach="[('film', 'Film och serier'), ('fiction', 'Skönlitteratur'), ('fact', 'Facklitteratur')]" t-as="choice">
+                            <li class="nav-item">
+                                <a t-attf-href="/my/reco/meet?media=#{choice[0]}&amp;with=#{other_id}"
+                                   t-attf-class="nav-link #{'active' if media == choice[0] else ''}"
+                                   t-out="choice[1]"/>
+                            </li>
+                        </t>
+                    </ul>
+                    <form action="/my/reco/meet" method="get" class="d-flex gap-2 mb-2">
+                        <input type="hidden" name="media" t-att-value="media"/>
+                        <label class="col-form-label" for="with">Möt</label>
+                        <select class="form-select w-auto" name="with" id="with">
+                            <option t-foreach="partners" t-as="partner" t-att-value="partner.id"
+                                    t-att-selected="partner.id == other_id or None" t-out="partner.sudo().name"/>
+                        </select>
+                        <button type="submit" class="btn btn-outline-primary">Visa</button>
+                    </form>
+
+                    <p class="small">En titel räknas som gillad när den har betyget 4 eller 5.</p>
+                    <div t-if="not data['other']['shares']" class="alert alert-info">
+                        <t t-out="data['other']['name']"/> visar inte sina gillade titlar än, så du ser
+                        bara dina egna. Det slås på under Min profil.
+                    </div>
+                    <div t-if="not request.env.user.reco_show_likes" class="alert alert-secondary small">
+                        Dina gillade titlar visas inte för andra. Vill du det, slå på det under
+                        <a href="/my/reco/profile">Min profil</a>.
+                    </div>
+                    <div t-if="not data['genres']" class="alert alert-info">
+                        Det finns inga gillade titlar med genre här än.
+                        <a href="/my/reco/rate">Betygsätt några</a>.
+                    </div>
+                    <div t-if="data['genres']" class="o_reco_venn" t-att-data-venn="data_json">
+                        <noscript>Diagrammet kräver JavaScript.</noscript>
+                    </div>
+                    <p t-if="data['without_genre']" class="small text-muted">
+                        <t t-out="data['without_genre']"/> gillade titlar saknar genre och syns inte i bilden.
+                    </p>
+                    <t t-if="media == 'film'" t-call="clio_reco_web.reco_tmdb_credit"/>
+                </t>
+                <t t-call="clio_reco_web.reco_privacy_link"/>
+            </div>
+        </t>
+    </template>
+
+</odoo>

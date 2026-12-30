@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Var möts vi? – skiss av smakdiagrammet</title>
+<style>
+  :root { --bg:#faf9f6; --card:#fff; --ink:#1f2328; --muted:#6b7077; --line:#d9d6ce; --accent:#2f3b52; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17191d; --card:#22252b; --ink:#eceae4; --muted:#9ea3ab; --line:#3a3e46; --accent:#cdd6ea; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 system-ui,"Segoe UI",sans-serif; }
+  main { max-width:620px; margin:0 auto; padding:14px 12px 40px; }
+  h1 { font-size:20px; margin:4px 0 2px; }
+  h2 { font-size:15px; margin:18px 0 6px; }
+  .note { color:var(--muted); font-size:13px; margin:2px 0 10px; }
+  .row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:8px 0; }
+  button, select { font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:999px; padding:6px 12px; min-height:36px; }
+  select { border-radius:8px; max-width:100%; }
+  button { cursor:pointer; }
+  button[aria-pressed="true"] { background:var(--accent); color:var(--bg); border-color:var(--accent); }
+  button:disabled { opacity:.4; cursor:default; }
+  svg.venn { width:100%; max-width:480px; height:auto; display:block; margin:0 auto; background:var(--card); border:1px solid var(--line); border-radius:12px; touch-action:manipulation; }
+  svg text { fill:var(--ink); font-family:system-ui,"Segoe UI",sans-serif; }
+  .swatch { width:16px; height:16px; border-radius:50%; display:inline-block; vertical-align:-3px; margin-right:5px; border:1px solid var(--line); }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-top:10px; }
+  .panel h3 { margin:0 0 6px; font-size:14px; }
+  .panel ul { margin:0; padding-left:18px; }
+  .big { position:relative; border:4px solid var(--muted); border-radius:min(46%,130px); padding:30px 12px 40px; background-color:var(--card); margin-top:8px; }
+  .cols { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+  .col { display:flex; flex-direction:column; gap:6px; align-items:center; text-align:center; }
+  .who { font-weight:700; font-size:14px; }
+  .choice { font-size:12px; color:var(--muted); }
+  .pill { border:2px solid; border-radius:10px; padding:4px 6px; font-size:12.5px; background:var(--card); width:100%; overflow-wrap:anywhere; }
+  .rings { display:grid; grid-template-columns:auto 1fr 1fr; gap:6px; align-items:center; margin:8px 0; }
+  details { margin-top:18px; }
+  details.chooser { margin:8px 0; }
+  .chosen { display:inline-block; margin:2px 10px 2px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Var möts vi?</h1>
+  <p class="note">Skiss med påhittade personer, titlar och val. Ingenting sparas eller skickas.</p>
+
+  <div class="row" id="media" role="group" aria-label="Medietyp"></div>
+  <p class="note" id="start">Välj medietyp först.</p>
+
+  <div id="app" hidden>
+    <div class="row" role="group" aria-label="Variant">
+      <button id="tabA">A · En ring per genre</button>
+      <button id="tabB">B · En ring per person och genre</button>
+    </div>
+    <div id="controls"></div>
+    <div id="view"></div>
+    <div id="detail"></div>
+    <details>
+      <summary>Att bedöma (för dig och Richard)</summary>
+      <ol>
+        <li>Ser du inom fem sekunder vad ni båda gillar?</li>
+        <li>Hittar du något den andra gillar som du inte visste om?</li>
+        <li>Förstår du vad ett överlappande fält betyder utan förklaring?</li>
+        <li>Går mönstren att skilja åt på mobilen?</li>
+        <li>Vilken av A och B vill du öppna igen, och varför?</li>
+      </ol>
+    </details>
+  </div>
+</main>
+
+<script>
+"use strict";
+const PEOPLE = {
+  kim:   { name:"Kim",   color:"#2563a8" },
+  robin: { name:"Robin", color:"#d9730d" },
+  alex:  { name:"Alex",  color:"#1a8f6a" },
+  mika:  { name:"Mika",  color:"#8a4fb3" },
+};
+
+// Gruppnamnen är desamma som i clio_media/models/genre_tree.py
+const G = {
+  drama:"Drama", deckare:"Deckare & thriller", action:"Action, äventyr & krig",
+  scifi:"Sci-fi, fantasy & skräck", komedi:"Komedi", melodram:"Melodram & såpa",
+  romantik:"Romantik", historiskt:"Historiskt drama", skon:"Skönlitteratur",
+  barn:"Barn, ungdom & familj", dok:"Dokumentär & verklighet", musik:"Musik & konst",
+  biografi:"Biografi & memoarer", samhalle:"Samhälle & ekonomi",
+  historia:"Historia, vetenskap & teknik", religion:"Religion & filosofi",
+  halsa:"Hälsa & personlig utveckling", natur:"Natur & fritid",
+};
+
+const MEDIA = {
+  film: { label:"Film", genres:["komedi","drama","action","deckare","scifi","romantik","historiskt","melodram","barn","dok","musik"], start:["komedi","drama","action"] },
+  skon: { label:"Skönlitteratur", genres:["skon","deckare","historiskt","scifi","romantik","komedi","drama","action","barn","melodram"], start:["skon","deckare","historiskt"] },
+  fack: { label:"Facklitteratur", genres:["biografi","historia","samhalle","natur","religion","halsa","musik"], start:["biografi","historia","samhalle"] },
+};
+
+// [titel, genrer, vilka som gillat (k=Kim r=Robin a=Alex m=Mika)]
+const RAW = {
+film: [
+  ["Grannfejden","komedi","k r"], ["Semester i regn","komedi","k a"], ["Kontorsgolvet","komedi","r"],
+  ["Bröllopet som sprack","komedi drama","k r"], ["Sista färjan","drama","k"], ["Mellan husen","drama","k m"],
+  ["Pappas brev","drama","r a"], ["Tystnaden i Norrby","drama","k r"], ["Operation Isbrytare","action","r"],
+  ["Gränsvakten","action drama","k r"], ["Kuppen på Kajen","action komedi","r m"], ["Stormflodens män","action","r a"],
+  ["Fyrvaktaren","deckare drama","k"], ["Spår i snön","deckare","k r"], ["Alibi för tre","deckare komedi","a m"],
+  ["Station Nio","scifi action","r"], ["Glasplaneten","scifi","a m"], ["Skogen viskar","scifi","m"],
+  ["Sommarbrevet","romantik drama","k a"], ["Två biljetter","romantik komedi","k m"],
+  ["Drottningens kammare","historiskt drama","k r"], ["Vintern 1718","historiskt action","r"],
+  ["Arvet på Solgården","melodram","m"], ["Mullvaden Morris","barn komedi","k r"],
+  ["Havets väktare","dok","r a"], ["Kören","musik drama","k m"],
+],
+skon: [
+  ["Saltvatten","skon","k r"], ["Husen vid ån","skon","k"], ["Orden vi glömde","skon drama","k a"],
+  ["Den tredje systern","skon historiskt","k r"], ["Mörk hamn","deckare","r"], ["Protokollet","deckare","k r"],
+  ["Skuggan på Muren","deckare historiskt","r a"], ["Kyrkbyns hemlighet","deckare skon","k m"],
+  ["Krutets år","historiskt action","r"], ["Kartritarens dotter","historiskt","k a"],
+  ["Nio månar","scifi","r m"], ["Arkivet under isen","scifi deckare","r"],
+  ["Brev till dig","romantik skon","k"], ["Fel tåg, rätt man","romantik komedi","a m"],
+  ["Styrelsemötet","komedi skon","k r"], ["Flottiljen","action","r a"],
+  ["Drakägget","barn scifi","k m"], ["Gårdens döttrar","melodram historiskt","m"],
+],
+fack: [
+  ["Ett liv på vatten","biografi natur","k r"], ["Ingenjörens dagbok","biografi historia","r"],
+  ["Min väg till scenen","biografi musik","k a"], ["Ambassadören","biografi samhalle","k r"],
+  ["Havets imperier","historia","r a"], ["Tankemaskinen","historia samhalle","k r"],
+  ["Medeltidens vardag","historia religion","k"], ["Pengarnas tysta makt","samhalle","k m"],
+  ["Valet som vände","samhalle","r"], ["Ledare utan titel","samhalle halsa","a"],
+  ["Skärgårdens fåglar","natur","r m"], ["Odla i karg jord","natur","k"],
+  ["Tystnadens filosofi","religion","a m"], ["Sov bättre","halsa","m"],
+],
+};
+
+// Val per person och genre: G = Gillar, H = Helst inte, A = Aldrig
+const CHOICES = {
+  kim:   { komedi:"G", drama:"G", action:"H", scifi:"A", skon:"G", biografi:"G", deckare:"G" },
+  robin: { action:"G", deckare:"G", historiskt:"G", romantik:"H", melodram:"A", historia:"G", komedi:"G" },
+  alex:  { dok:"G", romantik:"G", religion:"G", action:"H" },
+  mika:  { scifi:"G", musik:"G", halsa:"G", deckare:"H" },
+};
+const CHOICE_TEXT = { G:"♥ Gillar", H:"– Helst inte", A:"✕ Aldrig" };
+
+const LIKE_KEY = { k:"kim", r:"robin", a:"alex", m:"mika" };
+const ITEMS = Object.fromEntries(Object.entries(RAW).map(([media, rows]) => [media,
+  rows.map(([title, genres, likes]) => ({
+    title, genres: genres.split(" "), likes: likes.split(" ").map(k => LIKE_KEY[k]),
+  }))]));
+
+// Fasta lägen för de tre ringarna
+const SIZE = { w:360, h:400, r:104 };
+const SLOTS = [
+  { x:136, y:152, label:[8,22,"start"],    nameAngles:[198,262] },
+  { x:224, y:152, label:[352,22,"end"],    nameAngles:[278,342] },
+  { x:180, y:232, label:[180,388,"middle"], nameAngles:[132,48] },
+];
+
+const state = {
+  media:null, variant:"A", me:"kim", them:"robin",
+  slots:[null,null,null],        // genre per läge (A)
+  rings:[null,null,null],        // {person, genre} per läge (B)
+  numbers:false, zoom:null, chooser:false,
+};
+
+const $ = id => document.getElementById(id);
+const el = (tag, attrs = {}, ...kids) => {
+  const svgTags = ["svg","circle","text","g","path","defs","pattern","rect","title","line"];
+  const node = svgTags.includes(tag)
+    ? document.createElementNS("http://www.w3.org/2000/svg", tag) : document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs)) {
+    if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+    else if (value !== false && value != null) node.setAttribute(key, value === true ? "" : value);
+  }
+  node.append(...kids.filter(k => k != null));
+  return node;
+};
+
+// ---- Mönster: ett per genre, unikt inom medietypen ----
+const PATTERNS = [
+  c => [el("path",{d:"M-2,12 L12,-2 M3,17 L17,3",stroke:c,"stroke-width":2})],
+  c => [el("circle",{cx:7,cy:7,r:2.6,fill:c})],
+  c => [el("path",{d:"M0,7 H14",stroke:c,"stroke-width":2})],
+  c => [el("path",{d:"M7,0 V14",stroke:c,"stroke-width":2})],
+  c => [el("path",{d:"M0,9 Q3.5,3 7,9 T14,9",stroke:c,"stroke-width":1.8,fill:"none"})],
+  c => [el("path",{d:"M0,0 L14,14 M14,0 L0,14",stroke:c,"stroke-width":1.2})],
+  c => [el("circle",{cx:7,cy:7,r:4,fill:"none",stroke:c,"stroke-width":1.6})],
+  c => [el("rect",{x:4,y:4,width:6,height:6,fill:c})],
+  c => [el("path",{d:"M7,3 L11,11 H3 Z",fill:c})],
+  c => [el("path",{d:"M7,3 V11 M3,7 H11",stroke:c,"stroke-width":1.8})],
+  c => [el("path",{d:"M0,10 L7,4 L14,10",stroke:c,"stroke-width":1.8,fill:"none"})],
+];
+const patternIndex = genre => MEDIA[state.media].genres.indexOf(genre) % PATTERNS.length;
+const NEUTRAL = "#80868f";
+
+function patternDef(id, genre, color) {
+  return el("pattern",{id,width:14,height:14,patternUnits:"userSpaceOnUse"}, ...PATTERNS[patternIndex(genre)](color));
+}
+function swatch(genre, color = NEUTRAL) {
+  const id = `sw-${genre}-${color.slice(1)}`;
+  return el("svg",{width:18,height:18,viewBox:"0 0 18 18",class:"swatch","aria-hidden":"true"},
+    el("defs",{}, patternDef(id, genre, color)),
+    el("rect",{width:18,height:18,fill:`url(#${id})`}));
+}
+
+// ---- Punkter i fälten ----
+// Alla punkter som ligger tydligt inne i exakt de ringar som anges i mask
+function regionPoints(mask, active, blocked) {
+  const points = [];
+  for (let y = 34; y <= SIZE.h - 40; y += 4) {
+    for (let x = 16; x <= SIZE.w - 16; x += 4) {
+      const fits = active.every(i => {
+        const d = Math.hypot(x - SLOTS[i].x, y - SLOTS[i].y);
+        return (mask >> i & 1) ? d < SIZE.r - 10 : d > SIZE.r + 10;
+      });
+      const covered = blocked.some(b => Math.abs(x - b.x) < b.width/2 + 8 && Math.abs(y - b.y) < 18);
+      if (fits && !covered) points.push({x,y});
+    }
+  }
+  return points;
+}
+function spread(points, count) {
+  if (!points.length) return [];
+  const cx = points.reduce((s,p) => s + p.x, 0) / points.length;
+  const cy = points.reduce((s,p) => s + p.y, 0) / points.length;
+  const sorted = [...points].sort((a,b) => Math.hypot(a.x-cx,a.y-cy) - Math.hypot(b.x-cx,b.y-cy));
+  for (const gap of [19,16,13,11]) {
+    const chosen = [];
+    for (const p of sorted) {
+      if (chosen.every(q => Math.hypot(p.x-q.x,p.y-q.y) >= gap)) chosen.push(p);
+      if (chosen.length === count) return chosen;
+    }
+    if (gap === 11) return chosen;
+  }
+}
+
+function dot(item, p, persons) {
+  const who = persons.filter(k => item.likes.includes(k));
+  const group = el("g",{}, el("title",{}, item.title));
+  if (who.length === 2) {
+    group.append(
+      el("path",{d:`M${p.x},${p.y-7.5} a7.5,7.5 0 0 0 0,15 Z`,fill:PEOPLE[who[0]].color}),
+      el("path",{d:`M${p.x},${p.y-7.5} a7.5,7.5 0 0 1 0,15 Z`,fill:PEOPLE[who[1]].color}),
+      el("circle",{cx:p.x,cy:p.y,r:8,fill:"none",stroke:"var(--ink)","stroke-width":1.5}));
+  } else {
+    group.append(el("circle",{cx:p.x,cy:p.y,r:7,fill:who.length ? PEOPLE[who[0]].color : "var(--ink)",stroke:"var(--card)","stroke-width":1.5}));
+  }
+  return group;
+}
+
+// ---- Gemensamt för A och B ----
+// sets[i] = {test(item)} eller null. Returnerar fält: {mask: [titlar]}
+function fields(sets, persons) {
+  const result = {};
+  for (const item of ITEMS[state.media]) {
+    if (!item.likes.some(k => persons.includes(k))) continue;
+    const mask = sets.reduce((m,s,i) => s && s.test(item) ? m | 1 << i : m, 0);
+    if (mask) (result[mask] ||= []).push(item);
+  }
+  return result;
+}
+
+function drawVenn(sets, persons, onPick, neutral = false, blocked = []) {
+  const active = [0,1,2].filter(i => sets[i]);
+  const svg = el("svg",{class:"venn",viewBox:`0 0 ${SIZE.w} ${SIZE.h}`,role:"img","aria-label":"Venndiagram"});
+  const defs = el("defs");
+  svg.append(defs);
+  for (const i of active) {
+    const {genre, color} = sets[i], {x,y} = SLOTS[i];
+    defs.append(patternDef(`ring${i}`, genre, color));
+    svg.append(
+      el("circle",{cx:x,cy:y,r:SIZE.r,fill:color,"fill-opacity":.09}),
+      el("circle",{cx:x,cy:y,r:SIZE.r,fill:`url(#ring${i})`,opacity:.22}),
+      el("circle",{cx:x,cy:y,r:SIZE.r,fill:"none",stroke:color,"stroke-width":2.5}));
+  }
+  const content = fields(sets, persons);
+  for (const [maskText, items] of Object.entries(content)) {
+    const mask = Number(maskText), points = regionPoints(mask, active, blocked);
+    if (state.numbers) {
+      const [p] = spread(points, 1);
+      if (p) svg.append(el("circle",{cx:p.x,cy:p.y,r:13,fill:"var(--card)",stroke:"var(--line)"}),
+        el("text",{x:p.x,y:p.y+5,"text-anchor":"middle","font-size":14,"font-weight":700}, String(items.length)));
+      continue;
+    }
+    // Jag till vänster, båda i mitten, den andra till höger
+    const rank = it => persons.every(k => it.likes.includes(k)) ? 1 : it.likes.includes(persons[0]) ? 0 : 2;
+    const ordered = [...items].sort((a,b) => rank(a) - rank(b));
+    const places = spread(points, ordered.length).sort((a,b) => a.x - b.x || a.y - b.y);
+    places.forEach((p,n) => svg.append(neutral
+      // I B bär ringen färgen, så punkten är neutral
+      ? el("g",{}, el("title",{}, ordered[n].title),
+          el("circle",{cx:p.x,cy:p.y,r:6,fill:"var(--ink)",stroke:"var(--card)","stroke-width":1.5}))
+      : dot(ordered[n], p, persons)));
+    if (places.length < ordered.length && places.length) {
+      const last = places[places.length-1];
+      svg.append(el("text",{x:last.x+10,y:last.y+4,"font-size":11}, `+${ordered.length-places.length}`));
+    }
+  }
+  svg.addEventListener("click", event => {
+    const pt = new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    const mask = active.reduce((m,i) => Math.hypot(pt.x-SLOTS[i].x, pt.y-SLOTS[i].y) <= SIZE.r ? m | 1 << i : m, 0);
+    if (mask) onPick(mask, active.filter(i => mask >> i & 1), content[mask] || []);
+  });
+  return svg;
+}
+
+function titleList(items) {
+  if (!items.length) return el("p",{class:"note"},"Tomt.");
+  return el("ul",{}, ...items.map(it => el("li",{},
+    `${it.title} `, el("span",{class:"choice"}, `– ${it.likes.map(k => PEOPLE[k].name).join(", ")}`))));
+}
+
+// ---- Variant A ----
+function setsA() {
+  return state.slots.map(genre => genre && { genre, color:NEUTRAL, test: it => it.genres.includes(genre) });
+}
+
+function controlsA() {
+  const box = el("div");
+  const pick = (label, key, other) => el("label",{}, `${label} `, el("select",{
+    onchange: e => { const old = state[key]; state[key] = e.target.value;
+      if (state[other] === state[key]) state[other] = old; render(); },
+  }, ...Object.entries(PEOPLE).map(([id,p]) => el("option",{value:id, selected:state[key]===id}, p.name))));
+  box.append(el("div",{class:"row"}, pick("Jag är","me","them"), pick("och möter","them","me")));
+  const full = state.slots.every(Boolean);
+  const chosen = state.slots.filter(Boolean);
+  const chooser = el("details",{class:"chooser", open:state.chooser, ontoggle:e => { state.chooser = e.target.open; }},
+    el("summary",{}, "Genrer: ", ...(chosen.length
+      ? chosen.map(g => el("span",{class:"chosen"}, swatch(g), G[g])) : ["välj upp till tre"])));
+  box.append(chooser);
+  chooser.append(el("div",{class:"row"}, ...MEDIA[state.media].genres.map(genre => {
+    const on = state.slots.includes(genre);
+    return el("button",{ "aria-pressed":String(on), disabled:!on && full, onclick: () => {
+      if (on) state.slots[state.slots.indexOf(genre)] = null;
+      else state.slots[state.slots.indexOf(null)] = genre;
+      state.zoom = null; render();
+    }}, swatch(genre), G[genre]);
+  })));
+  chooser.append(el("p",{class:"note"}, full ? "Tre ringar är valda. Ta bort en för att byta." : "Välj upp till tre genrer."));
+  return box;
+}
+
+// Namnskyltarnas platser på ringkanten
+function nameTags(persons) {
+  return state.slots.flatMap((genre,i) => !genre ? [] : persons.map((id,n) => {
+    const slot = SLOTS[i], angle = slot.nameAngles[n] * Math.PI / 180;
+    const choice = CHOICES[id][genre];
+    const text = PEOPLE[id].name + (choice ? ` ${CHOICE_TEXT[choice][0]}` : "");
+    const width = text.length * 7.2 + 12;
+    const x = slot.x + (SIZE.r + 6) * Math.cos(angle), y = slot.y + (SIZE.r + 6) * Math.sin(angle);
+    return { id, genre, text, width, y, x:Math.min(Math.max(x, width/2 + 3), SIZE.w - width/2 - 3) };
+  }));
+}
+
+function overviewA() {
+  const persons = [state.me, state.them];
+  const tags = nameTags(persons);
+  const svg = drawVenn(setsA(), persons, (mask, ringIds, items) => {
+    if (ringIds.length === 1) { state.zoom = state.slots[ringIds[0]]; render(); return; }
+    $("detail").replaceChildren(el("div",{class:"panel"},
+      el("h3",{}, ringIds.map(i => G[state.slots[i]]).join(" + ")),
+      titleList(items),
+      el("div",{class:"row"}, ...ringIds.map(i => el("button",{onclick:() => { state.zoom = state.slots[i]; render(); }},
+        `Förstora ${G[state.slots[i]]}`)))));
+  }, false, tags);
+  state.slots.forEach((genre,i) => {
+    if (!genre) return;
+    const slot = SLOTS[i];
+    const open = () => { state.zoom = genre; render(); };
+    const [lx,ly,anchor] = slot.label;
+    svg.append(el("text",{x:lx,y:ly,"text-anchor":anchor,"font-size":12,"font-weight":700,style:"cursor:pointer;text-decoration:underline",
+      onclick:e => { e.stopPropagation(); open(); }}, G[genre]));
+  });
+  for (const {id, genre, text, width, x, y} of tags) {
+    svg.append(el("g",{style:"cursor:pointer", onclick:e => { e.stopPropagation(); state.zoom = genre; render(); }},
+      el("rect",{x:x-width/2,y:y-10,width,height:20,rx:10,fill:"var(--card)",stroke:PEOPLE[id].color,"stroke-width":2}),
+      el("text",{x,y:y+4.5,"text-anchor":"middle","font-size":12,"font-weight":700}, text)));
+  }
+  const legend = el("div",{class:"row"},
+    ...persons.map(id => el("span",{}, el("span",{class:"swatch",style:`background:${PEOPLE[id].color}`}), PEOPLE[id].name)),
+    el("span",{}, el("span",{class:"swatch",style:`background:linear-gradient(90deg,${PEOPLE[state.me].color} 50%,${PEOPLE[state.them].color} 50%);border:2px solid var(--ink)`}), "båda"),
+    el("button",{"aria-pressed":String(state.numbers), onclick:() => { state.numbers = !state.numbers; render(); }}, "Visa antal"));
+  return [svg, legend, el("p",{class:"note"},"Tryck på en ring eller ett namn för att förstora. I ett överlapp visas titlarna som hör till båda genrerna.")];
+}
+
+function zoomA() {
+  const genre = state.zoom, {me, them} = state;
+  const liked = ITEMS[state.media].filter(it => it.genres.includes(genre));
+  const has = (it,id) => it.likes.includes(id);
+  const column = (head, sub, color, items) => el("div",{class:"col"},
+    el("div",{class:"who", style:`color:${color}`}, head),
+    el("div",{class:"choice"}, sub),
+    ...items.map(it => {
+      const extra = state.slots.filter(g => g && g !== genre && it.genres.includes(g));
+      return el("div",{class:"pill",style:`border-color:${color}`, title:it.genres.map(g => G[g]).join(", ")},
+        it.title, extra.length ? el("div",{}, ...extra.map(g => swatch(g))) : null);
+    }));
+  const choiceOf = id => CHOICES[id][genre] ? CHOICE_TEXT[CHOICES[id][genre]] : "inget val";
+  const big = el("div",{class:"big"}, el("div",{class:"cols"},
+    column(PEOPLE[me].name, choiceOf(me), PEOPLE[me].color, liked.filter(it => has(it,me) && !has(it,them))),
+    column("Båda", "möts här", "var(--ink)", liked.filter(it => has(it,me) && has(it,them))),
+    column(PEOPLE[them].name, choiceOf(them), PEOPLE[them].color, liked.filter(it => has(it,them) && !has(it,me)))));
+  return [
+    el("div",{class:"row"}, el("button",{onclick:() => { state.zoom = null; render(); }}, "← Tillbaka"),
+      swatch(genre), el("strong",{}, G[genre])),
+    big,
+    el("p",{class:"note"},"Små mönster under en titel visar att den även hör till en annan vald genre."),
+  ];
+}
+
+// ---- Variant B ----
+function setsB() {
+  return state.rings.map(ring => ring && { genre:ring.genre, color:PEOPLE[ring.person].color,
+    test: it => it.likes.includes(ring.person) && it.genres.includes(ring.genre) });
+}
+const ringName = ring => `${PEOPLE[ring.person].name} · ${G[ring.genre]}`;
+
+function controlsB() {
+  const set = (i, key, value) => {
+    const ring = state.rings[i] || { person:state.me, genre:MEDIA[state.media].genres[0] };
+    state.rings[i] = value ? { ...ring, [key]:value } : null;
+    render();
+  };
+  const grid = el("div",{class:"rings"});
+  state.rings.forEach((ring,i) => {
+    grid.append(
+      el("span",{style:"white-space:nowrap"}, `Ring ${i+1}`),
+      el("select",{"aria-label":`Person för ring ${i+1}`, onchange:e => set(i,"person",e.target.value)},
+        el("option",{value:""},"– tom –"),
+        ...Object.entries(PEOPLE).map(([id,p]) => el("option",{value:id, selected:ring?.person===id}, p.name))),
+      el("select",{"aria-label":`Genre för ring ${i+1}`, disabled:!ring, onchange:e => set(i,"genre",e.target.value)},
+        ...MEDIA[state.media].genres.map(g => el("option",{value:g, selected:ring?.genre===g}, G[g]))));
+  });
+  return grid;
+}
+
+function overviewB() {
+  const persons = Object.keys(PEOPLE);
+  const sets = setsB();
+  const svg = drawVennB(sets, persons);
+  const legend = el("div",{}, ...state.rings.map((ring,i) => ring && el("div",{class:"row"},
+    swatch(ring.genre, PEOPLE[ring.person].color),
+    el("span",{}, `${ringName(ring)}`),
+    el("span",{class:"choice"}, CHOICES[ring.person][ring.genre] ? CHOICE_TEXT[CHOICES[ring.person][ring.genre]] : ""))).filter(Boolean));
+  return [svg, legend, el("div",{class:"row"},
+    el("button",{"aria-pressed":String(state.numbers), onclick:() => { state.numbers = !state.numbers; render(); }}, "Visa antal")),
+    el("p",{class:"note"},"Tryck i ett fält för att se titlarna.")];
+}
+
+function drawVennB(sets, persons) {
+  // I B säger ringen vem som gillat, så en titel räknas bara för ringens person
+  const owners = state.rings.filter(Boolean).map(r => r.person);
+  const svg = drawVenn(sets, persons.filter(p => owners.includes(p)), (mask, ringIds, items) => {
+    $("detail").replaceChildren(el("div",{class:"panel"},
+      el("h3",{}, ringIds.map(i => ringName(state.rings[i])).join("  +  ")),
+      titleList(items)));
+  }, true);
+  state.rings.forEach((ring,i) => {
+    if (!ring) return;
+    const [lx,ly,anchor] = SLOTS[i].label;
+    svg.append(el("text",{x:lx,y:ly - (i === 2 ? 15 : 0),"text-anchor":anchor,"font-size":13,"font-weight":700}, PEOPLE[ring.person].name));
+    svg.append(el("text",{x:lx,y:ly + (i === 2 ? 0 : 15),"text-anchor":anchor,"font-size":11.5}, G[ring.genre]));
+  });
+  return svg;
+}
+
+// ---- Rendering ----
+function chooseMedia(media) {
+  state.media = media;
+  state.slots = [...MEDIA[media].start];
+  const [g1, g2] = MEDIA[media].start;
+  state.rings = [{person:state.me,genre:g1}, {person:state.them,genre:g1}, {person:state.me,genre:g2}];
+  state.zoom = null;
+  render();
+}
+
+function render() {
+  $("media").replaceChildren(...Object.entries(MEDIA).map(([id,m]) =>
+    el("button",{"aria-pressed":String(state.media===id), onclick:() => chooseMedia(id)}, m.label)));
+  $("start").hidden = Boolean(state.media);
+  $("app").hidden = !state.media;
+  if (!state.media) return;
+  const isA = state.variant === "A";
+  $("tabA").setAttribute("aria-pressed", String(isA));
+  $("tabB").setAttribute("aria-pressed", String(!isA));
+  $("detail").replaceChildren();
+  const zoomed = isA && state.zoom;
+  $("controls").replaceChildren(...(zoomed ? [] : [isA ? controlsA() : controlsB()]));
+  $("view").replaceChildren(...(zoomed ? zoomA() : isA ? overviewA() : overviewB()));
+}
+
+$("tabA").addEventListener("click", () => { state.variant = "A"; render(); });
+$("tabB").addEventListener("click", () => { state.variant = "B"; state.zoom = null; render(); });
+render();
+</script>
+</body>
+</html>

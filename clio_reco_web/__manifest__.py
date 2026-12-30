@@ -1,6 +1,6 @@
 {
     'name': 'Clio Reco — Portal',
-    'version': '19.0.1.13.0',
+    'version': '19.0.1.14.0',
     'summary': 'Mediarådgivaren i portalen: förslag på nästa bok, betygsättning och egna uppgifter',
     'author': 'Arvas International AB',
     'website': 'https://github.com/FredrikArvas/clio-odoo-addons/tree/19.0/clio_reco_web',
@@ -15,9 +15,14 @@
         'views/portal_templates.xml',
         'views/rate_templates.xml',
         'views/group_templates.xml',
+        'views/venn_templates.xml',
     ],
     'assets': {
-        'web.assets_frontend': ['clio_reco_web/static/src/js/reco_wait.js'],
+        'web.assets_frontend': [
+            'clio_reco_web/static/src/js/reco_wait.js',
+            'clio_reco_web/static/src/js/reco_venn.js',
+            'clio_reco_web/static/src/css/reco_venn.css',
+        ],
     },
     'installable': True,
     'application': False,

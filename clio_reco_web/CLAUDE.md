@@ -40,6 +40,17 @@ odoo -c /etc/odoo/odoo.conf --addons-path=/tmp/reco_web_ci,<ordinarie path> \
   "Alla" (hela katalogen, troligast sedd först, genrefilter). Filmflikarna visas först när katalogen har filmer.
 - Räknarna: egna betyg och vad som är kvar i den valda fliken.
 
+## Var möts vi? (`/my/reco/meet`)
+
+- Venndiagram med en ring per genregrupp, den inloggade och en gruppkamrat (variant A).
+  Underlag i `models/reco_venn.py`, ritas i `static/src/js/reco_venn.js`.
+- Gillad = eget betyg 4 eller 5. Den andras titlar och genreval lämnas bara ut om personen
+  slagit på `reco_show_likes` (av som förval).
+- Medietypernas genregrupper står i `MEDIA` och måste stämma med `genre_tree.py`.
+- Referens: `reference/reco_venn_skiss.html` är skissen från 2026-12-30 med påhittade
+  uppgifter. Den har även variant B (en ring per person och genre), som valdes bort:
+  bara tre ringar får plats och överlapp betyder två olika saker. Sparad för senare samtal.
+
 ## Film och serier
 
 - `/my/reco?kind=film` ger förslag; genrevalet visas bara för böcker (film saknar genrer).
