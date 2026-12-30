@@ -14,7 +14,7 @@ from odoo.addons.clio_reco.models.reco_starter import WANTED_DISLIKES, WANTED_LI
 from odoo.exceptions import UserError
 from odoo.http import request
 
-from .rate import SCORES, SEARCH_MAX_LENGTH, RecoRatePortal
+from .rate import SCORES, SEARCH_MAX_LENGTH, SKIP_MAX, RecoRatePortal
 
 _logger = logging.getLogger(__name__)
 
@@ -68,24 +68,27 @@ class RecoStartPortal(http.Controller):
         return request.redirect('/my/reco/start')
 
     @http.route('/my/reco/tips', type='http', auth='user', website=True, methods=['GET'])
-    def tips_page(self, saved='', failed='', **kw):
-        found = request.env['clio.reco.starter']._tips(request.env.user)
+    def tips_page(self, saved='', failed='', skip='', **kw):
+        skipped = RecoRatePortal._to_ids(skip)
+        found = request.env['clio.reco.starter']._tips(request.env.user, skip_ids=skipped)
         return request.render('clio_reco_web.portal_tips', {
             'page_name': 'reco',
             'tips': found['tips'],
             'error': found['error'],
             'shown': ','.join(str(tip['tmdb_id']) for tip in found['tips']),
             'scores': SCORES,
+            'skip': ','.join(map(str, skipped)),
             'saved_count': RecoRatePortal._to_int(saved),
             'failed_count': RecoRatePortal._to_int(failed),
         })
 
     @http.route('/my/reco/tips', type='http', auth='user', website=True, methods=['POST'])
-    def tips_save(self, shown='', **post):
-        saved, failed = 0, 0
+    def tips_save(self, shown='', skip='', **post):
+        saved, failed, passed = 0, 0, []
         for tmdb_id in RecoRatePortal._to_ids(shown)[:MAX_ANSWERS]:
             answer = RecoRatePortal._to_answer(post.get(f'answer_{tmdb_id}'))
             if answer is None:
+                passed.append(tmdb_id)
                 continue
             try:
                 with request.env.cr.savepoint():
@@ -95,7 +98,10 @@ class RecoStartPortal(http.Controller):
                 saved += 1
             except UserError:
                 failed += 1
-        return request.redirect(f'/my/reco/tips?{urlencode({"saved": saved, "failed": failed})}')
+        # Obesvarade sparas inte: de står bara åt sidan så länge besöket varar (i adressen).
+        skipped = (RecoRatePortal._to_ids(skip) + passed)[-SKIP_MAX:]
+        result = {'saved': saved, 'failed': failed, 'skip': ','.join(map(str, skipped))}
+        return request.redirect(f'/my/reco/tips?{urlencode(result)}')
 
     @http.route('/my/reco/tmdb-poster/<string:name>', type='http', auth='user', methods=['GET'])
     def tmdb_poster(self, name, **kw):

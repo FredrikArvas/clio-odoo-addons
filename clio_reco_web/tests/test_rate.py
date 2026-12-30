@@ -68,7 +68,9 @@ class TestRecoRatePortal(HttpCase):
         self._login(self.anna)
         text = self.url_open('/my/reco/rate').text
         self.assertIn('Klickbok ett', text)
-        self.assertNotRegex(text, r'class="btn-check"[^>]*checked')
+        # Bara "Inte nu" är förvalt: det sparar ingenting.
+        self.assertEqual(set(re.findall(r'class="btn-check"[^>]*value="(\w+)"[^>]*checked', text)),
+                         {'skip'})
 
     def test_save_rates_own_and_skips_the_rest(self):
         self._login(self.anna)

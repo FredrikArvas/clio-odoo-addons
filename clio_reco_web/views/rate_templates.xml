@@ -53,7 +53,8 @@
 
     <template id="reco_answer_button" name="Mediarådgivaren: svarsknapp">
         <input type="radio" class="btn-check" t-attf-name="answer_#{card_id}"
-               t-attf-id="answer_#{card_id}_#{value}" t-att-value="value"/>
+               t-attf-id="answer_#{card_id}_#{value}" t-att-value="value"
+               t-att-checked="'checked' if value == preselected else None"/>
         <label t-attf-class="btn btn-sm #{style} me-1 mb-1" t-attf-for="answer_#{card_id}_#{value}"
                t-out="label"/>
     </template>
@@ -191,16 +192,18 @@
                                         <t t-set="style" t-value="'btn-outline-danger'"/>
                                     </t>
                                 </t>
-                                <t t-if="not is_all">
+                                <t t-if="not search">
                                     <t t-call="clio_reco_web.reco_answer_button">
                                         <t t-set="value" t-value="'skip'"/>
-                                        <t t-set="label">Hoppa över</t>
+                                        <t t-set="label">Inte nu</t>
                                         <t t-set="style" t-value="'btn-outline-secondary'"/>
+                                        <t t-set="preselected" t-value="'skip'"/>
                                     </t>
                                 </t>
                             </div>
                         </div>
                     </div>
+                    <p t-if="not search" class="small text-muted">Det som står på "Inte nu" sparas inte.</p>
                     <button type="submit" class="btn btn-primary w-100">
                         <t t-if="search">Spara</t>
                         <t t-else="">Spara och visa nästa</t>

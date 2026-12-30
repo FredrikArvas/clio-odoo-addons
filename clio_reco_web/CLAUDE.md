@@ -51,6 +51,8 @@ odoo -c /etc/odoo/odoo.conf --addons-path=/tmp/reco_web_ci,<ordinarie path> \
   filmbetyg (2026-12-30).
 - Affischer utanför katalogen går via `/my/reco/tmdb-poster/`, så att webbläsaren inte anropar TMDB.
 - Bara film. Serier och böcker är inte byggda.
+- "Inte nu" är förvalt på tips- och betygssidorna och sparas aldrig; titeln står åt sidan under
+  besöket. Gör aldrig "inte sett/läst" till förval: det skriver om inlästa läsningar.
 
 ## Läs in historik (`/my/reco/import/<goodreads|netflix|storytel>`)
 

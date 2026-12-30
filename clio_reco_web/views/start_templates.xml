@@ -88,11 +88,13 @@
                 <t t-call="clio_reco_web.reco_saved"/>
                 <div t-if="error" class="alert alert-warning" role="alert" t-out="error"/>
                 <div t-if="not tips" class="alert alert-info" role="status">
-                    Inga tips än. Lägg till en eller flera filmer du gillar.
+                    <t t-if="skip">Du har gått igenom tipsen för den här gången. <a href="/my/reco/tips">Visa dem igen</a></t>
+                    <t t-else="">Inga tips än. Lägg till en eller flera filmer du gillar.</t>
                 </div>
                 <form t-else="" action="/my/reco/tips" method="post">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                     <input type="hidden" name="shown" t-att-value="shown"/>
+                    <input type="hidden" name="skip" t-att-value="skip"/>
                     <div t-foreach="tips" t-as="tip" class="card mb-3 o_reco_tip">
                         <div class="card-body">
                             <img t-if="tip['work'] and tip['work'].image_128" t-attf-src="/my/reco/poster/#{tip['work'].id}"
@@ -120,9 +122,16 @@
                                     <t t-set="label">Vill inte se</t>
                                     <t t-set="style" t-value="'btn-outline-danger'"/>
                                 </t>
+                                <t t-call="clio_reco_web.reco_answer_button">
+                                    <t t-set="value" t-value="'skip'"/>
+                                    <t t-set="label">Inte nu</t>
+                                    <t t-set="style" t-value="'btn-outline-secondary'"/>
+                                    <t t-set="preselected" t-value="'skip'"/>
+                                </t>
                             </div>
                         </div>
                     </div>
+                    <p class="small text-muted">Det som står på "Inte nu" sparas inte.</p>
                     <button type="submit" class="btn btn-primary w-100">Spara och visa nya tips</button>
                 </form>
                 <t t-call="clio_reco_web.reco_tmdb_credit"/>

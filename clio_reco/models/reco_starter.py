@@ -154,7 +154,7 @@ class RecoStarter(models.AbstractModel):
         return rows
 
     @api.model
-    def _tips(self, person, count=TIPS):
+    def _tips(self, person, count=TIPS, skip_ids=()):
         """{'tips': [dict], 'error': text}. Filmer i katalogen kommer först.
 
         Varje tips har 'tmdb_id', 'title', 'year', 'poster_path', 'because'
@@ -186,6 +186,7 @@ class RecoStarter(models.AbstractModel):
         never = self.env['clio.reco.engine']._disliked_genres(person)[0]
         never_names = {name.lower() for name in never.mapped('name')}
         names = self._genre_names(key) if never_names else {}
+        done |= set(skip_ids)
         tips = []
         for row in ranked:
             work = local.get(row['tmdb_id'], Work)

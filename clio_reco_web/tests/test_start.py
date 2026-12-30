@@ -90,6 +90,14 @@ class TestRecoStartPortal(HttpCase):
             [('user_id', '=', self.anna.id), ('work_id', '=', work.id)]).status, 'to-read')
         self.assertNotIn('Zzutanför katalogen', response.text)
 
+    def test_unanswered_tip_is_not_stored_but_moved_aside(self):
+        self._pick('like', work_id=self.films[0].id)
+        response = self._post('/my/reco/tips', {'shown': '910000', 'answer_910000': 'skip'})
+        self.assertNotIn('Zzutanför katalogen', response.text)
+        self.assertFalse(self.env['clio.media.work'].search([('tmdb_id', '=', 910000)]))
+        self.assertFalse(self.env['clio.reco.skip'].search([('user_id', '=', self.anna.id)]))
+        self.assertIn('Zzutanför katalogen', self.url_open('/my/reco/tips').text)
+
     def test_blocked_title_is_not_added(self):
         self.env['clio.reco.blocked'].create(
             {'name': 'Zzutanför katalogen', 'work_type_id': self.film_type.id})
