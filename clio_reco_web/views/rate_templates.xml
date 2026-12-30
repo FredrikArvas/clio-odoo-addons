@@ -4,6 +4,9 @@
     <template id="reco_nav" name="Mediarådgivaren: flikar">
         <ul class="nav nav-pills mb-3">
             <li class="nav-item">
+                <a href="/kom-igang" t-attf-class="nav-link #{'active' if active == 'start' else ''}">Kom igång</a>
+            </li>
+            <li class="nav-item">
                 <a href="/my/reco" t-attf-class="nav-link #{'active' if active == 'advise' else ''}">Förslag</a>
             </li>
             <li class="nav-item">
@@ -17,6 +20,9 @@
             </li>
             <li class="nav-item">
                 <a href="/my/reco/ratings" t-attf-class="nav-link #{'active' if active == 'ratings' else ''}">Mina betyg</a>
+            </li>
+            <li class="nav-item">
+                <a href="/my/reco/import" t-attf-class="nav-link #{'active' if active == 'import' else ''}">Läs in historik</a>
             </li>
             <li class="nav-item">
                 <a href="/my/reco/groups" t-attf-class="nav-link #{'active' if active == 'groups' else ''}">Grupper</a>
@@ -370,7 +376,9 @@
                     "inte läst", "vill inte läsa eller se", genreval, vilka grupper du är med i och
                     vem som har fyllt i uppgiften.</p>
                 <p><strong>Varifrån:</strong> det du själv anger, det en administratör fyller i åt
-                    dig och import, till exempel från Goodreads. Den som går med via en inbjudningslänk lämnar
+                    dig och import av filer från Goodreads, Netflix eller Storytel, som du själv eller en
+                    administratör läser in. Filen sparas inte. Från Storytel sparas kontots kund-ID, så att
+                    ingen annans fil blandas ihop med din. Den som går med via en inbjudningslänk lämnar
                     själv namn och e-postadress.</p>
                 <p><strong>Vem ser vad:</strong> du ser dina egna uppgifter. Administratörer kan se
                     läsningar och fylla i betyg åt dig. Personer i din smakgrupp får förslag som
@@ -383,6 +391,11 @@
                 <p><strong>AI:</strong> motiveringen till ett förslag skrivs av en AI-tjänst hos
                     Anthropic. Den får titel, författare, genre och sammanräknade siffror, aldrig
                     namn eller e-post.</p>
+                <p><strong>Uppslag:</strong> för böcker från Storytel skickas ISBN-numret till Libris
+                    (Kungliga biblioteket), och för filmer och serier skickas titel och typ till TMDB.
+                    Inget om dig följer med.</p>
+                <p><strong>Visningar:</strong> webbplatsen noterar när Kom igång och guidesidorna öppnas. Är du
+                    inloggad kopplas visningen till dig, så att vi ser vilka guider som används.</p>
                 <p><strong>Teknik:</strong> tjänsten körs på vår egen server och nås via Cloudflare.
                     E-post med inloggningslänkar går via vår
                     e-postleverantör Misshosting.</p>

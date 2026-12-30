@@ -40,6 +40,19 @@ odoo -c /etc/odoo/odoo.conf --addons-path=/tmp/reco_web_ci,<ordinarie path> \
   "Alla" (hela katalogen, troligast sedd först, genrefilter). Filmflikarna visas först när katalogen har filmer.
 - Räknarna: egna betyg och vad som är kvar i den valda fliken.
 
+## Läs in historik (`/my/reco/import/<goodreads|netflix|storytel>`)
+
+- En uppladdningssida per tjänst. Vägledningen är publika webbplatssidor `/guide/<tjänst>` i
+  `views/guide_pages.xml` (noupdate, redigeras i Odoo, visningar spåras med `track`).
+- Bara till eget konto, förhandsvisning först, filen sparas inte. Netflix betygsfil tas inte emot:
+  den gäller hela kontot.
+- Oklara träffar löses av en administratör i backoffice.
+- Bilderna i `static/src/img/guide/` är publika: bara maskade bilder. De byggs av
+  `bygg_vagledning.py` (Dropbox, Mediarådgivaren/Skärmbilder till vägledning/Vägledning).
+
+`/kom-igang` (webbplatssida) listar stegen i ordning. Första versionen är en statisk sida;
+en klickbar guide som visar var man är är önskad senare.
+
 ## Var möts vi? (`/my/reco/meet`)
 
 - Venndiagram med en ring per genregrupp, den inloggade och en gruppkamrat (variant A).

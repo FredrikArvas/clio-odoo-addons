@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="portal_import_index" name="Mediarådgivaren: läs in historik">
+        <t t-call="portal.portal_layout">
+            <div class="mx-auto py-3" style="max-width: 40rem;">
+                <t t-call="clio_reco_web.reco_nav"><t t-set="active" t-value="'import'"/></t>
+                <h2>Läs in din historik</h2>
+                <p>Hämta en fil från en tjänst du använder och läs in den, så slipper du klicka in allt för hand.</p>
+                <div class="list-group">
+                    <a t-foreach="sources" t-as="key" t-attf-href="/my/reco/import/#{key}"
+                       class="list-group-item list-group-item-action" t-out="sources[key]['name']"/>
+                </div>
+                <t t-call="clio_reco_web.reco_privacy_link"/>
+            </div>
+        </t>
+    </template>
+
+    <template id="reco_import_form" name="Mediarådgivaren: uppladdning">
+        <form t-attf-id="o_reco_import_form" t-attf-action="/my/reco/import/#{source}" method="post"
+              enctype="multipart/form-data" class="card card-body mb-3 o_reco_import">
+            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+            <label class="form-label" for="file">CSV-filen från <t t-out="source_name"/></label>
+            <input type="file" class="form-control mb-2" name="file" id="file" accept=".csv,text/csv" required="required"/>
+            <p class="small text-muted">Filen läses in på ditt eget konto och sparas inte. Du ser först vad
+                som kommer att hända.</p>
+            <button type="submit" name="action" value="preview" class="btn btn-primary">Förhandsvisa</button>
+            <div class="o_reco_wait d-none text-center mt-3" role="status">
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"/>Läser filen…
+            </div>
+        </form>
+        <div id="o_reco_import_result" aria-live="polite">
+            <div t-if="error" class="alert alert-danger" role="alert" t-out="error"/>
+            <div t-if="result" t-attf-class="alert #{'alert-info' if result['is_preview'] else 'alert-success'}">
+                <h3 class="h5" t-out="'Förhandsvisning – inget är sparat än' if result['is_preview'] else 'Klart'"/>
+                <ul class="mb-2">
+                    <li t-foreach="result['lines']" t-as="line"><t t-out="line[0]"/>: <t t-out="line[1]"/></li>
+                </ul>
+                <p t-if="result['queued']" class="mb-2">Oklara träffar är titlar som liknar något i
+                    katalogen. En administratör går igenom dem.</p>
+                <p t-if="result['pending_isbn']" class="mb-2">Författaren slås upp för
+                    <t t-out="result['pending_isbn']"/> böcker. Läs in samma fil igen om en stund för att
+                    få med dem. Inget dubbleras.</p>
+                <button t-if="result['is_preview']" type="submit" form="o_reco_import_form" name="action"
+                        value="import" class="btn btn-success">Läs in</button>
+                <a t-else="" href="/my/reco/rate" class="btn btn-outline-primary">Sätt betyg</a>
+            </div>
+        </div>
+    </template>
+
+    <template id="portal_import_goodreads" name="Mediarådgivaren: läs in från Goodreads">
+        <t t-call="portal.portal_layout">
+            <div class="mx-auto py-3" style="max-width: 40rem;">
+                <t t-call="clio_reco_web.reco_nav"><t t-set="active" t-value="'import'"/></t>
+                <h2>Läs in från Goodreads</h2>
+                <p>Du får en CSV-fil med dina böcker, betyg och hyllor. Recensioner och privata anteckningar läses inte.</p>
+                <t t-call="clio_reco_web.reco_import_form"/>
+                <p><a href="/guide/goodreads">Så hämtar du filen</a></p>
+                <t t-call="clio_reco_web.reco_privacy_link"/>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_import_netflix" name="Mediarådgivaren: läs in från Netflix">
+        <t t-call="portal.portal_layout">
+            <div class="mx-auto py-3" style="max-width: 40rem;">
+                <t t-call="clio_reco_web.reco_nav"><t t-set="active" t-value="'import'"/></t>
+                <h2>Läs in från Netflix</h2>
+                <p>Du får en CSV-fil med det din profil har sett. Hämta bara din egen profil.</p>
+                <t t-call="clio_reco_web.reco_import_form"/>
+                <p><a href="/guide/netflix">Så hämtar du filen</a></p>
+                <t t-call="clio_reco_web.reco_privacy_link"/>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_import_storytel" name="Mediarådgivaren: läs in från Storytel">
+        <t t-call="portal.portal_layout">
+            <div class="mx-auto py-3" style="max-width: 40rem;">
+                <t t-call="clio_reco_web.reco_nav"><t t-set="active" t-value="'import'"/></t>
+                <h2>Läs in från Storytel</h2>
+                <p>Du får en CSV-fil med din läs- och lyssningshistorik. Betyg finns inte med.</p>
+                <t t-call="clio_reco_web.reco_import_form"/>
+                <p><a href="/guide/storytel">Så hämtar du filen</a></p>
+                <t t-call="clio_reco_web.reco_privacy_link"/>
+            </div>
+        </t>
+    </template>
+
+</odoo>

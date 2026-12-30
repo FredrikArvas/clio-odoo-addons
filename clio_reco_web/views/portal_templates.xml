@@ -9,6 +9,13 @@
         <xpath expr="//div[@id='portal_client_category']" position="inside">
             <t t-call="portal.portal_docs_entry">
                 <t t-set="icon" t-value="'/clio_reco_web/static/src/img/portal_reco.svg'"/>
+                <t t-set="title">Kom igång</t>
+                <t t-set="text">Steg för steg, från inläsning till förslag</t>
+                <t t-set="url" t-value="'/kom-igang'"/>
+                <t t-set="config_card" t-value="True"/>
+            </t>
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/clio_reco_web/static/src/img/portal_reco.svg'"/>
                 <t t-set="title">Vad ska vi läsa härnäst?</t>
                 <t t-set="text">Boktips utifrån vad familjen har läst och gillat</t>
                 <t t-set="url" t-value="'/my/reco'"/>

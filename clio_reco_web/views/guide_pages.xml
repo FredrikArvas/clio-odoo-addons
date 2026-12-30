@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Webbplatssidor som redigeras i Odoo. noupdate: en uppgradering skriver inte över ändringar
+     gjorda i webbplatsredigeraren, så senare textändringar här når bara nya databaser. -->
+<odoo noupdate="1">
+
+    <template id="page_start" name="Kom igång">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure">
+                <section class="pt32 pb32">
+                    <div class="container" style="max-width: 40rem;">
+                        <t t-if="not request.env.user._is_public()" t-call="clio_reco_web.reco_nav">
+                            <t t-set="active" t-value="'start'"/>
+                        </t>
+                        <h2>Kom igång</h2>
+                <p>Ta stegen i ordning. Du kan hoppa över ett steg och komma tillbaka senare.</p>
+                <ol class="list-group list-group-numbered mb-3 o_reco_start">
+                    <li class="list-group-item">
+                        <strong>Läs in din historik.</strong> Varje sida visar hur du hämtar filen:
+                            <a href="/guide/goodreads" class="btn btn-sm btn-outline-primary me-1 mt-1">Goodreads</a>
+                            <a href="/guide/netflix" class="btn btn-sm btn-outline-primary me-1 mt-1">Netflix</a>
+                            <a href="/guide/storytel" class="btn btn-sm btn-outline-primary me-1 mt-1">Storytel</a>
+                    </li>
+                    <li class="list-group-item">
+                        <strong>Sätt betyg</strong> på det du har läst och sett. Ju fler betyg, desto bättre förslag.
+                        <div><a href="/my/reco/rate">Betygsätt böcker</a> · <a href="/my/reco/rate?kind=film">Betygsätt film</a></div>
+                    </li>
+                    <li class="list-group-item">
+                        <strong>Bestäm vad andra får se</strong> och vilka genrer du gillar.
+                        <div><a href="/my/reco/profile">Min profil</a></div>
+                    </li>
+                    <li class="list-group-item">
+                        <strong>Bjud in eller gå med i en smakgrupp.</strong> Förslagen bygger på gruppens smak.
+                        <div><a href="/my/reco/groups">Grupper</a></div>
+                    </li>
+                    <li class="list-group-item">
+                        <strong>Be om förslag.</strong>
+                        <div><a href="/my/reco">Vad ska vi läsa härnäst?</a></div>
+                    </li>
+                </ol>
+                        <t t-call="clio_reco_web.reco_privacy_link"/>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <record id="website_page_start" model="website.page">
+        <field name="url">/kom-igang</field>
+        <field name="view_id" ref="page_start"/>
+        <field name="is_published" eval="True"/>
+        <field name="track" eval="True"/>
+    </record>
+
+    <template id="page_guide_goodreads" name="Guide: Goodreads">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure">
+                <section class="pt32 pb32">
+                    <div class="container" style="max-width: 40rem;">
+                        <t t-if="not request.env.user._is_public()" t-call="clio_reco_web.reco_nav">
+                            <t t-set="active" t-value="'import'"/>
+                        </t>
+                        <h2>Så hämtar du din historik från Goodreads</h2>
+                <p>Du får en CSV-fil med dina böcker, betyg och hyllor. Recensioner och privata anteckningar läses inte.</p>
+                        <p><a href="/my/reco/import/goodreads" class="btn btn-primary">Har du filen? Läs in den</a></p>
+                <p class="text-muted">Det går lättast på en dator. Bilderna visar exempeluppgifter, och
+                    sidorna kan ha ändrats sedan de togs.</p>
+                <h4 class="h5 mt-4">Steg 1. Exportera biblioteket</h4>
+                <p>Logga in och gå till <a href="https://www.goodreads.com/review/import" target="_blank" rel="noopener noreferrer">goodreads.com/review/import</a>. Klicka på <b>Export Library</b> (1). Vänta en stund, ladda om sidan och klicka sedan på länken <b>Your export from …</b> (2).</p>
+                <img src="/clio_reco_web/static/src/img/guide/goodreads_1_exportera-bibliotek.png" class="img-fluid border rounded mb-2"
+                     loading="lazy" alt="Exportera biblioteket"/>
+                        <t t-call="clio_reco_web.reco_privacy_link"/>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <record id="website_page_guide_goodreads" model="website.page">
+        <field name="url">/guide/goodreads</field>
+        <field name="view_id" ref="page_guide_goodreads"/>
+        <field name="is_published" eval="True"/>
+        <field name="track" eval="True"/>
+    </record>
+
+    <template id="page_guide_netflix" name="Guide: Netflix">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure">
+                <section class="pt32 pb32">
+                    <div class="container" style="max-width: 40rem;">
+                        <t t-if="not request.env.user._is_public()" t-call="clio_reco_web.reco_nav">
+                            <t t-set="active" t-value="'import'"/>
+                        </t>
+                        <h2>Så hämtar du din historik från Netflix</h2>
+                <p>Du får en CSV-fil med det din profil har sett. Hämta bara din egen profil.</p>
+                        <p><a href="/my/reco/import/netflix" class="btn btn-primary">Har du filen? Läs in den</a></p>
+                <p class="text-muted">Det går lättast på en dator. Bilderna visar exempeluppgifter, och
+                    sidorna kan ha ändrats sedan de togs.</p>
+                <h4 class="h5 mt-4">Steg 1. Gå till Hantera profiler</h4>
+                <p>Logga in på netflix.com i en webbläsare. Öppna menyn uppe till höger och välj <b>Hantera profiler</b>.</p>
+                <img src="/clio_reco_web/static/src/img/guide/netflix_1_hantera-profiler.png" class="img-fluid border rounded mb-2"
+                     loading="lazy" alt="Gå till Hantera profiler"/>
+                <h4 class="h5 mt-4">Steg 2. Välj din profil</h4>
+                <p>Klicka på din egen profil.</p>
+                <img src="/clio_reco_web/static/src/img/guide/netflix_2_valj-profil.png" class="img-fluid border rounded mb-2"
+                     loading="lazy" alt="Välj din profil"/>
+                <h4 class="h5 mt-4">Steg 3. Öppna Streaminghistorik</h4>
+                <p>Klicka på <b>Streaminghistorik</b>.</p>
+                <img src="/clio_reco_web/static/src/img/guide/netflix_3_streaminghistorik.png" class="img-fluid border rounded mb-2"
+                     loading="lazy" alt="Öppna Streaminghistorik"/>
+                <h4 class="h5 mt-4">Steg 4. Ladda ner</h4>
+                <p>Skrolla längst ner och klicka på <b>Ladda ner alla</b>.</p>
+                <img src="/clio_reco_web/static/src/img/guide/netflix_4_ladda-ner.png" class="img-fluid border rounded mb-2"
+                     loading="lazy" alt="Ladda ner"/>
+                        <t t-call="clio_reco_web.reco_privacy_link"/>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <record id="website_page_guide_netflix" model="website.page">
+        <field name="url">/guide/netflix</field>
+        <field name="view_id" ref="page_guide_netflix"/>
+        <field name="is_published" eval="True"/>
+        <field name="track" eval="True"/>
+    </record>
+
+    <template id="page_guide_storytel" name="Guide: Storytel">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure">
+                <section class="pt32 pb32">
+                    <div class="container" style="max-width: 40rem;">
+                        <t t-if="not request.env.user._is_public()" t-call="clio_reco_web.reco_nav">
+                            <t t-set="active" t-value="'import'"/>
+                        </t>
+                        <h2>Så hämtar du din historik från Storytel</h2>
+                <p>Du får en CSV-fil med din läs- och lyssningshistorik. Betyg finns inte med.</p>
+                        <p><a href="/my/reco/import/storytel" class="btn btn-primary">Har du filen? Läs in den</a></p>
+                <p class="text-muted">Det går lättast på en dator. Bilderna visar exempeluppgifter, och
+                    sidorna kan ha ändrats sedan de togs.</p>
+                <h4 class="h5 mt-4">Steg 1. Öppna historiken</h4>
+                <p>Logga in på storytel.com. Klicka på <b>Mitt konto</b> (1) och välj <b>Läs- och lyssningshistorik</b> (2).</p>
+                <img src="/clio_reco_web/static/src/img/guide/storytel_1_oppna-historiken.png" class="img-fluid border rounded mb-2"
+                     loading="lazy" alt="Öppna historiken"/>
+                <h4 class="h5 mt-4">Steg 2. Nu ser du din historik</h4>
+                <p>Skrolla längst ner på sidan.</p>
+                <img src="/clio_reco_web/static/src/img/guide/storytel_2_historiken.png" class="img-fluid border rounded mb-2"
+                     loading="lazy" alt="Nu ser du din historik"/>
+                <h4 class="h5 mt-4">Steg 3. Ladda ner listan</h4>
+                <p>Klicka på <b>Ladda ner hela listan</b>.</p>
+                <img src="/clio_reco_web/static/src/img/guide/storytel_3_ladda-ner.png" class="img-fluid border rounded mb-2"
+                     loading="lazy" alt="Ladda ner listan"/>
+                        <t t-call="clio_reco_web.reco_privacy_link"/>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <record id="website_page_guide_storytel" model="website.page">
+        <field name="url">/guide/storytel</field>
+        <field name="view_id" ref="page_guide_storytel"/>
+        <field name="is_published" eval="True"/>
+        <field name="track" eval="True"/>
+    </record>
+
+</odoo>
