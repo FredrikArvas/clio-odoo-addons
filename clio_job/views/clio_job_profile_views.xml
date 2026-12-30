@@ -91,7 +91,7 @@
         <field name="partner_id"/>
         <field name="role"/>
         <filter name="active"   string="Aktiva"     domain="[('active','=',True)]"/>
-        <filter name="archived" string="Arkiverade" domain="[('active','=',False)]" default="1"/>
+        <filter name="archived" string="Arkiverade" domain="[('active','=',False)]"/>
         <group>
           <filter name="group_geography" string="Geografi" context="{'group_by': 'geography'}"/>
         </group>
