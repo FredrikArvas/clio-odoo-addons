@@ -139,10 +139,10 @@
                     <input type="hidden" name="shown" t-att-value="shown"/>
                     <div t-foreach="cards" t-as="card" class="card mb-3 o_reco_rate">
                         <div class="card-body">
-                            <a t-if="card['has_poster']" t-att-href="card['tmdb_url'] or None" target="_blank"
+                            <a t-if="card['has_poster']" t-att-href="card['tmdb_url'] or card['cover_url'] or None" target="_blank"
                                rel="noopener noreferrer" class="float-end ms-3">
                                 <img t-attf-src="/my/reco/poster/#{card['id']}" class="rounded" style="width: 6rem;"
-                                     loading="lazy" t-att-alt="'Affisch: ' + card['title']"/>
+                                     loading="lazy" t-att-alt="('Affisch: ' if kind == 'film' else 'Omslag: ') + card['title']"/>
                             </a>
                             <h5 class="card-title mb-0" t-out="card['title']"/>
                             <div t-if="card['title_en']" class="small fst-italic" t-out="card['title_en']"/>
@@ -207,6 +207,7 @@
                     </span>
                 </nav>
                 <t t-if="kind == 'film'" t-call="clio_reco_web.reco_tmdb_credit"/>
+                <t t-if="any(card['cover_url'] for card in cards)" t-call="clio_reco_web.reco_cover_credit"/>
                 <t t-call="clio_reco_web.reco_privacy_link"/>
             </div>
         </t>
@@ -216,6 +217,12 @@
         <p class="small text-muted mt-4">
             Engelska titlar, affischer, genrer och röstantal kommer från <a href="https://www.themoviedb.org/">TMDB</a>.
             This product uses the TMDB API but is not endorsed or certified by TMDB.
+        </p>
+    </template>
+
+    <template id="reco_cover_credit" name="Mediarådgivaren: källa Open Library">
+        <p class="small text-muted mt-4">
+            Bokomslag kommer från <a href="https://openlibrary.org/">Open Library</a>.
         </p>
     </template>
 
@@ -279,10 +286,10 @@
                     <input type="hidden" name="back" value="ratings"/>
                     <input type="hidden" name="page" t-att-value="page"/>
                     <input type="hidden" name="shown" t-att-value="row['work_id']"/>
-                    <a t-if="row['has_poster']" t-att-href="row['tmdb_url'] or None" target="_blank"
+                    <a t-if="row['has_poster']" t-att-href="row['tmdb_url'] or row['cover_url'] or None" target="_blank"
                                rel="noopener noreferrer" class="float-end ms-3">
                                 <img t-attf-src="/my/reco/poster/#{row['work_id']}" class="rounded" style="width: 6rem;"
-                                     loading="lazy" t-att-alt="'Affisch: ' + row['title']"/>
+                                     loading="lazy" t-att-alt="row['poster_word'] + ': ' + row['title']"/>
                             </a>
                     <div class="fw-bold" t-out="row['title']"/>
                     <div class="text-muted small" t-out="row['author']"/>
@@ -311,6 +318,7 @@
                     </span>
                 </nav>
                 <t t-call="clio_reco_web.reco_tmdb_credit"/>
+                <t t-if="any(row['cover_url'] for row in ratings)" t-call="clio_reco_web.reco_cover_credit"/>
                 <t t-call="clio_reco_web.reco_privacy_link"/>
             </div>
         </t>

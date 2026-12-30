@@ -120,7 +120,8 @@ class RecoPortal(http.Controller):
         for rec, work in zip(recs, works):
             rec['title_en'] = work.title_en if work.title_en != work.name else False
             rec['tmdb_url'] = work.tmdb_url
-            rec['has_poster'] = work.work_type_id.code != 'book' and bool(work.image_128)
+            rec['has_poster'] = bool(work.image_128)
+            rec['cover_url'] = work.cover_url
         texts, _source = advisor._motivations(recs, person_count)
         for rec in recs:
             rec['motivation'] = texts.get(rec['work_id']) or motivation.template_text(rec)

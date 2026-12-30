@@ -127,6 +127,22 @@ filmer och serier, samt beskrivning (svensk, annars engelsk) när verket saknar 
 tomma; ange `TMDB-id` på verket för att rätta. TMDB kräver källangivelse i portalen och ny
 hämtning inom sex månader (här 150 dagar).
 
+**Bokomslag** (`lib/openlibrary.py`, `models/reco_cover.py`): hämtas från Open Library på ISBN och
+sparas på verket. Bara numret skickas. **Avstängt som förval:** systemparametern
+`clio_reco.openlibrary_daily` (högsta antal böcker per dygn, t.ex. 200) slår på det per databas.
+- Dagtid (08–20 svensk tid), långsamt och oregelbundet med avsikt: jobbet väcks var 20:e minut, hoppar
+  över ungefär varannan gång och tar annars 4–15 böcker med 4–12 sekunders paus. Ungefär 170 per dygn.
+- En bild som finns skrivs aldrig över. Fel omslag: ta bort eller byt bilden, det hämtas inte igen.
+- "Saknas" prövas igen efter 180 dagar eller när boken får ett nytt ISBN.
+- `/api/books` ger utgåvans eget omslag. `search.json` ger verkets, ofta från en annan utgåva.
+
+### ADR-004 (2026-12-30): Open Library som omslagskälla
+**Problem:** 3036 böcker saknar bild. **Valt:** Open Library, sparat lokalt: direktlänkade bilder
+skulle visa dem vilka böcker läsarna tittar på. **Stickprov (50 ISBN):** Libris 37 (28 av 31 svenska),
+Google Books 18, Open Library 14 (2 av 31 svenska). **Förkastat:** Libris (villkoren förbjuder
+nedladdning) och Google Books (permanenta kopior förbjudna, logotyp krävs). Open Library ger ingen
+licens till omslagen; förlagens rätt kvarstår. Tillstånd från KB/Bokinfo för svenska omslag är inte sökt.
+
 FileMaker-betyg importeras inte förrän Pers-ID-mappningen är verifierad.
 
 ## Storytel-import (`models/reco_storytel.py`, `lib/storytel.py`)

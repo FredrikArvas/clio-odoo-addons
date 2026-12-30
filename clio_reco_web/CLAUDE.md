@@ -44,6 +44,7 @@ odoo -c /etc/odoo/odoo.conf --addons-path=/tmp/reco_web_ci,<ordinarie path> \
 
 - `/my/reco?kind=film` ger förslag; genrevalet visas bara för böcker (film saknar genrer).
   Förslagen kräver att fler i smakgruppen har lagt in filmer.
-- Affischer serveras av `/my/reco/poster/<id>` (inloggad, bara film och serier). `sudo()`
+- Affischer och bokomslag serveras av `/my/reco/poster/<id>` (inloggad, bara böcker, film och serier). `sudo()`
   eftersom portalen saknar läsrätt på verken.
-- Sidor med filmer måste ange TMDB som källa (mallen `reco_tmdb_credit`).
+- Sidor med filmer måste ange TMDB som källa (mallen `reco_tmdb_credit`), och sidor med
+  hämtade bokomslag Open Library (`reco_cover_credit`).

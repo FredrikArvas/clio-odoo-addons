@@ -4,6 +4,7 @@ from unittest.mock import patch
 from odoo.tests import HttpCase, tagged
 
 PASSWORD = 'reco-web-test-pw'
+PIXEL = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg=='
 LLM_POST = 'odoo.addons.clio_reco.wizard.reco_advisor.requests.post'
 
 
@@ -92,6 +93,13 @@ class TestRecoPortal(HttpCase):
         self.assertIn('TMDB', text)
         self.assertEqual(self.url_open(f'/my/reco/poster/{film.id}').status_code, 404)
         self.assertEqual(self.url_open(f'/my/reco/poster/{self.tip.id}').status_code, 404)
+
+    def test_book_suggestion_shows_cover(self):
+        self.tip.write({'image_1920': PIXEL, 'cover_isbn': '9789100000001'})
+        self._login(self.anna)
+        text = self._run(kind='book', person=str(self.anna.id))
+        self.assertIn(f'/my/reco/poster/{self.tip.id}', text)
+        self.assertIn('Bokomslag kommer från', text)
 
     def test_anonymous_is_sent_to_login(self):
         response = self.url_open('/my/reco', allow_redirects=False)

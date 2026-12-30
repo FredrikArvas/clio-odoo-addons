@@ -95,7 +95,7 @@
                         <div class="card-body">
                             <img t-if="rec['has_poster']" t-attf-src="/my/reco/poster/#{rec['work_id']}"
                                  class="float-end ms-3 rounded" style="width: 6rem;" loading="lazy"
-                                 t-att-alt="'Affisch: ' + rec['title']"/>
+                                 t-att-alt="('Affisch: ' if is_film else 'Omslag: ') + rec['title']"/>
                             <h5 class="card-title mb-0" t-out="rec['title']"/>
                             <div t-if="rec['title_en']" class="small fst-italic" t-out="rec['title_en']"/>
                             <div class="text-muted mb-2" t-out="rec['author']"/>
@@ -116,6 +116,7 @@
                     </div>
                 </t>
                 <t t-if="is_film" t-call="clio_reco_web.reco_tmdb_credit"/>
+                <t t-if="any(rec['cover_url'] for rec in recommendations or [])" t-call="clio_reco_web.reco_cover_credit"/>
             </div>
         </t>
     </template>

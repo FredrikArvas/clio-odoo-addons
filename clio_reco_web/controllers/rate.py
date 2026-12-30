@@ -17,6 +17,7 @@ SKIP_MAX = 500
 PAGE_SIZE = 25
 SEARCH_MAX_LENGTH = 60
 SCORES = (1, 2, 3, 4, 5)
+POSTER_CODES = {code for codes in WORK_TYPE_CODES.values() for code in codes}
 
 
 class RecoRatePortal(http.Controller):
@@ -132,9 +133,9 @@ class RecoRatePortal(http.Controller):
 
     @http.route('/my/reco/poster/<int:work_id>', type='http', auth='user', methods=['GET'])
     def poster(self, work_id, **kw):
-        """Affisch för en film eller serie. Portalen saknar läsrätt på verken."""
+        """Affisch eller bokomslag. Portalen saknar läsrätt på verken."""
         work = request.env['clio.media.work'].sudo().browse(work_id).exists()
-        if not work or work.work_type_id.code not in WORK_TYPE_CODES['film'] or not work.image_512:
+        if not work or work.work_type_id.code not in POSTER_CODES or not work.image_512:
             return request.not_found()
         return request.env['ir.binary']._get_image_stream_from(work, 'image_512').get_response()
 
@@ -181,7 +182,8 @@ class RecoRatePortal(http.Controller):
             'id': work.id,
             'title': work.name,
             'title_en': work.title_en if work.title_en != work.name else False,
-            'has_poster': kind == 'film' and bool(work.image_128),
+            'has_poster': bool(work.image_128),
+            'cover_url': work.cover_url,
             'author': work.author,
             'tmdb_url': work.tmdb_url,
             'genres': ', '.join(work.genre_ids.mapped('name')),
@@ -221,7 +223,9 @@ class RecoRatePortal(http.Controller):
         return {'work_id': work.id, 'title': work.name, 'author': work.author,
                 'score': rating.score, 'note': note, 'tmdb_url': work.tmdb_url,
                 'genres': ', '.join(work.genre_ids.mapped('name')),
-                'has_poster': work.work_type_id.code in WORK_TYPE_CODES['film'] and bool(work.image_128)}
+                'cover_url': work.cover_url,
+                'poster_word': 'Omslag' if work.work_type_id.code == 'book' else 'Affisch',
+                'has_poster': bool(work.image_128)}
 
     def _has_films(self):
         return bool(request.env['clio.media.work'].sudo().search_count(

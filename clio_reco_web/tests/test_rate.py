@@ -3,6 +3,7 @@ import re
 from odoo.tests import HttpCase, tagged
 
 PASSWORD = 'reco-rate-test-pw'
+PIXEL = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg=='
 
 
 @tagged('post_install', '-at_install', 'clio_reco_web')
@@ -194,6 +195,43 @@ class TestRecoRatePortal(HttpCase):
         text = self.url_open('/my/reco/rate?q=Klickfilm&kind=film').text
         self.assertIn('https://www.themoviedb.org/movie/7', text)
         self.assertIn('Klickgenre', text)
+
+    def test_book_cover_on_card_and_in_ratings(self):
+        self._login(self.anna)
+        text = self.url_open('/my/reco/rate?q=Klickbok ett').text
+        self.assertNotIn('/my/reco/poster/', text)
+        self.assertNotIn('openlibrary.org', text)
+        self.first.write({'image_1920': PIXEL, 'cover_isbn': '9789100000001'})
+        self.env['clio.reco.rating'].create(
+            {'user_id': self.anna.id, 'work_id': self.first.id, 'score': 4,
+             'context_id': self.env.ref('clio_reco.context_bokbetyg').id})
+        for url in ('/my/reco/rate?q=Klickbok ett', '/my/reco/ratings'):
+            text = self.url_open(url).text
+            self.assertIn(f'/my/reco/poster/{self.first.id}', text)
+            self.assertIn('Omslag: Klickbok ett', text)
+            self.assertIn('https://openlibrary.org/isbn/9789100000001', text)
+            self.assertIn('Bokomslag kommer från', text)
+        response = self.url_open(f'/my/reco/poster/{self.first.id}')
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.headers['Content-Type'].startswith('image/'))
+
+    def test_own_cover_is_shown_without_source(self):
+        self.first.image_1920 = PIXEL
+        self._login(self.anna)
+        text = self.url_open('/my/reco/rate?q=Klickbok ett').text
+        self.assertIn(f'/my/reco/poster/{self.first.id}', text)
+        self.assertNotIn('openlibrary.org', text)
+
+    def test_poster_needs_login_and_a_reco_type(self):
+        self.first.image_1920 = PIXEL
+        url = f'/my/reco/poster/{self.first.id}'
+        self.assertIn('/web/login', self.url_open(url).url)
+        other = self.env['clio.media.work.type'].search(
+            [('code', 'not in', ('book', 'film', 'series'))], limit=1)
+        self.assertTrue(other)
+        self.first.work_type_id = other
+        self._login(self.anna)
+        self.assertEqual(self.url_open(url).status_code, 404)
 
     def test_wished_book_moves_last_in_catalogue(self):
         queue = self.env['clio.reco.queue']

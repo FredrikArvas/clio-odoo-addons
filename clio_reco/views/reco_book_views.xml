@@ -7,6 +7,9 @@
         <field name="priority">40</field>
         <field name="arch" type="xml">
             <list string="Böcker">
+                <!-- invisible per rad: annars visar varje bok utan bild en uppladdningsikon -->
+                <field name="image_128" widget="image" string="Omslag" options="{'size': [0, 48]}"
+                       readonly="1" invisible="not image_128"/>
                 <field name="name"/>
                 <field name="author"/>
                 <field name="year" optional="show"/>
