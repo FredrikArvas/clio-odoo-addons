@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="reco_pick_button" name="Mediarådgivaren: välj film">
+        <form action="/my/reco/start/pick" method="post" class="d-inline">
+            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+            <input type="hidden" name="work_id" t-att-value="work_id or ''"/>
+            <input type="hidden" name="tmdb_id" t-att-value="tmdb_id or ''"/>
+            <t t-if="step == 'like'">
+                <button type="submit" name="choice" value="like" class="btn btn-sm btn-success">Den gillar jag</button>
+            </t>
+            <t t-else="">
+                <button type="submit" name="choice" value="dislike" class="btn btn-sm btn-outline-danger me-1">Sett, gillade inte</button>
+                <button type="submit" name="choice" value="unwanted" class="btn btn-sm btn-outline-secondary">Vill inte se</button>
+            </t>
+        </form>
+    </template>
+
+    <template id="portal_start" name="Mediarådgivaren: filmstart">
+        <t t-call="portal.portal_layout">
+            <div class="mx-auto py-3" style="max-width: 40rem;">
+                <t t-call="clio_reco_web.reco_nav"><t t-set="active" t-value="'filmtips'"/></t>
+                <h2 t-out="'En film du gillar mycket' if step == 'like' else 'En film du inte gillar eller inte vill se'"/>
+                <p>Tre filmer du gillar och två du inte gillar, så får du tips som passar din smak.</p>
+                <p class="small text-muted o_reco_start_count">
+                    Gillar: <t t-out="min(len(liked), wanted_likes)"/> av <t t-out="wanted_likes"/> ·
+                    Gillar inte: <t t-out="min(len(disliked), wanted_dislikes)"/> av <t t-out="wanted_dislikes"/>
+                </p>
+                <p t-if="liked" class="small mb-1">Du gillar: <t t-out="', '.join(liked[:5].mapped('name'))"/></p>
+                <p t-if="disliked" class="small">Du gillar inte: <t t-out="', '.join(disliked[:5].mapped('name'))"/></p>
+                <div t-if="error" class="alert alert-warning" role="alert" t-out="error"/>
+
+                <form action="/my/reco/start" method="get" class="input-group mb-3" role="search">
+                    <input type="hidden" name="step" t-att-value="step"/>
+                    <input type="search" name="q" class="form-control" minlength="2" maxlength="60" required="required"
+                           placeholder="Filmens titel" aria-label="Filmens titel" t-att-value="search"/>
+                    <button type="submit" class="btn btn-primary">Sök</button>
+                </form>
+
+                <t t-if="found">
+                    <p t-if="not found['local'] and not found['remote']" role="status">Inga träffar. Prova en annan stavning.</p>
+                    <ul t-else="" class="list-group mb-3">
+                        <li t-foreach="found['local']" t-as="work" class="list-group-item d-flex gap-3 o_reco_hit">
+                            <img t-if="work.image_128" t-attf-src="/my/reco/poster/#{work.id}" class="rounded" style="width: 4rem;"
+                                 loading="lazy" t-att-alt="'Affisch: ' + work.name"/>
+                            <div>
+                                <strong t-out="work.name"/> <span t-if="work.year" class="text-muted">(<t t-out="work.year"/>)</span>
+                                <div class="small text-muted" t-out="work.author"/>
+                                <t t-call="clio_reco_web.reco_pick_button">
+                                    <t t-set="work_id" t-value="work.id"/>
+                                    <t t-set="tmdb_id" t-value="False"/>
+                                </t>
+                            </div>
+                        </li>
+                        <li t-foreach="found['remote']" t-as="row" class="list-group-item d-flex gap-3 o_reco_hit">
+                            <img t-if="row['poster_path']" t-attf-src="/my/reco/tmdb-poster#{row['poster_path']}" class="rounded"
+                                 style="width: 4rem;" loading="lazy" t-att-alt="'Affisch: ' + row['title']"/>
+                            <div>
+                                <strong t-out="row['title']"/> <span t-if="row['year']" class="text-muted">(<t t-out="row['year']"/>)</span>
+                                <div>
+                                    <t t-call="clio_reco_web.reco_pick_button">
+                                        <t t-set="work_id" t-value="False"/>
+                                        <t t-set="tmdb_id" t-value="row['tmdb_id']"/>
+                                    </t>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </t>
+
+                <p><a href="/my/reco/tips">Visa tips nu</a></p>
+                <t t-call="clio_reco_web.reco_tmdb_credit"/>
+                <t t-call="clio_reco_web.reco_privacy_link"/>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_tips" name="Mediarådgivaren: filmtips">
+        <t t-call="portal.portal_layout">
+            <div class="mx-auto py-3" style="max-width: 40rem;">
+                <t t-call="clio_reco_web.reco_nav"><t t-set="active" t-value="'filmtips'"/></t>
+                <h2>Filmtips</h2>
+                <p class="small">Utifrån filmer du gillar. Svara på dem du känner till, så blir nästa tips bättre.</p>
+                <p class="small">
+                    <a href="/my/reco/start?step=like">Lägg till en film du gillar</a> ·
+                    <a href="/my/reco/start?step=dislike">Lägg till en du inte gillar</a>
+                </p>
+                <t t-call="clio_reco_web.reco_saved"/>
+                <div t-if="error" class="alert alert-warning" role="alert" t-out="error"/>
+                <div t-if="not tips" class="alert alert-info" role="status">
+                    Inga tips än. Lägg till en eller flera filmer du gillar.
+                </div>
+                <form t-else="" action="/my/reco/tips" method="post">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input type="hidden" name="shown" t-att-value="shown"/>
+                    <div t-foreach="tips" t-as="tip" class="card mb-3 o_reco_tip">
+                        <div class="card-body">
+                            <img t-if="tip['work'] and tip['work'].image_128" t-attf-src="/my/reco/poster/#{tip['work'].id}"
+                                 class="float-end ms-3 rounded" style="width: 6rem;" loading="lazy" t-att-alt="'Affisch: ' + tip['title']"/>
+                            <img t-elif="tip['poster_path']" t-attf-src="/my/reco/tmdb-poster#{tip['poster_path']}"
+                                 class="float-end ms-3 rounded" style="width: 6rem;" loading="lazy" t-att-alt="'Affisch: ' + tip['title']"/>
+                            <h5 class="card-title mb-0">
+                                <t t-out="tip['title']"/> <span t-if="tip['year']" class="text-muted small">(<t t-out="tip['year']"/>)</span>
+                            </h5>
+                            <div class="small text-muted">Eftersom du gillade <t t-out="', '.join(tip['because'][:2])"/></div>
+                            <a t-attf-href="https://www.themoviedb.org/movie/#{tip['tmdb_id']}" target="_blank"
+                               rel="noopener noreferrer" class="small">Visa på TMDB</a>
+                            <div class="mt-2">
+                                <t t-set="card_id" t-value="tip['tmdb_id']"/>
+                                <t t-set="current" t-value="False"/>
+                                <div class="small">Har du sett den?</div>
+                                <t t-call="clio_reco_web.reco_score_buttons"/>
+                                <t t-call="clio_reco_web.reco_answer_button">
+                                    <t t-set="value" t-value="'wish'"/>
+                                    <t t-set="label">Vill se</t>
+                                    <t t-set="style" t-value="'btn-outline-success'"/>
+                                </t>
+                                <t t-call="clio_reco_web.reco_answer_button">
+                                    <t t-set="value" t-value="'unwanted'"/>
+                                    <t t-set="label">Vill inte se</t>
+                                    <t t-set="style" t-value="'btn-outline-danger'"/>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Spara och visa nya tips</button>
+                </form>
+                <t t-call="clio_reco_web.reco_tmdb_credit"/>
+                <t t-call="clio_reco_web.reco_privacy_link"/>
+            </div>
+        </t>
+    </template>
+
+</odoo>

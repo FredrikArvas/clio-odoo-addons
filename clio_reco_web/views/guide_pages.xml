@@ -15,6 +15,10 @@
                 <p>Ta stegen i ordning. Du kan hoppa över ett steg och komma tillbaka senare.</p>
                 <ol class="list-group list-group-numbered mb-3 o_reco_start">
                     <li class="list-group-item">
+                        <strong>Börja med några filmer.</strong> Tre du gillar och två du inte gillar ger dina första tips.
+                        <div><a href="/my/reco/start">Filmtips</a></div>
+                    </li>
+                    <li class="list-group-item">
                         <strong>Läs in din historik.</strong> Varje sida visar hur du hämtar filen:
                             <a href="/guide/goodreads" class="btn btn-sm btn-outline-primary me-1 mt-1">Goodreads</a>
                             <a href="/guide/netflix" class="btn btn-sm btn-outline-primary me-1 mt-1">Netflix</a>

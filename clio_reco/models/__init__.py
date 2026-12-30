@@ -24,3 +24,4 @@ from . import reco_netflix
 from . import reco_tmdb
 from . import reco_cover
 from . import reco_blocked
+from . import reco_starter

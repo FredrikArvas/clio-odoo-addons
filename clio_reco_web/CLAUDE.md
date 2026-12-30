@@ -40,6 +40,18 @@ odoo -c /etc/odoo/odoo.conf --addons-path=/tmp/reco_web_ci,<ordinarie path> \
   "Alla" (hela katalogen, troligast sedd först, genrefilter). Filmflikarna visas först när katalogen har filmer.
 - Räknarna: egna betyg och vad som är kvar i den valda fliken.
 
+## Filmstart och filmtips (`/my/reco/start`, `/my/reco/tips`)
+
+- Tre filmer man gillar (sparas som betyg 5) och två man inte gillar (betyg 2, eller "vill inte se").
+- Sökningen visar katalogens filmer och träffar hos TMDB. En film utanför katalogen skapas först
+  när någon väljer eller svarar på den (`clio.reco.starter._add`, bara TMDB-id:t kommer utifrån).
+- Tipsen är TMDB:s rekommendationer för de gillade, nedviktade av de ogillades. Filmer i katalogen
+  först. Rekommendationerna sparas på verket (`tmdb_similar`) i 150 dagar.
+- Bygger inte på smakgruppen: den kräver minst fem gemensamma titlar och tre personer har
+  filmbetyg (2026-12-30).
+- Affischer utanför katalogen går via `/my/reco/tmdb-poster/`, så att webbläsaren inte anropar TMDB.
+- Bara film. Serier och böcker är inte byggda.
+
 ## Läs in historik (`/my/reco/import/<goodreads|netflix|storytel>`)
 
 - En uppladdningssida per tjänst. Vägledningen är publika webbplatssidor `/guide/<tjänst>` i
