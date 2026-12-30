@@ -24,7 +24,7 @@
                 <a class="btn btn-link" href="/my/food/privacy">Läs mer</a>
             </form>
         </div>
-        <details t-else="" class="small mb-3 o_food_consent">
+        <details t-elif="is_profile" class="small mb-3 o_food_consent" open="open">
             <summary>Du har sagt ja till att allergier och intoleranser sparas</summary>
             <form action="/my/food/consent/withdraw" method="post" class="mt-2"
                   onsubmit="return confirm('Dina allergier och intoleranser tas bort. Det går inte att ångra.');">

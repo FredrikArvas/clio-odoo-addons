@@ -118,6 +118,15 @@ class TestRecoGroups(HttpCase):
         self.assertEqual(len(partner.user_ids), 1)
         self.assertIn('redirect=/my/reco', self.sent[-1])
 
+    def test_invite_button_is_on_card_and_person_form(self):
+        partners = self.env['res.partner'].with_user(self.env.ref('base.user_admin'))
+        for xmlid in ('base.view_partner_form', 'clio_reco_web.view_clio_reco_person_form'):
+            view = self.env.ref(xmlid)
+            self.assertIn('action_reco_invite', partners.get_view(view.id, 'form')['arch'])
+        action = self.env.ref('clio_reco_web.action_reco_invite_contacts')
+        self.assertIn(self.env.ref('clio_reco_web.view_clio_reco_person_form'),
+                      action.view_ids.view_id)
+
     def test_portal_user_cannot_invite_from_the_card(self):
         with self.assertRaises(AccessError):
             self.other.partner_id.with_user(self.host).action_reco_invite()

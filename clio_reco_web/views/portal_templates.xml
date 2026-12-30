@@ -21,6 +21,27 @@
                 <t t-set="url" t-value="'/my/reco/rate'"/>
                 <t t-set="config_card" t-value="True"/>
             </t>
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/clio_reco_web/static/src/img/portal_film.svg'"/>
+                <t t-set="title">Vad ska vi se härnäst?</t>
+                <t t-set="text">Filmtips utifrån vad familjen har sett och gillat</t>
+                <t t-set="url" t-value="'/my/reco?kind=film'"/>
+                <t t-set="config_card" t-value="True"/>
+            </t>
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/clio_reco_web/static/src/img/portal_film.svg'"/>
+                <t t-set="title">Betygsätt film</t>
+                <t t-set="text">Klicka in vad du tyckte om det du har sett</t>
+                <t t-set="url" t-value="'/my/reco/rate?kind=film'"/>
+                <t t-set="config_card" t-value="True"/>
+            </t>
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/clio_reco_web/static/src/img/portal_reco.svg'"/>
+                <t t-set="title">Min profil</t>
+                <t t-set="text">Genrer och vad andra får se om dig</t>
+                <t t-set="url" t-value="'/my/reco/profile'"/>
+                <t t-set="config_card" t-value="True"/>
+            </t>
         </xpath>
     </template>
 

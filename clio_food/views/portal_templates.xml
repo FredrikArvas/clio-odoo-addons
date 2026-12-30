@@ -14,6 +14,13 @@
                 <t t-set="url" t-value="'/my/food'"/>
                 <t t-set="config_card" t-value="True"/>
             </t>
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/clio_food/static/src/img/portal_food.svg'"/>
+                <t t-set="title">Min profil</t>
+                <t t-set="text">Samtycke, delning med sällskap och borttagning</t>
+                <t t-set="url" t-value="'/my/food/profile'"/>
+                <t t-set="config_card" t-value="True"/>
+            </t>
         </xpath>
     </template>
 
@@ -35,6 +42,7 @@
                 <!-- fieldset disabled stänger av alla formulär i förhandsvisningen. -->
                 <fieldset t-att-disabled="'disabled' if preview else None" id="o_food_content">
                 <h2>Min matlista</h2>
+                <p t-if="not preview" class="small"><a href="/my/food/profile">Min profil</a></p>
                 <p class="text-muted">
                     Uppgifterna används för att veta vad vi kan servera dig. Du och de som
                     förvaltar tjänsten ser dem, och de sällskap du själv väljer att dela med.
@@ -68,7 +76,7 @@
                             inte har svarat.
                         </li>
                         <li>
-                            <strong>Dela med dina sällskap</strong> om du vill. Inget delas förrän du
+                            <strong>Dela med dina sällskap</strong> under Min profil om du vill. Inget delas förrän du
                             själv slår på det, ett sällskap i taget. Vid varje sällskap står vem som
                             då får se ditt namn och din lista, och du kan sluta dela när du vill. Du kan också skapa
                             ett eget sällskap och bjuda in andra med en länk.
@@ -139,16 +147,11 @@
                             <t t-set="names" t-value="membership.circle_id.membership_ids.filtered(lambda m: m.is_shared and not m.is_pending).partner_id.mapped('name') if not membership.is_pending else []"/>
                             <div t-if="names" class="small">Delar: <t t-out="', '.join(names)"/></div>
                             <div t-if="membership.is_pending" class="small fw-bold">Väntar på att värden godkänner dig.</div>
-                            <form t-else="" action="/my/food/circle/share" method="post" class="d-inline">
-                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                                <input type="hidden" name="membership_id" t-att-value="membership.id"/>
-                                <input type="hidden" name="share" t-att-value="'0' if membership.is_shared else '1'"/>
-                                <button type="submit"
-                                        t-attf-class="btn btn-sm #{'btn-outline-danger' if membership.is_shared else 'btn-outline-primary'} mt-1">
-                                    <t t-if="membership.is_shared">Sluta dela</t>
-                                    <t t-else="">Dela mitt namn och min matlista</t>
-                                </button>
-                            </form>
+                            <div t-else="" class="small">
+                                <t t-if="membership.is_shared">Du delar din matlista här.</t>
+                                <t t-else="">Du delar inte din matlista här.</t>
+                                <a t-if="not preview" href="/my/food/profile">Ändra i Min profil</a>
+                            </div>
                             <a t-if="not preview and membership.circle_id._can_view_lists(partner)"
                                t-attf-href="/my/food/circle/#{membership.circle_id.id}"
                                class="btn btn-sm btn-link mt-1">Vad behöver vi tänka på?</a>
@@ -203,6 +206,50 @@
                         Listan stämmer i dag
                     </button>
                 </form>
+                </fieldset>
+                <p class="small mt-4"><a href="/my/food/privacy">Så hanterar vi dina personuppgifter</a></p>
+            </div>
+        </t>
+    </template>
+    <template id="portal_food_profile" name="Matrådgivaren: min profil">
+        <t t-call="portal.portal_layout">
+            <div class="mx-auto py-3" style="max-width: 40rem;">
+                <h2>Min profil</h2>
+                <div t-if="saved" class="alert alert-success" role="status">Sparat.</div>
+
+                <h5 class="mt-4">Hälsouppgifter</h5>
+                <t t-call="clio_food.portal_food_consent"/>
+
+                <h5 class="mt-4">Delning med sällskap</h5>
+                <div t-if="not memberships" class="text-muted">Du är inte med i något sällskap än.</div>
+                <div t-foreach="memberships" t-as="membership" class="card mb-2 o_food_share">
+                    <div class="card-body py-2">
+                        <strong t-out="membership.circle_id.name"/>
+                        <div class="small text-muted">
+                            <t t-if="membership.circle_id.visibility == 'members'">
+                                Alla medlemmar ser din matlista om du delar.
+                            </t>
+                            <t t-else="">
+                                Bara värdarna
+                                (<t t-out="', '.join(membership.circle_id.host_ids.mapped('name'))"/>)
+                                ser din matlista om du delar.
+                            </t>
+                        </div>
+                        <div t-if="membership.is_pending" class="small fw-bold">Väntar på att värden godkänner dig.</div>
+                            <form t-else="" action="/my/food/circle/share" method="post" class="d-inline">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <input type="hidden" name="membership_id" t-att-value="membership.id"/>
+                                <input type="hidden" name="share" t-att-value="'0' if membership.is_shared else '1'"/>
+                                <button type="submit"
+                                        t-attf-class="btn btn-sm #{'btn-outline-danger' if membership.is_shared else 'btn-outline-primary'} mt-1">
+                                    <t t-if="membership.is_shared">Sluta dela</t>
+                                    <t t-else="">Dela mitt namn och min matlista</t>
+                                </button>
+                            </form>
+                    </div>
+                </div>
+
+                <h5 class="mt-4">Ta bort uppgifter</h5>
                 <form action="/my/food/clear" method="post"
                       onsubmit="return confirm('Ta bort alla dina matuppgifter? Det går inte att ångra.');">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
@@ -210,11 +257,13 @@
                         Ta bort alla mina matuppgifter
                     </button>
                 </form>
-                </fieldset>
-                <p class="small mt-4"><a href="/my/food/privacy">Så hanterar vi dina personuppgifter</a></p>
+
+                <p class="mt-4"><a href="/my/food">Till min matlista</a></p>
+                <p class="small"><a href="/my/food/privacy">Så hanterar vi dina personuppgifter</a></p>
             </div>
         </t>
     </template>
+
     <template id="portal_food_circle" name="Sällskapets matlistor">
         <t t-call="portal.portal_layout">
             <div class="mx-auto py-3" style="max-width: 40rem;">

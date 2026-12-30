@@ -52,6 +52,18 @@ class TestRecoRatePortal(HttpCase):
         self.assertIn('Arvas International AB', response.text)
         self.assertNotIn('href="/my/reco/rate"', response.text)
 
+    def test_empty_group_queue_opens_the_whole_catalogue(self):
+        self._login(self.bo)
+        self.env['clio.reco.reading'].search([]).unlink()
+        active = r'class="nav-link active">%s</a>'
+        self.assertRegex(self.url_open('/my/reco/rate').text, active % 'Alla')
+        self.assertRegex(self.url_open('/my/reco/rate?view=group').text, active % 'Min smakgrupp')
+
+    def test_queue_with_rows_opens_the_group_tab(self):
+        self._login(self.anna)
+        self.assertRegex(self.url_open('/my/reco/rate').text,
+                         r'class="nav-link active">Min smakgrupp</a>')
+
     def test_no_score_is_preselected(self):
         self._login(self.anna)
         text = self.url_open('/my/reco/rate').text

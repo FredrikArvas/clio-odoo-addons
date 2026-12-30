@@ -29,7 +29,9 @@ class RecoRatePortal(http.Controller):
         search = (q or '').strip()[:SEARCH_MAX_LENGTH]
         skipped = self._to_ids(skip)
         queue = request.env['clio.reco.queue']
-        is_all = view == 'all'
+        counts = queue._counts(request.env.user, kind)
+        # Utan något i smakgruppens kö vore "Min smakgrupp" en tom sida: visa hela katalogen.
+        is_all = view == 'all' or (view != 'group' and not search and not counts['group_left'])
         start, total = 0, 0
         genre_id = self._to_int(genre)
         if search:
@@ -51,7 +53,7 @@ class RecoRatePortal(http.Controller):
             'offset': start,
             'total': total,
             'page_size': PAGE_SIZE,
-            'counts': queue._counts(request.env.user, kind),
+            'counts': counts,
             'search': search,
             'skip': ','.join(map(str, skipped)),
             'cards': self._cards(work_ids, kind),
@@ -83,6 +85,8 @@ class RecoRatePortal(http.Controller):
             result['page'] = max(1, self._to_int(page))
             return request.redirect(f'/my/reco/ratings?{urlencode(result)}')
         result['kind'] = self._kind(kind)
+        if view == 'group':
+            result['view'] = 'group'
         if view == 'all':
             result['view'] = 'all'
             if self._to_int(genre):

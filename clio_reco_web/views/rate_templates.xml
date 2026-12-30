@@ -10,7 +10,10 @@
                 <a href="/my/reco/meet" t-attf-class="nav-link #{'active' if active == 'meet' else ''}">Var möts vi?</a>
             </li>
             <li class="nav-item">
-                <a href="/my/reco/rate" t-attf-class="nav-link #{'active' if active == 'rate' else ''}">Betygsätt</a>
+                <a href="/my/reco/rate" t-attf-class="nav-link #{'active' if active == 'rate' and kind != 'film' else ''}">Betygsätt böcker</a>
+            </li>
+            <li class="nav-item">
+                <a href="/my/reco/rate?kind=film" t-attf-class="nav-link #{'active' if active == 'rate' and kind == 'film' else ''}">Betygsätt film</a>
             </li>
             <li class="nav-item">
                 <a href="/my/reco/ratings" t-attf-class="nav-link #{'active' if active == 'ratings' else ''}">Mina betyg</a>
@@ -63,19 +66,10 @@
         <t t-call="portal.portal_layout">
             <div class="mx-auto py-3" style="max-width: 40rem;">
                 <t t-call="clio_reco_web.reco_nav"><t t-set="active" t-value="'rate'"/></t>
-                <h2>Betygsätt</h2>
-                <!-- Två korta rader i stället för fyra långa flikar, som bröts. -->
-                <ul t-if="has_films" class="nav nav-pills nav-fill border rounded p-1 mb-2 o_reco_kind">
-                    <li class="nav-item">
-                        <a t-attf-href="/my/reco/rate?kind=book#{'&amp;view=all' if is_all else ''}" t-attf-class="nav-link py-1 #{'active' if kind == 'book' else ''}">Böcker</a>
-                    </li>
-                    <li class="nav-item">
-                        <a t-attf-href="/my/reco/rate?kind=film#{'&amp;view=all' if is_all else ''}" t-attf-class="nav-link py-1 #{'active' if kind == 'film' else ''}">Film och serier</a>
-                    </li>
-                </ul>
+                <h2 t-out="'Betygsätt film' if kind == 'film' else 'Betygsätt böcker'"/>
                 <ul class="nav nav-tabs nav-fill mb-3 o_reco_scope">
                     <li class="nav-item">
-                        <a t-attf-href="/my/reco/rate?kind=#{kind}" t-attf-class="nav-link #{'' if is_all else 'active'}">Min smakgrupp</a>
+                        <a t-attf-href="/my/reco/rate?kind=#{kind}&amp;view=group" t-attf-class="nav-link #{'' if is_all else 'active'}">Min smakgrupp</a>
                     </li>
                     <li class="nav-item">
                         <a t-attf-href="/my/reco/rate?kind=#{kind}&amp;view=all" t-attf-class="nav-link #{'active' if is_all else ''}">Alla</a>
@@ -117,14 +111,14 @@
 
                 <form action="/my/reco/rate" method="get" class="input-group mb-3" role="search">
                     <input type="hidden" name="kind" t-att-value="kind"/>
-                    <input t-if="is_all" type="hidden" name="view" value="all"/>
+                    <input type="hidden" name="view" t-att-value="'all' if is_all else 'group'"/>
                     <input type="search" name="q" class="form-control" minlength="2" maxlength="60"
                            placeholder="Sök titel eller författare" aria-label="Sök titel eller författare"
                            t-att-value="search"/>
                     <button type="submit" class="btn btn-outline-primary">Sök</button>
                 </form>
                 <p t-if="search">
-                    <a t-attf-href="/my/reco/rate?kind=#{kind}#{'&amp;view=all' if is_all else ''}">
+                    <a t-attf-href="/my/reco/rate?kind=#{kind}#{'&amp;view=all' if is_all else '&amp;view=group'}">
                         <t t-out="'Tillbaka till listan' if is_all else 'Tillbaka till kön'"/>
                     </a>
                 </p>
@@ -138,7 +132,7 @@
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                     <input type="hidden" name="kind" t-att-value="kind"/>
                     <input type="hidden" name="q" t-att-value="search"/>
-                    <input t-if="is_all" type="hidden" name="view" value="all"/>
+                    <input type="hidden" name="view" t-att-value="'all' if is_all else 'group'"/>
                     <input t-if="is_all" type="hidden" name="offset" t-att-value="offset"/>
                     <input t-if="is_all and genre_id" type="hidden" name="genre" t-att-value="genre_id"/>
                     <input type="hidden" name="skip" t-att-value="skip"/>

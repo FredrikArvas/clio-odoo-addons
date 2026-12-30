@@ -8,7 +8,7 @@
                 <section class="sr-intro py-5">
                     <div class="container text-center">
                         <h1>Mediarådgivaren</h1>
-                        <p class="lead mx-auto sr-lead">Hjälp med vad du ska läsa härnäst, utifrån vad du och andra i din smakgrupp har gillat.</p>
+                        <p class="lead mx-auto sr-lead">Hjälp med vad du ska läsa och se härnäst, utifrån vad du och andra i din smakgrupp har gillat.</p>
                         <t t-if="website.is_public_user()">
                             <a href="/my" class="btn btn-primary btn-lg">Logga in</a>
                             <p class="small mt-3 mb-0">Du behöver en inbjudan. Tjänsten är för dig som fyllt 18.</p>
@@ -28,10 +28,26 @@
                             </div>
                             <div class="col-md-6">
                                 <div class="sr-card h-100 p-4 text-center d-flex flex-column align-items-center">
+                                    <img src="/clio_reco_web/static/src/img/portal_film.svg" alt="" width="96" height="96"/>
+                                    <h2 class="h4 mt-3">Få ett filmtips</h2>
+                                    <p>Förslag på nästa film eller serie, med en motivering till varje.</p>
+                                    <a href="/my/reco?kind=film" class="btn btn-primary btn-lg mt-auto">Till filmtipsen</a>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="sr-card h-100 p-4 text-center d-flex flex-column align-items-center">
                                     <img src="/clio_reco_web/static/src/img/portal_reco.svg" alt="" width="96" height="96"/>
-                                    <h2 class="h4 mt-3">Betygsätt</h2>
+                                    <h2 class="h4 mt-3">Betygsätt böcker</h2>
                                     <p>Klicka i vad du tyckte om böcker du läst. Ju fler betyg, desto bättre förslag.</p>
-                                    <a href="/my/reco/rate" class="btn btn-primary btn-lg mt-auto">Sätt betyg</a>
+                                    <a href="/my/reco/rate" class="btn btn-primary btn-lg mt-auto">Sätt bokbetyg</a>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="sr-card h-100 p-4 text-center d-flex flex-column align-items-center">
+                                    <img src="/clio_reco_web/static/src/img/portal_film.svg" alt="" width="96" height="96"/>
+                                    <h2 class="h4 mt-3">Betygsätt film</h2>
+                                    <p>Klicka i vad du tyckte om filmer och serier du sett.</p>
+                                    <a href="/my/reco/rate?kind=film" class="btn btn-primary btn-lg mt-auto">Sätt filmbetyg</a>
                                 </div>
                             </div>
                         </div>

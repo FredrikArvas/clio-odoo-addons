@@ -67,6 +67,8 @@ class TestFoodInvite(HttpCase):
         partners = self.env['res.partner'].with_user(self.env.ref('base.user_admin'))
         for view in (self.env.ref('clio_food.view_clio_food_person_form').id, None):
             self.assertIn('action_food_invite', partners.get_view(view, 'form')['arch'])
+        card = partners.get_view(self.env.ref('base.view_partner_form').id, 'form')['arch']
+        self.assertIn('Bjud in till Matrådgivaren', card)
 
     def test_only_system_administrators(self):
         cook = new_test_user(self.env, login='food.cook', groups='clio_food.group_clio_food_user')

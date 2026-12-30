@@ -57,6 +57,15 @@ class TestFoodConsent(HttpCase):
         with self.assertRaises(UserError):
             partner.action_food_confirm()
 
+    def test_settings_live_on_the_profile_page(self):
+        self._post('/my/food/consent', accept='1')
+        self.assertNotIn('/my/food/consent/withdraw', self.url_open('/my/food').text)
+        self.assertNotIn('/my/food/clear', self.url_open('/my/food').text)
+        profile = self.url_open('/my/food/profile').text
+        self.assertIn('/my/food/consent/withdraw', profile)
+        self.assertIn('/my/food/clear', profile)
+        self.assertIn('/my/food/profile', self._post('/my/food/consent/withdraw').url)
+
     def test_privacy_page_is_public(self):
         self.authenticate(None, None)
         self.assertIn('Arvas International AB', self.url_open('/my/food/privacy').text)

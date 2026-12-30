@@ -93,5 +93,5 @@ Sparat till senare: läget "Vad ska vi välja?", variant B, och att valet Gillar
 - `/my/reco/join/<token>`: konto skapas efter bekräftad e-post och ålderskryss, sedan
   väntar personen på värden. Det är ett undantag från `b2b`, liksom sällskapslänken i
   Matrådgivaren; gemensam kod i `clio_magic_login/controllers/link_signup.py`.
-- Administratören bjuder in från kontaktkortet (menyn Rekommendationer → Bjud in).
+- Administratören bjuder in från kontaktkortet eller från Rekommendationer → Personer (egen personlista med "Lägg upp och bjud in").
 - Grupper som skapats i backoffice saknar värd. Sätt `host_ids` för att de ska kunna bjuda in.

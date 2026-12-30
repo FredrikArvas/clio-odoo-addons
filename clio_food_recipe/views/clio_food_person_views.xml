@@ -14,6 +14,22 @@
         </field>
     </record>
 
+    <!-- Överst på kontaktkortet, på samma plats som i Mediarådgivaren. -->
+    <record id="view_partner_form_food_invite_box" model="ir.ui.view">
+        <field name="name">res.partner.form.food.invite.box</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_food_invite" type="object" class="oe_stat_button"
+                        icon="fa-envelope" groups="base.group_system" invisible="not id or is_company"
+                        confirm="Ett portalkonto skapas om det saknas, och en inloggningslänk till Matrådgivaren mejlas till adressen på kortet.">
+                    <span>Bjud in till Matrådgivaren</span>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
     <!-- Samma knapp under fliken på vanliga kontaktkortet, som öppnas till exempel
          från ett sällskap. -->
     <record id="view_partner_form_food_invite" model="ir.ui.view">

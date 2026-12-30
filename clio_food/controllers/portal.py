@@ -19,6 +19,18 @@ class FoodPortal(http.Controller):
     def food_page(self, **kw):
         return request.render('clio_food.portal_food', self._food_values(self._own_partner()))
 
+    @http.route('/my/food/profile', type='http', auth='user', website=True, methods=['GET'])
+    def food_profile(self, **kw):
+        """Inställningarna: samtycket, delningen med sällskap och borttagningen."""
+        partner = self._own_partner()
+        return request.render('clio_food.portal_food_profile', {
+            'page_name': 'food',
+            'is_profile': True,
+            'consent_date': partner.food_consent_date,
+            'memberships': self._memberships(partner),
+            'saved': request.params.get('saved'),
+        })
+
     def _food_values(self, partner, ask=None, focus=None, message=None):
         Item = request.env['clio.food.item'].sudo()
         items = Item.search([])
@@ -114,7 +126,7 @@ class FoodPortal(http.Controller):
                 methods=['POST'])
     def food_consent_withdraw(self, **post):
         self._own_partner()._food_withdraw_consent()
-        return request.redirect('/my/food?saved=withdrawn')
+        return request.redirect('/my/food/profile?saved=withdrawn')
 
     @http.route('/my/food/privacy', type='http', auth='public', website=True, methods=['GET'])
     def food_privacy(self, **kw):
@@ -123,7 +135,7 @@ class FoodPortal(http.Controller):
     @http.route('/my/food/clear', type='http', auth='user', website=True, methods=['POST'])
     def food_clear(self, **post):
         self._own_partner().action_food_clear()
-        return request.redirect('/my/food?saved=cleared')
+        return request.redirect('/my/food/profile?saved=cleared')
 
     @http.route('/my/food/circle/share', type='http', auth='user', website=True, methods=['POST'])
     def food_share(self, membership_id=None, share=None, **post):
@@ -134,7 +146,7 @@ class FoodPortal(http.Controller):
         is_shared = share == '1'
         membership.write({'is_shared': is_shared} if is_shared
                          else {'is_shared': False, 'shared_date': False})
-        return request.redirect('/my/food?saved=sharing')
+        return request.redirect('/my/food/profile?saved=sharing')
 
     @http.route('/my/food/circle/<int:circle_id>', type='http', auth='user', website=True,
                 methods=['GET'])

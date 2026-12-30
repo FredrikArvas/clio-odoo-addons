@@ -6,7 +6,8 @@ class TestWebsite(HttpCase):
 
     def test_public_homepage(self):
         page = self.url_open('/').text
-        for url in ['/my/reco', '/my/reco/rate', '/my/reco/privacy']:
+        for url in ['/my/reco', '/my/reco?kind=film', '/my/reco/rate',
+                    '/my/reco/rate?kind=film', '/my/reco/privacy']:
             self.assertIn(f'href="{url}"', page)
         self.assertNotIn('555-555-5556', page)
         self.assertIn('<title>Start | Mediarådgivaren</title>', page)
