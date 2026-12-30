@@ -1,5 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <template id="confirm" name="Bekräfta inloggning">
+        <t t-call="web.login_layout">
+            <div class="text-center py-3" style="max-width: 420px; margin: 0 auto;">
+                <p class="mb-4">Du loggar in som <strong t-esc="login"/>.</p>
+                <form action="/web/magic_login/verify" method="post" role="form">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input type="hidden" name="token" t-att-value="token"/>
+                    <input type="hidden" name="redirect" t-att-value="redirect"/>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">Logga in</button>
+                    </div>
+                </form>
+            </div>
+        </t>
+    </template>
+
     <template id="login" name="Logga in">
         <t t-call="web.login_layout">
             <div style="max-width: 420px; margin: 0 auto; padding: 1rem 0;">

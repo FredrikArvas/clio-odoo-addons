@@ -41,7 +41,11 @@ class TestFoodInvite(HttpCase):
 
     def test_link_logs_in_once(self):
         link = self._link(self._invite())
-        first = self.url_open(link)
+        page = self.url_open(link)
+        csrf = re.search(r'name="csrf_token" value="([^"]+)"', page.text).group(1)
+        token = re.search(r'name="token" value="([^"]+)"', page.text).group(1)
+        first = self.url_open('/web/magic_login/verify', data={
+            'csrf_token': csrf, 'token': token, 'redirect': '/my/food'})
         self.assertIn('/my/food', first.url)
         self.opener.cookies.clear()
         second = self.url_open(link)

@@ -34,11 +34,14 @@ class MagicLoginController(AuthSignupHome):
 
         return response
 
-    @http.route('/web/magic_login/verify', type='http', auth='none', methods=['GET'], csrf=False,
-                readonly=False)
+    @http.route('/web/magic_login/verify', type='http', auth='public', methods=['GET', 'POST'],
+                website=True, sitemap=False, readonly=False)
     def magic_login_verify(self, token='', redirect='', **kw):
-        ensure_db()
+        """GET visar bara en knapp; inloggningen sker först när den trycks (POST).
 
+        E-postleverantörers länkkontroller öppnar länken före mottagaren. Öppnandet
+        får därför varken logga in någon eller förbruka länken.
+        """
         try:
             partner = request.env['res.partner'].sudo()._get_partner_from_token(token)
         except Exception:
@@ -58,6 +61,9 @@ class MagicLoginController(AuthSignupHome):
         if not user.active:
             return self._magic_login_redirect_error(_("Kontot är inaktiverat."))
 
+        if request.httprequest.method != 'POST':
+            return self._magic_login_confirm_page(user, token, redirect)
+
         partner.sudo().write({'signup_type': False})
 
         request.session['pre_login'] = user.login
@@ -73,6 +79,17 @@ class MagicLoginController(AuthSignupHome):
         if not (redirect and redirect.startswith('/') and not redirect.startswith('//')):
             redirect = '/odoo'
         return request.redirect(redirect)
+
+    def _magic_login_confirm_page(self, user, token, redirect):
+        response = request.render('clio_magic_login.confirm', {
+            'login': user.login, 'token': token, 'redirect': redirect,
+        })
+        response.headers['X-Frame-Options'] = 'SAMEORIGIN'
+        response.headers['Content-Security-Policy'] = "frame-ancestors 'self'"
+        # Token står i adressen: varken cacha sidan eller skicka adressen vidare.
+        response.headers['Cache-Control'] = 'no-store'
+        response.headers['Referrer-Policy'] = 'no-referrer'
+        return response
 
     def _magic_link_send(self, login='', redirect='', **kw):
         qcontext = self.get_auth_signup_qcontext()

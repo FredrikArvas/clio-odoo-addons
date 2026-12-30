@@ -10,6 +10,8 @@ när clio_magic_login saknar account i sina deps).
 Template-routes (/web/login GET/POST) testas ej — asset-pipeline kraschar
 i HttpCase utan --update. De verifieras live.
 """
+import re
+
 from odoo.tests.common import HttpCase, TransactionCase, new_test_user
 
 
@@ -78,6 +80,31 @@ class TestMagicLoginVerify(HttpCase):
         super().setUp()
         self.portal_user = _get_portal_user(self.env)
 
+    def _magic_token(self):
+        partner = self.portal_user.partner_id.sudo()
+        partner.write({'signup_type': 'magic'})
+        return partner, partner._generate_signup_token(expiration=0.25)
+
+    def _press_button(self, token, redirect=''):
+        page = self.url_open(f'/web/magic_login/verify?token={token}&redirect={redirect}')
+        csrf = re.search(r'name="csrf_token" value="([^"]+)"', page.text).group(1)
+        return self.url_open('/web/magic_login/verify', allow_redirects=False, data={
+            'csrf_token': csrf, 'token': token, 'redirect': redirect})
+
+    def test_opening_the_link_neither_logs_in_nor_consumes_it(self):
+        # Länkkontroller i e-posten gör HEAD och GET innan mottagaren klickar.
+        partner, token = self._magic_token()
+        url = f'/web/magic_login/verify?token={token}'
+        self.opener.head(self.base_url() + url, timeout=30)
+        self.url_open(url)
+        page = self.url_open(url)
+        self.assertEqual(page.status_code, 200)
+        self.assertIn('action="/web/magic_login/verify"', page.text)
+        self.assertEqual(self.url_open('/odoo', allow_redirects=False).status_code, 303)
+        partner.invalidate_recordset()
+        self.assertEqual(partner.signup_type, 'magic')
+        self.assertEqual(self._press_button(token, '/my').headers['Location'].split('/')[-1], 'my')
+
     def test_verify_route_registered(self):
         resp = self.url_open('/web/magic_login/verify?token=X', allow_redirects=False)
         self.assertNotEqual(resp.status_code, 404)
@@ -117,40 +144,22 @@ class TestMagicLoginVerify(HttpCase):
         self.assertIn(resp.status_code, (301, 302, 303))
         self.assertIn('magic_login_error', resp.headers.get('Location', ''))
 
-    def test_valid_token_clears_signup_type(self):
-        partner = self.portal_user.partner_id.sudo()
-        partner.write({'signup_type': 'magic'})
-        token = partner._generate_signup_token(expiration=0.25)
-
-        self.url_open(f'/web/magic_login/verify?token={token}', allow_redirects=False)
-
+    def test_button_clears_signup_type(self):
+        partner, token = self._magic_token()
+        self._press_button(token)
         partner.invalidate_recordset()
         self.assertFalse(partner.signup_type)
 
     def test_used_token_rejected_on_second_use(self):
-        partner = self.portal_user.partner_id.sudo()
-        partner.write({'signup_type': 'magic'})
-        token = partner._generate_signup_token(expiration=0.25)
-
-        # Första användningen konsumerar token
-        self.url_open(f'/web/magic_login/verify?token={token}', allow_redirects=False)
-
-        # Andra användningen ska ge error
+        _partner, token = self._magic_token()
+        self._press_button(token)
+        self.opener.cookies.clear()
         resp = self.url_open(
-            f'/web/magic_login/verify?token={token}',
-            allow_redirects=False,
-        )
-        self.assertIn(resp.status_code, (301, 302, 303))
+            f'/web/magic_login/verify?token={token}', allow_redirects=False)
         self.assertIn('magic_login_error', resp.headers.get('Location', ''))
 
-    def test_verify_redirects_away_from_login_on_success(self):
-        partner = self.portal_user.partner_id.sudo()
-        partner.write({'signup_type': 'magic'})
-        token = partner._generate_signup_token(expiration=0.25)
-
-        resp = self.url_open(
-            f'/web/magic_login/verify?token={token}',
-            allow_redirects=False,
-        )
-        location = resp.headers.get('Location', '')
+    def test_button_redirects_away_from_login_on_success(self):
+        _partner, token = self._magic_token()
+        location = self._press_button(token, '/my').headers.get('Location', '')
+        self.assertTrue(location.endswith('/my'))
         self.assertNotIn('magic_login_error', location)
