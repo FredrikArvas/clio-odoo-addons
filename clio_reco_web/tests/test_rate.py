@@ -173,6 +173,25 @@ class TestRecoRatePortal(HttpCase):
         order = [ids.index(works[i].id) for i in (2, 1, 0)]
         self.assertEqual(order, sorted(order))
 
+    def test_group_choice_covers_genres_unless_chosen_separately(self):
+        genres = self.env['clio.media.genre']
+        group = genres.create({'name': 'Klickgrupp'})
+        liked, inherited = genres.create([
+            {'name': 'Klickgillad', 'parent_id': group.id},
+            {'name': 'Klickärvd', 'parent_id': group.id}])
+        film = self.env.ref('clio_media.work_type_film')
+        self.env['clio.media.work'].create([
+            {'name': f'Klickfilm {genre.name}', 'work_type_id': film.id,
+             'genre_ids': [(6, 0, genre.ids)]} for genre in (liked, inherited)])
+        self._login(self.anna)
+        self._post('/my/reco/profile', share='1', has_genres='1',
+                   **{f'genre_{group.id}': 'never', f'genre_{liked.id}': 'like'})
+        self.assertEqual(self.anna._reco_genres('never'), group | inherited)
+        self.assertEqual(self.anna._reco_genres('like'), liked)
+        self.assertIn('Klickärvd', self.url_open('/my/reco/profile').text)
+        ids = self.env['clio.reco.queue']._catalogue(self.anna, 'film', 0, 25, group.id)[1]
+        self.assertEqual(len(ids), 2)
+
     def test_save_in_all_tab_moves_to_next_page(self):
         self.env['clio.media.work'].create(
             {'name': 'Klickbok tre', 'work_type_id': self.env.ref('clio_media.work_type_book').id})

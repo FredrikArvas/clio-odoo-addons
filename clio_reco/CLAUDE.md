@@ -37,6 +37,10 @@ Gemensam för portal och backoffice. Metoderna börjar med `_` (inte nåbara via
   och två "delade" (≥ 3 betyg, störst spridning). Visa aldrig vem eller hur många.
 - Genreval per person: "Aldrig" filtreras bort ur förslag och gruppens kö, "Helst inte"
   sorteras sist (`engine_core.rank`, `avoided`). I en grupp räcker att en har valt det.
+- Genrerna bildar ett träd i två nivåer (`clio_media/models/genre_tree.py`: film och skönlitteratur
+  efter ETSI EN 300 468, fakta efter Thema). Ett val på en grupp gäller genrerna under, utom dem
+  personen valt för sig (`res.users._reco_genres`). "Gillar" påverkar inte rankningen än.
+  Nya fält ligger i `clio_media`: kör `-u clio_media` i **alla** databaser som har modulen.
 - "Inte läst" sparas i `clio.reco.skip`; läsningen behålls (annars återskapar importen den)
   med status `not_seen`. "Vill inte läsa" är samma post med `is_unwanted`: verket föreslås
   inte för personen eller grupper där hen ingår. Import gör den aldrig läst igen; betyg eller en ändring för hand gör det.

@@ -66,7 +66,7 @@ class RecoQueue(models.AbstractModel):
         rated, skipped = self._rated_and_skipped(person, kind, types)
         domain = [('work_type_id', 'in', types.ids)]
         if genre_id:
-            domain.append(('genre_ids', 'in', [genre_id]))
+            domain.append(('genre_ids', 'child_of', genre_id))
         rows = self.env['clio.media.work'].sudo().search_read(
             domain, ['tmdb_votes', 'genre_ids'], order='name, id')
         never, avoid = self.env['clio.reco.engine']._disliked_genres(person)

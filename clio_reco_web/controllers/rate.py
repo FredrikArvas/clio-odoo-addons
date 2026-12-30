@@ -120,8 +120,9 @@ class RecoRatePortal(http.Controller):
     def profile_save(self, share=None, show_twin=None, **post):
         vals = {'reco_is_opted_out': not share, 'reco_show_as_twin': bool(show_twin)}
         if post.get('has_genres'):
-            ids = [genre.id for genre, _choice in self._genre_choices()]
-            for choice in ('never', 'avoid'):
+            ids = [genre.id for group, _choice, children in self._genre_choices()
+                   for genre in [group] + [child for child, _child_choice in children]]
+            for choice in ('like', 'avoid', 'never'):
                 vals[f'reco_genre_{choice}_ids'] = [
                     (6, 0, [i for i in ids if post.get(f'genre_{i}') == choice])]
         request.env.user.sudo().write(vals)
@@ -159,12 +160,21 @@ class RecoRatePortal(http.Controller):
             request.env.user, self._kind(kind), 0, None, self._to_int(genre))[1]
 
     def _genre_choices(self):
-        """[(genre, 'never' | 'avoid' | '')] för den inloggade, i namnordning."""
+        """[(grupp, val, [(genre, val)])] för den inloggade, i namnordning.
+
+        En genre utan grupp står som egen grupp utan genrer under. Valet är
+        'like', 'avoid', 'never' eller '' (inget valt).
+        """
         queue = request.env['clio.reco.queue']
         user = request.env.user.sudo()
-        genres = (queue._genres('film') | queue._genres('book')).sorted('name')
-        return [(g, 'never' if g in user.reco_genre_never_ids else
-                 'avoid' if g in user.reco_genre_avoid_ids else '') for g in genres]
+        used = queue._genres('film') | queue._genres('book')
+        chosen = {genre.id: choice for choice in ('like', 'avoid', 'never')
+                  for genre in user[f'reco_genre_{choice}_ids']}
+        groups = (used.parent_id | used.filtered(lambda g: not g.parent_id)).sorted('name')
+        return [(group, chosen.get(group.id, ''),
+                 [(child, chosen.get(child.id, ''))
+                  for child in (used & group.child_ids).sorted('name')])
+                for group in groups]
 
     def _cards(self, work_ids, kind):
         """Titel, upphov och vad den inloggade redan har på varje verk."""

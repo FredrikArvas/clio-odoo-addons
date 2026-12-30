@@ -243,15 +243,14 @@ class RecoEngine(models.AbstractModel):
         ids = [w for w in twin_works if read_by.get(w, 0) <= allowed_readers]
         domain = [('id', 'in', ids), ('work_type_id', 'in', types.ids)]
         if genres:
-            domain.append(('genre_ids', 'in', genres.ids))
+            domain.append(('genre_ids', 'child_of', genres.ids))
         return self.env['clio.media.work'].sudo().search(domain)
 
     @api.model
     def _disliked_genres(self, persons):
         """(aldrig, helst inte) för gruppen: det räcker att en person har valt det."""
-        persons = persons.sudo()
-        never = persons.reco_genre_never_ids
-        return never, persons.reco_genre_avoid_ids - never
+        never = persons._reco_genres('never')
+        return never, persons._reco_genres('avoid') - never
 
     @api.model
     def _works_in(self, signals, persons):

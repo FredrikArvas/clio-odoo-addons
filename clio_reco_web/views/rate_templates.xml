@@ -226,6 +226,19 @@
         </p>
     </template>
 
+    <template id="reco_genre_choice">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+            <label class="mb-0" t-attf-for="genre_#{genre.id}" t-out="genre.name"/>
+            <select class="form-select form-select-sm w-auto" t-attf-name="genre_#{genre.id}"
+                    t-attf-id="genre_#{genre.id}">
+                <option value="" t-out="empty_label"/>
+                <option value="like" t-att-selected="value == 'like' or None">Gillar</option>
+                <option value="avoid" t-att-selected="value == 'avoid' or None">Helst inte</option>
+                <option value="never" t-att-selected="value == 'never' or None">Aldrig</option>
+            </select>
+        </div>
+    </template>
+
     <template id="portal_profile" name="Mediarådgivaren: min profil">
         <t t-call="portal.portal_layout">
             <div class="mx-auto py-3" style="max-width: 40rem;">
@@ -252,17 +265,28 @@
                     </div>
                     <fieldset t-if="genre_choices" class="mb-3 o_reco_genres">
                         <legend class="h5">Genrer</legend>
-                        <p class="small"><b>Aldrig</b> föreslås inte. <b>Helst inte</b> hamnar långt ner och
-                            kommer med bara när mycket talar för verket.</p>
+                        <p class="small">Ett val på en grupp gäller genrerna under, om du inte valt något
+                            annat för en enskild genre. <b>Aldrig</b> föreslås inte. <b>Helst inte</b> hamnar
+                            långt ner och kommer med bara när mycket talar för verket. <b>Gillar</b> ändrar
+                            inte förslagen än.</p>
                         <input type="hidden" name="has_genres" value="1"/>
-                        <div t-foreach="genre_choices" t-as="choice" class="d-flex justify-content-between align-items-center mb-1">
-                            <label class="mb-0" t-attf-for="genre_#{choice[0].id}" t-out="choice[0].name"/>
-                            <select class="form-select form-select-sm w-auto" t-attf-name="genre_#{choice[0].id}"
-                                    t-attf-id="genre_#{choice[0].id}">
-                                <option value="">Gärna</option>
-                                <option value="avoid" t-att-selected="choice[1] == 'avoid' or None">Helst inte</option>
-                                <option value="never" t-att-selected="choice[1] == 'never' or None">Aldrig</option>
-                            </select>
+                        <div t-foreach="genre_choices" t-as="group" class="border-bottom py-1 o_reco_group">
+                            <t t-call="clio_reco_web.reco_genre_choice">
+                                <t t-set="genre" t-value="group[0]"/>
+                                <t t-set="value" t-value="group[1]"/>
+                                <t t-set="empty_label">Inget valt</t>
+                            </t>
+                            <details t-if="group[2]" class="ms-3"
+                                     t-att-open="any(child[1] for child in group[2]) or None">
+                                <summary class="small text-muted">Genrer i gruppen</summary>
+                                <t t-foreach="group[2]" t-as="child">
+                                    <t t-call="clio_reco_web.reco_genre_choice">
+                                        <t t-set="genre" t-value="child[0]"/>
+                                        <t t-set="value" t-value="child[1]"/>
+                                        <t t-set="empty_label">Som gruppen</t>
+                                    </t>
+                                </t>
+                            </details>
                         </div>
                     </fieldset>
                     <button type="submit" class="btn btn-primary">Spara mina val</button>
