@@ -51,6 +51,31 @@ odoo -c /etc/odoo/odoo.conf --addons-path=/tmp/reco_web_ci,<ordinarie path> \
   uppgifter. Den har även variant B (en ring per person och genre), som valdes bort:
   bara tre ringar får plats och överlapp betyder två olika saker. Sparad för senare samtal.
 
+### Läge och nästa steg (2026-12-30)
+
+Driftsatt i `mediaradgivaren` och `smakradgivaren` (19.0.1.14.0). Fredrik har provat sidan och
+tycker att den ser bra ut, men att området är mer komplicerat än det verkade först. Nästa steg är
+att prova med andra personer (Richard först) för att se vad som behövs, innan mer byggs.
+
+För att en testperson ska se något: vara i samma smakgrupp, ha betygsatt titlar 4 eller 5 som har
+genre, och för att visa sina egna slå på delningen under Min profil.
+
+Frågor till testpersonerna:
+
+- Vad tror du att bilden visar? Går överlappen att förstå utan förklaring?
+- Ser du snabbt vad ni båda gillar? Hittade du något den andra gillar som du inte visste om?
+- Går mönstren att skilja åt på mobilen?
+- Vad ville du göra härnäst, men kunde inte?
+
+Kända begränsningar:
+
+- Högst tre genreringar åt gången, och bara två personer.
+- Titlar utan genre syns inte (sidan anger antalet). Ungefär var femte bok hade genre 2026-12-30.
+- Filmgenrer finns i `mediaradgivaren`, inte i `smakradgivaren`.
+- Läsning eller tittning utan betyg räknas inte.
+
+Sparat till senare: läget "Vad ska vi välja?", variant B, och att valet Gillar ska påverka förslagen.
+
 ## Film och serier
 
 - `/my/reco?kind=film` ger förslag; genrevalet visas bara för böcker (film saknar genrer).
