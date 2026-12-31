@@ -224,3 +224,4 @@ class TestFederationPublication(HttpCase):
         self.assertIn('med ett undantag som du själv väljer', text)
         self.assertNotIn('för deras egna ändamål.', text)
         self.assertIn('Betyg från andra Rådgivare', text)
+        self.assertIn('bygger på ditt samtycke', text)
