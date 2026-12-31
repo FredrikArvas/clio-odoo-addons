@@ -40,6 +40,14 @@ odoo -c /etc/odoo/odoo.conf --addons-path=/tmp/reco_web_ci,<ordinarie path> \
   "Alla" (hela katalogen, troligast sedd först, genrefilter). Filmflikarna visas först när katalogen har filmer.
 - Räknarna: egna betyg och vad som är kvar i den valda fliken.
 
+## Text och köplänk på böcker (2026-12-31)
+
+- Förslag, Betygsätt böcker och Mina betyg visar verkets `description` (hopfälld, utan HTML) och
+  `shop_url` märkt "Reklamlänk" (`reco_book_extra`, `clio.media.work._book_extra`).
+- Länken skrivs för hand på verket tills en produktfeed finns. Tradedoubler har inte godkänt
+  webbplatsen (ägandet ska styrkas); hämtning från deras feed är inte byggd.
+- Kontrollera programvillkoren innan text eller bild från en bokhandel sparas.
+
 ## Filmstart och filmtips (`/my/reco/start`, `/my/reco/tips`)
 
 - Tre filmer man gillar (sparas som betyg 5) och två man inte gillar (betyg 2, eller "vill inte se").

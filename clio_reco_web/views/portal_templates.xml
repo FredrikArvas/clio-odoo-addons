@@ -131,6 +131,7 @@
                             <a t-if="rec['tmdb_url']" t-att-href="rec['tmdb_url']" target="_blank"
                                rel="noopener noreferrer" class="small">Visa på TMDB</a>
                             <p class="card-text" t-out="rec['motivation']"/>
+                            <t t-call="clio_reco_web.reco_book_extra"><t t-set="book" t-value="rec"/></t>
                             <p t-if="rec['twin_names']" class="small fw-bold mb-2">
                                 Gillad av <t t-out="', '.join(rec['twin_names'])"/>
                             </p>

@@ -101,6 +101,15 @@ class TestRecoPortal(HttpCase):
         self.assertIn(f'/my/reco/poster/{self.tip.id}', text)
         self.assertIn('Bokomslag kommer från', text)
 
+    def test_suggestion_shows_text_and_shop_link(self):
+        self.tip.write({'description': '<p>Tipsad text.</p>',
+                        'shop_url': 'https://bokhandel.example/tips'})
+        self._login(self.anna)
+        text = self._run(kind='book', person=str(self.anna.id))
+        self.assertIn('Tipsad text.', text)
+        self.assertIn('href="https://bokhandel.example/tips"', text)
+        self.assertIn('Köp hos', text)
+
     def test_anonymous_is_sent_to_login(self):
         response = self.url_open('/my/reco', allow_redirects=False)
         self.assertIn(response.status_code, (302, 303))

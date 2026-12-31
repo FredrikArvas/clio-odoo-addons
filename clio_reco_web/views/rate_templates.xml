@@ -40,6 +40,20 @@
         <p class="small mt-4"><a href="/my/reco/privacy">Så hanterar vi dina personuppgifter</a></p>
     </template>
 
+    <!-- Anroparen sätter book till en rad med blurb, shop_url och shop_name. -->
+    <template id="reco_book_extra" name="Mediarådgivaren: text och köplänk">
+        <details t-if="book['blurb']" class="small o_reco_blurb">
+            <summary>Om boken</summary>
+            <p class="mb-1" style="white-space: pre-line;" t-out="book['blurb']"/>
+        </details>
+        <div t-if="book['shop_url']" class="small o_reco_shop">
+            <span class="badge text-bg-light border me-1">Reklamlänk</span>
+            <a t-att-href="book['shop_url']" target="_blank" rel="sponsored noopener noreferrer">
+                Köp hos <t t-out="book['shop_name']"/>
+            </a>
+        </div>
+    </template>
+
     <template id="reco_saved" name="Mediarådgivaren: kvitto">
         <div t-if="saved_count" class="alert alert-success" role="status">
             <t t-if="saved_count == 1">Ett svar sparades.</t>
@@ -160,6 +174,7 @@
                             <div t-if="card['genres']" class="small text-muted o_reco_genre_names" t-out="card['genres']"/>
                             <a t-if="card['tmdb_url']" t-att-href="card['tmdb_url']" target="_blank"
                                rel="noopener noreferrer" class="small">Visa på TMDB</a>
+                            <t t-call="clio_reco_web.reco_book_extra"><t t-set="book" t-value="card"/></t>
                             <div t-if="card['score']" class="small fw-bold">
                                 Ditt betyg: <span class="badge text-bg-success" t-out="card['score']"/>
                             </div>
@@ -340,6 +355,7 @@
                     <div t-if="row['genres']" class="small text-muted" t-out="row['genres']"/>
                     <a t-if="row['tmdb_url']" t-att-href="row['tmdb_url']" target="_blank"
                        rel="noopener noreferrer" class="small d-block">Visa på TMDB</a>
+                    <t t-call="clio_reco_web.reco_book_extra"><t t-set="book" t-value="row"/></t>
                     <div class="small">
                         Ditt betyg: <span class="badge text-bg-success" t-out="row['score']"/>
                         <t t-if="row['note']"> (<t t-out="row['note']"/>)</t>
@@ -401,6 +417,10 @@
                     (Kungliga biblioteket), och för filmer och serier skickas titel och typ till TMDB.
                     Söker du efter en film skickas sökorden till TMDB, och för filmtips skickas TMDB:s
                     nummer för filmer du har gillat eller valt bort. Inget om vem du är följer med.</p>
+                <p><strong>Reklamlänkar:</strong> en länk märkt "Reklamlänk" går till en bokhandel, och
+                    köper du något kan vi få provision. Bokhandeln och annonsnätverket får inget från
+                    oss förrän du klickar. Då ser de vilken bok länken gäller och att du kommer härifrån,
+                    och de kan sätta egna kakor.</p>
                 <p><strong>Visningar:</strong> webbplatsen noterar när Kom igång och guidesidorna öppnas. Är du
                     inloggad kopplas visningen till dig, så att vi ser vilka guider som används.</p>
                 <p><strong>Teknik:</strong> tjänsten körs på vår egen server och nås via Cloudflare.

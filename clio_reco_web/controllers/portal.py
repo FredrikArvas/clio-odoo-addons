@@ -122,6 +122,7 @@ class RecoPortal(http.Controller):
             rec['tmdb_url'] = work.tmdb_url
             rec['has_poster'] = bool(work.image_128)
             rec['cover_url'] = work.cover_url
+            rec.update(work._book_extra())
         texts, _source = advisor._motivations(recs, person_count)
         for rec in recs:
             rec['motivation'] = texts.get(rec['work_id']) or motivation.template_text(rec)

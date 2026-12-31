@@ -32,6 +32,8 @@
                 <field name="tmdb_url" widget="url" text="Visa på TMDB" invisible="not tmdb_url"/>
                 <field name="cover_state" readonly="1" invisible="not cover_state"/>
                 <field name="cover_url" widget="url" text="Visa på Open Library" invisible="not cover_url"/>
+                <field name="shop_url" widget="url"/>
+                <field name="shop_name" invisible="not shop_url"/>
             </xpath>
             <xpath expr="//notebook" position="inside">
                 <page string="Betyg" name="ratings">

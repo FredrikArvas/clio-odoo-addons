@@ -1,5 +1,6 @@
 import re
 
+from odoo.exceptions import ValidationError
 from odoo.tests import HttpCase, tagged
 
 PASSWORD = 'reco-rate-test-pw'
@@ -63,6 +64,32 @@ class TestRecoRatePortal(HttpCase):
         self._login(self.anna)
         self.assertRegex(self.url_open('/my/reco/rate').text,
                          r'class="nav-link active">Min smakgrupp</a>')
+
+    def test_book_text_and_shop_link_are_shown(self):
+        self.first.write({
+            'description': '<p>Om en lång resa.</p><img src="https://spion.example/p.gif"/>',
+            'shop_url': 'https://bokhandel.example/bok-ett', 'shop_name': 'Provhandeln'})
+        self._login(self.anna)
+        for url in ('/my/reco/rate', '/my/reco/ratings'):
+            if url.endswith('ratings'):
+                self._post('/my/reco/rate/save', shown=str(self.first.id), kind='book',
+                           **{f'answer_{self.first.id}': '4'})
+            text = self.url_open(url).text
+            self.assertIn('Om en lång resa.', text)
+            self.assertIn('href="https://bokhandel.example/bok-ett"', text)
+            self.assertIn('rel="sponsored noopener noreferrer"', text)
+            self.assertIn('Reklamlänk', text)
+            self.assertNotIn('spion.example/p.gif"', text)
+
+    def test_book_without_link_has_no_ad_mark(self):
+        self._login(self.anna)
+        text = self.url_open('/my/reco/rate').text
+        self.assertNotIn('o_reco_shop', text)
+        self.assertNotIn('o_reco_blurb', text)
+
+    def test_shop_link_must_be_https(self):
+        with self.assertRaises(ValidationError):
+            self.first.shop_url = 'javascript:alert(1)'
 
     def test_no_score_is_preselected(self):
         self._login(self.anna)

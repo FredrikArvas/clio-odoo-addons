@@ -194,6 +194,7 @@ class RecoRatePortal(http.Controller):
         for reading in request.env['clio.reco.reading'].search(own):
             statuses.setdefault(reading.work_id.id, set()).add(reading.status)
         return [{
+            **work._book_extra(),
             'id': work.id,
             'title': work.name,
             'title_en': work.title_en if work.title_en != work.name else False,
@@ -235,7 +236,8 @@ class RecoRatePortal(http.Controller):
             note = 'importerat'
         elif filled_by and filled_by.id != request.env.uid:
             note = f'ifyllt av {filled_by.name}'
-        return {'work_id': work.id, 'title': work.name, 'author': work.author,
+        return {**work._book_extra(),
+                'work_id': work.id, 'title': work.name, 'author': work.author,
                 'score': rating.score, 'note': note, 'tmdb_url': work.tmdb_url,
                 'genres': ', '.join(work.genre_ids.mapped('name')),
                 'cover_url': work.cover_url,
