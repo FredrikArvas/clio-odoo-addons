@@ -5,10 +5,15 @@
         <field name="name">clio.food.recipe.list</field>
         <field name="model">clio.food.recipe</field>
         <field name="arch" type="xml">
-            <list decoration-warning="not is_confirmed">
+            <list decoration-warning="not is_confirmed" multi_edit="1">
                 <field name="name"/>
                 <field name="dish_type" optional="show"/>
                 <field name="source" optional="show"/>
+                <field name="added_by_id" optional="show"/>
+                <field name="rights_basis" optional="show"/>
+                <field name="attested_by_id" optional="show"/>
+                <field name="author_id" optional="show"/>
+                <field name="consent_state" optional="show"/>
                 <field name="like_count"/>
                 <field name="is_confirmed"/>
             </list>
@@ -53,10 +58,39 @@
                             <field name="active" widget="boolean_toggle"/>
                         </group>
                     </group>
+                    <div class="alert alert-danger" role="alert" invisible="consent_state != 'declined'">
+                        Upphovspersonen har sagt nej. Receptet visas inte i portalen och föreslås inte.
+                    </div>
+                    <group string="Upphovsrätt">
+                        <group>
+                            <field name="rights_basis"/>
+                            <button name="action_attest_rights" type="object" string="Intyga"
+                                    class="btn-secondary" colspan="2"
+                                    invisible="attested_by_id or rights_basis != 'own'"
+                                    confirm="Du intygar att receptet och bilderna är dina egna och får visas i tjänsten. Ditt namn och tidpunkten sparas."/>
+                            <field name="author_id" invisible="rights_basis != 'other'"/>
+                            <field name="consent_state" invisible="not consent_state"/>
+                            <field name="consent_date" invisible="not consent_state"/>
+                            <field name="consent_email" invisible="not consent_state"/>
+                        </group>
+                        <group>
+                            <field name="added_by_id"/>
+                            <field name="image_added_by_id" invisible="not image_added_by_id"/>
+                            <field name="attested_by_id" invisible="not attested_by_id"/>
+                            <field name="attested_date" invisible="not attested_by_id"/>
+                            <field name="attested_text" invisible="not attested_by_id"/>
+                        </group>
+                    </group>
                     <notebook>
                         <page string="Ingredienser">
                             <field name="ingredient_text" nolabel="1"
-                                   placeholder="Klistra in ingredienslistan, en per rad"/>
+                                   placeholder="Klistra in ingredienslistan, en per rad. # eller // först på raden = räknas inte."/>
+                            <div class="text-muted small mb-3">
+                                En ingrediens per rad. Börja en rad med # eller // för rubriker och
+                                förklaringar som inte är ingredienser, till exempel
+                                <code># Till såsen</code>. Sådana rader räknas inte och visas inte i
+                                portalen. Tecknet måste stå först på raden.
+                            </div>
                             <field name="line_ids">
                                 <list editable="bottom"
                                       decoration-warning="not item_ids and not is_harmless">
@@ -147,12 +181,24 @@
             <search>
                 <field name="name"/>
                 <field name="ingredient_text" string="Ingrediens"/>
+                <field name="added_by_id"/>
+                <filter name="unattested" string="Utan intyg"
+                        domain="[('attested_by_id', '=', False)]"/>
                 <filter name="unconfirmed" string="Inte kontrollerade"
                         domain="[('is_confirmed', '=', False)]"/>
                 <filter name="archived" string="Arkiverade" domain="[('active', '=', False)]"/>
                 <filter name="group_dish_type" string="Rättyp" context="{'group_by': 'dish_type'}"/>
             </search>
         </field>
+    </record>
+
+    <record id="action_attest_recipe_rights" model="ir.actions.server">
+        <field name="name">Intyga upphovsrätten</field>
+        <field name="model_id" ref="model_clio_food_recipe"/>
+        <field name="binding_model_id" ref="model_clio_food_recipe"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">records.action_attest_rights()</field>
     </record>
 
     <record id="action_clio_food_recipe" model="ir.actions.act_window">

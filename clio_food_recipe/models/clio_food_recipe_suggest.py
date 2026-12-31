@@ -68,7 +68,7 @@ class ClioFoodRecipe(models.Model):
     @api.model
     def _suggest_for(self, partner, skip_ids=()):
         """Nästa recept att fråga om. Det personen inte får äta frågas det inte om."""
-        recipes = self.search([])
+        recipes = self.search(self._shown_domain())
         verdicts = self.env['clio.food.recipe.choose']._verdicts(partner, recipes)
         parents = self.env['clio.food.item']._parent_map()
         rules = {p.item_id.id: p.level for p in partner.food_preference_ids}

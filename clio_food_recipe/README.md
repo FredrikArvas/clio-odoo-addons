@@ -16,11 +16,33 @@ kan svara på frågan **vad kan jag laga till de här gästerna?** (Odoo 19)
 ### Lägga in ett recept
 
 1. **Mat → Recept → Ny.**
-2. Klistra in ingredienslistan, en ingrediens per rad.
+2. Klistra in ingredienslistan, en ingrediens per rad. En rad som börjar med `#`
+   eller `//` (rubrik eller förklaring) räknas inte och visas inte i portalen.
 3. Tryck **Läs in ingredienser**.
 4. Gå igenom raderna. En rad utan träff får ett födoämne eller markeras
    **Inget att spåra**. Ta bort felaktiga träffar och lägg till dem som saknas.
 5. Tryck **Ingredienserna stämmer**.
+
+### Upphovsrätt
+
+På varje recept sparas vem som lagt upp det och bilden. Är receptet **ditt eget**
+väljer du det och trycker **Intyga**. Byts grunden eller en bild måste det
+intygas på nytt. Flera recept: markera dem i listan, ändra fältet och välj
+**Åtgärder → Intyga upphovsrätten**.
+
+**Någon annans** recept kan uppladdaren inte intyga. Upphovspersonen godkänner det
+själv:
+
+1. Välj **Någon annans** och en **upphovsperson** (namn och e-post) på receptet.
+2. Öppna personen under **Mat → Upphovspersoner** och tryck **Skicka länk**.
+3. Personen ser sina recept och svarar ja eller nej, utan konto. Svaret kan ändras
+   via samma länk. Vid nej får uppladdaren ett meddelande.
+
+Efter ett **nej** visas receptet inte i portalen och föreslås inte. Det finns kvar
+i backoffice. Recept utan svar visas tills vidare.
+
+Byts adressen stängs länken och godkännandena tas bort, men ett nej står kvar.
+Byts bilden tas godkännandet bort.
 
 ### Läsa av ett receptkort
 

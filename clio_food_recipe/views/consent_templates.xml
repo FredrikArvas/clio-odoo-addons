@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="mail_author_consent" name="Recept: mejl till upphovspersonen">
+        <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px;">
+            <p>Hej <t t-out="author.name"/>,</p>
+            <p><t t-out="sender"/> har lagt in recept av dig hos <t t-out="company"/> och vill
+               fråga om de får visas där.</p>
+            <p><a t-att-href="url">Se recepten och svara</a></p>
+            <p style="color: #888; font-size: 13px;">
+                Länken är personlig, skicka den inte vidare. Du behöver inget konto och kan
+                ändra ditt svar senare. Vet du inte vad det gäller kan du bortse från mejlet.
+            </p>
+        </div>
+    </template>
+
+    <template id="portal_consent" name="Godkänn dina recept">
+        <t t-call="portal.portal_layout">
+            <t t-set="no_breadcrumbs" t-value="True"/>
+            <div class="mx-auto py-3" style="max-width: 40rem;">
+                <h2>Dina recept</h2>
+                <p>Hej <t t-out="author.name"/>. Får de här recepten visas i tjänsten?
+                   Svara på dem du vill, och kom tillbaka via länken om du ändrar dig.
+                   Säger du nej döljs receptet.</p>
+                <p class="small text-muted">Att godkänna betyder: <t t-out="consent_text"/></p>
+                <div t-if="saved" class="alert alert-success" role="status">Ditt svar är sparat.</div>
+                <div t-if="not recipes" class="alert alert-info">Det finns inga recept att svara på.</div>
+                <form t-else="" t-attf-action="/recipe-consent/#{token}" method="post">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div t-foreach="recipes" t-as="recipe" class="card mb-3 o_food_consent">
+                        <div class="card-body">
+                            <h5 t-out="recipe.name"/>
+                            <img t-if="recipe.image_1024" t-attf-src="/recipe-consent/#{token}/image/#{recipe.id}"
+                                 t-att-alt="recipe.name" class="img-fluid rounded mb-2"/>
+                            <details class="mb-2">
+                                <summary>Visa receptet</summary>
+                                <ul>
+                                    <li t-foreach="lines(recipe.ingredient_text)" t-as="line" t-out="line"/>
+                                </ul>
+                                <p t-if="recipe.instructions" style="white-space: pre-line;"
+                                   t-out="recipe.instructions"/>
+                            </details>
+                            <div t-if="recipe.consent_state" class="small mb-1">
+                                Ditt svar nu:
+                                <strong t-out="'Godkänt' if recipe.consent_state == 'approved' else 'Nej'"/>
+                            </div>
+                            <t t-foreach="[('yes', 'Ja, visa'), ('no', 'Nej')]" t-as="choice">
+                                <input type="radio" class="btn-check" t-attf-name="answer_#{recipe.id}"
+                                       t-attf-id="answer_#{recipe.id}_#{choice[0]}" t-att-value="choice[0]"/>
+                                <label class="btn btn-sm btn-outline-primary me-1"
+                                       t-attf-for="answer_#{recipe.id}_#{choice[0]}" t-out="choice[1]"/>
+                            </t>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Spara mina svar</button>
+                </form>
+            </div>
+        </t>
+    </template>
+
+</odoo>

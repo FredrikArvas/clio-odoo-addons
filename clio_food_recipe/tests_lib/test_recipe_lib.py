@@ -14,7 +14,8 @@ sys.path.insert(0, str(ROOT / 'clio_food' / 'lib'))
 from card_reader import (  # noqa: E402
     CardError, build_headers, build_request, parse_response, usable_models)
 from evaluate import evaluate, expand  # noqa: E402
-from ingredients import build_vocabulary, is_harmless, match_line, split_lines  # noqa: E402
+from ingredients import (  # noqa: E402
+    build_vocabulary, commented_lines, is_harmless, match_line, split_lines, without_comments)
 from resolve import EXCLUDING, effective_rule  # noqa: E402
 
 ITEMS = [
@@ -29,6 +30,13 @@ VOCABULARY = build_vocabulary(ITEMS)
 def test_split_lines_drops_bullets_and_headings():
     text = '- 2 dl grädde\n\nTill såsen:\n• salt\n1) 100 g räkor\n1.5 dl mjölk'
     assert split_lines(text) == ['2 dl grädde', 'salt', '100 g räkor', '1.5 dl mjölk']
+
+
+def test_commented_lines_are_skipped():
+    text = '# Till såsen\n2 dl grädde\n  // servera varm\n- # Topping\n1 msk olja // raps'
+    assert split_lines(text) == ['2 dl grädde', '1 msk olja // raps']
+    assert without_comments(text) == ['2 dl grädde', '1 msk olja // raps']
+    assert commented_lines(text) == {'Till såsen', 'servera varm', 'Topping'}
 
 
 def test_match_words_compounds_and_stems():

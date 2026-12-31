@@ -9,6 +9,7 @@ from odoo.http import request
 
 from odoo.addons.clio_food.controllers.portal_preview import preview_partner, preview_values
 
+from ..lib.ingredients import without_comments
 from ..models.clio_food_recipe import ANSWERS, INTERESTS, LATER, RATINGS
 
 PORTAL_GROUP = 'clio_food_recipe.group_clio_food_recipe_portal'
@@ -63,7 +64,8 @@ class RecipePortal(http.Controller):
         search = (search or '').strip()[:SEARCH_MAX_LENGTH]
         domain = (['|', ('name', 'ilike', search), ('ingredient_text', 'ilike', search)]
                   if search else [])
-        recipes = request.env['clio.food.recipe'].sudo().search(domain)
+        Recipe = request.env['clio.food.recipe'].sudo()
+        recipes = Recipe.search(Recipe._shown_domain() + domain)
         return {
             'page_name': 'recipes',
             'recipes': recipes,
@@ -81,8 +83,7 @@ class RecipePortal(http.Controller):
             'recipe': recipe,
             # Länken kan komma från en hämtad webbsida: bara http(s) blir klickbar.
             'link': url if url.lower().startswith(('http://', 'https://')) else '',
-            'ingredients': [line.strip() for line in (recipe.ingredient_text or '').splitlines()
-                            if line.strip()],
+            'ingredients': without_comments(recipe.ingredient_text),
             'verdict': self._verdicts(partner, recipe)[recipe.id],
             'own_rating': self._own_answers(partner, recipe).get(recipe.id),
             'answer_groups': [('Har ätit', RATINGS), ('Har inte ätit', INTERESTS)],
@@ -120,7 +121,8 @@ class RecipePortal(http.Controller):
             'later': LATER,
             'answer_groups': [('Har ätit', RATINGS), ('Har inte ätit', INTERESTS)],
             'dish_types': dict(recipes._fields['dish_type'].selection),
-            'answered_count': len(self._own_answers(partner, recipes.search([]))),
+            'answered_count': len(self._own_answers(
+                partner, recipes.search(recipes._shown_domain()))),
         })
 
     @http.route('/my/recipes/rate/save', type='http', auth='user', website=True,
@@ -153,7 +155,8 @@ class RecipePortal(http.Controller):
         empty = request.env['clio.food.recipe'].sudo()
         if not self._has_access():
             return empty
-        return empty.browse(recipe_id).exists().filtered('active')
+        return empty.browse(recipe_id).exists().filtered_domain(
+            empty._shown_domain()).filtered('active')
 
     def _own_partner(self):
         return request.env.user.partner_id.sudo()

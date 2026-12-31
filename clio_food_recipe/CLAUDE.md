@@ -56,6 +56,14 @@ samlingen har familjekort och recept hämtade från andras webbplatser. Ingen
 modellrätt; rutterna använder `sudo()` och tar aldrig kontaktens id från anropet.
 Plan: `PLAN_clio_food_receptportal_v1.md` (Dropbox).
 
+## Upphovsrätt (2026-12-31)
+
+`models/clio_food_recipe_rights.py` (uppladdare, intyg för egna recept, svar),
+`models/clio_food_recipe_author.py` (upphovsperson och länk), `controllers/consent.py`
+(`/recipe-consent/<token>`). Andras recept godkänns bara via upphovspersonens länk.
+Ett nej döljer receptet (`_shown_domain()`; använd den i nya sökningar som visar recept).
+Recept utan svar visas tills vidare.
+
 ## Regler som inte får brytas
 
 - Ett recept utan kontrollerade ingredienser hamnar aldrig under "Inget registrerat krockar".
@@ -82,7 +90,7 @@ Odoo-tester körs i en engångsdatabas, se `../clio_food/CLAUDE.md`. Välj ledig
 
 ## Deploy
 
-Endast `smakradgivaren`: merge till `19.0`, `git pull` på servern, `pg_dump` till `/tmp`,
+Alla databaser där modulen är installerad (`matradgivaren`, `smakradgivaren`): merge till `19.0`, `git pull` på servern, `pg_dump` till `/tmp`,
 `-i clio_food_recipe` första gången (därefter `-u`), omstart av `odoo19-odoo-1`.
 
 ## ADR-001 (2026-12-25): egen modul, klistrad text i stället för val för hand
