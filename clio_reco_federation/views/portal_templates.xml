@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="portal_profile_federation" inherit_id="clio_reco_web.portal_profile">
+        <xpath expr="//t[@t-call='clio_reco_web.reco_privacy_link']" position="before">
+            <section t-if="federation_peers or federation_is_sharing" id="federation"
+                     class="border-top pt-3">
+                <h3 class="h5">Dela med andra Rådgivare</h3>
+                <div t-if="federation_result == 'saved'" class="alert alert-success" role="status">
+                    Ditt val om delning är sparat.</div>
+                <div t-if="federation_result == 'linked'" class="alert alert-success" role="status">
+                    Kontona är kopplade.</div>
+                <div t-if="federation_result == 'failed'" class="alert alert-danger" role="alert">
+                    Koden gick inte att använda. Kontrollera att den är rätt kopierad.</div>
+                <div t-if="federation_is_opted_out" class="alert alert-warning" role="status">
+                    Inget delas så länge du inte deltar i förslag. Kryssa först i rutan för dina
+                    smakgrupper högst upp och spara.</div>
+                <div t-if="federation_new_peers" class="alert alert-info" role="status">
+                    Nya mottagare har tillkommit. De får inget förrän du har sparat ditt val igen.</div>
+                <p class="small"><b>Vad som skickas:</b> dina bok- och filmbetyg, vilket verk de gäller
+                    och ett slumpat nummer för dig. Inte ditt namn, din e-post, dina kommentarer eller
+                    datum. Det är inte anonymt: den som känner igen din kombination av betyg kan förstå
+                    att det är du. Inget skickas förrän du har minst fem betyg.</p>
+                <p class="small"><b>Ångra:</b> ta bort krysset och spara. Då ber vi mottagarna att radera
+                    dina betyg, vilket sker när de nästa gång hämtar ändringar.</p>
+                <p class="small mb-1"><b>Mottagare:</b></p>
+                <ul class="small">
+                    <li t-foreach="federation_peers" t-as="peer">
+                        <t t-out="peer.name"/>, ansvarig: <t t-out="peer.operator"/>
+                    </li>
+                </ul>
+                <form action="/my/reco/federation" method="post" class="mb-3">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input t-foreach="federation_peers" t-as="peer" type="hidden" name="peer"
+                           t-att-value="peer.id"/>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" name="share"
+                               id="federation_share" value="1"
+                               t-att-checked="federation_is_sharing or None"/>
+                        <label class="form-check-label" for="federation_share">
+                            Dela mina betyg med mottagarna ovan</label>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Spara delningsvalet</button>
+                </form>
+                <details class="small mb-3">
+                    <summary>Har du konto i fler än en Rådgivare?</summary>
+                    <p class="mt-2">Koppla ihop kontona, annars kan du bli föreslagen som din egen
+                        smaktvilling.</p>
+                    <p t-if="federation_code">Din kod, att klistra in i den andra:
+                        <code class="user-select-all" t-out="federation_code"/><br/>
+                        Visa den inte för någon annan.</p>
+                    <form action="/my/reco/federation/link" method="post">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <label for="federation_link_code">Kod från den andra Rådgivaren</label>
+                        <input type="text" class="form-control mb-2" name="code"
+                               id="federation_link_code" maxlength="64" autocomplete="off"
+                               required="required"/>
+                        <button type="submit" class="btn btn-sm btn-secondary">Koppla kontona</button>
+                    </form>
+                </details>
+            </section>
+        </xpath>
+    </template>
+
+    <template id="portal_privacy_federation" inherit_id="clio_reco_web.portal_privacy">
+        <xpath expr="//p[strong[text()='Delning:']]" position="after">
+            <p><strong>Andra Rådgivare:</strong> har du själv slagit på det under Min profil skickas dina
+                bok- och filmbetyg, vilket verk de gäller och ett slumpat nummer för dig till de
+                mottagare som räknas upp där. Varje mottagare ansvarar för det den tar emot. Uppgifterna
+                är inte anonyma. Stänger du av det ber vi mottagarna att radera dem.</p>
+        </xpath>
+    </template>
+</odoo>

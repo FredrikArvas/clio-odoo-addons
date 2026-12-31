@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_reco_federation_peer_manager,reco federation peer manager,model_clio_reco_federation_peer,clio_reco.group_clio_reco_manager,1,1,1,1
+access_reco_federation_peer_system,reco federation peer system,model_clio_reco_federation_peer,base.group_system,1,1,1,1
+access_reco_federation_publication_system,reco federation publication system,model_clio_reco_federation_publication,base.group_system,1,0,0,0
+access_reco_federation_fetch_manager,reco federation fetch manager,model_clio_reco_federation_fetch,clio_reco.group_clio_reco_manager,1,0,0,0
+access_reco_federation_fetch_system,reco federation fetch system,model_clio_reco_federation_fetch,base.group_system,1,0,0,0
+access_reco_federation_key_system,reco federation key system,model_clio_reco_federation_key,base.group_system,1,1,1,1
+access_reco_federation_remote_person_system,reco federation remote person system,model_clio_reco_federation_remote_person,base.group_system,1,0,0,0
+access_reco_federation_remote_rating_system,reco federation remote rating system,model_clio_reco_federation_remote_rating,base.group_system,1,0,0,0
