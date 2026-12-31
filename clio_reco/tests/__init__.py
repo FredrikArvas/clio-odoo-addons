@@ -9,3 +9,4 @@ from . import test_reco_goodreads
 from . import test_reco_netflix
 from . import test_reco_tmdb
 from . import test_reco_cover
+from . import test_reco_shop_link

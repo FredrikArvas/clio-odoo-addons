@@ -44,8 +44,12 @@ odoo -c /etc/odoo/odoo.conf --addons-path=/tmp/reco_web_ci,<ordinarie path> \
 
 - Förslag, Betygsätt böcker och Mina betyg visar verkets `description` (hopfälld, utan HTML) och
   `shop_url` märkt "Reklamlänk" (`reco_book_extra`, `clio.media.work._book_extra`).
-- Länken skrivs för hand på verket tills en produktfeed finns. Tradedoubler har inte godkänt
-  webbplatsen (ägandet ska styrkas); hämtning från deras feed är inte byggd.
+- Länk ur ISBN: systemparametern `clio_reco.shop_link_template` (börjar med `https://`, innehåller
+  `{isbn}`) och `clio_reco.shop_link_name` (butikens namn). Utan mall skapas inga länkar. Mallen är
+  spårningslänken från Tradedoublers djuplänksgenerator, med `{isbn}` där numret ska stå.
+  En länk skriven för hand på verket går före.
+- Tradedoubler har godkänt webbplatsen "Mediagrådgivaren" (3517783). Ansökningarna till Adlibris
+  och Bokus väntade 2026-12-31. Hämtning från produktfeed är inte byggd.
 - Kontrollera programvillkoren innan text eller bild från en bokhandel sparas.
 
 ## Filmstart och filmtips (`/my/reco/start`, `/my/reco/tips`)

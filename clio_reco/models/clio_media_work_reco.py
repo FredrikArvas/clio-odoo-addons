@@ -1,6 +1,18 @@
+import logging
+
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.tools import html2plaintext
+
+from ..lib import openlibrary
+
+_logger = logging.getLogger(__name__)
+
+# Systemparametrar för köplänkar ur ISBN. Utan mall skapas inga länkar.
+LINK_TEMPLATE_PARAMETER = 'clio_reco.shop_link_template'
+LINK_NAME_PARAMETER = 'clio_reco.shop_link_name'
+ISBN_PLACEHOLDER = '{isbn}'
+SWEDISH_ISBN_PREFIX = '97891'
 
 
 class ClioMediaWorkReco(models.Model):
@@ -28,11 +40,37 @@ class ClioMediaWorkReco(models.Model):
         self.ensure_one()
         is_book = self.work_type_id.code == 'book'
         text = html2plaintext(self.description or '').strip() if is_book else ''
+        url, name = self.shop_url, self.shop_name
+        if is_book and not url:
+            url, name = self._isbn_shop_link()
         return {
             'blurb': text,
-            'shop_url': is_book and self.shop_url or False,
-            'shop_name': self.shop_name or 'bokhandeln',
+            'shop_url': is_book and url or False,
+            'shop_name': name or 'bokhandeln',
         }
+
+    def _isbn_shop_link(self):
+        """(länk, butik) ur mallen och verkets ISBN, eller (False, False)."""
+        config = self.env['ir.config_parameter'].sudo()
+        template = (config.get_param(LINK_TEMPLATE_PARAMETER) or '').strip()
+        if not template:
+            return False, False
+        if not template.startswith('https://') or ISBN_PLACEHOLDER not in template:
+            _logger.warning('%s ska börja med https:// och innehålla %s; inga köplänkar skapas.',
+                            LINK_TEMPLATE_PARAMETER, ISBN_PLACEHOLDER)
+            return False, False
+        isbn = self._shop_isbn()
+        if not isbn:
+            return False, False
+        return (template.replace(ISBN_PLACEHOLDER, isbn),
+                config.get_param(LINK_NAME_PARAMETER))
+
+    def _shop_isbn(self):
+        """ISBN-13 att länka på, svensk utgåva före andra."""
+        values = self.sudo().identifier_ids.filtered(lambda i: i.scheme == 'isbn').mapped('value')
+        numbers = [n for n in map(openlibrary.clean_isbn, values) if n and len(n) == 13]
+        numbers.sort(key=lambda n: (not n.startswith(SWEDISH_ISBN_PREFIX), n))
+        return numbers[0] if numbers else None
 
     def _compute_rating_count(self):
         rating_data = self.env['clio.reco.rating'].read_group(
