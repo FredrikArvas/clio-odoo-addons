@@ -80,3 +80,15 @@ def test_libris_author_without_years(creator, author):
 def test_libris_without_author_is_a_miss():
     assert libris.parse({'xsearch': {'list': [{'title': 'T'}]}}) is None
     assert libris.parse({'xsearch': {'list': []}}) is None
+
+
+def test_libris_hits_keep_printed_swedish_books_once():
+    book = {'title': 'T : roman', 'creator': 'Efternamn, Förnamn, 1900-1950', 'type': 'book',
+            'language': 'swe', 'isbn': '9789100000001', 'date': '2001'}
+    records = [book,
+               dict(book, isbn=['91-0-000000-2', '9789100000018'], date='2010'),
+               dict(book, title='E', type='E-book'),
+               dict(book, title='Eng', language='eng'),
+               dict(book, title='Utan', isbn=None)]
+    assert libris.parse_hits({'xsearch': {'list': records}}) == [
+        {'isbn': '9789100000018', 'title': 'T', 'author': 'Förnamn Efternamn', 'year': 2010}]

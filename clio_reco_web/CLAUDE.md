@@ -52,6 +52,14 @@ odoo -c /etc/odoo/odoo.conf --addons-path=/tmp/reco_web_ci,<ordinarie path> \
   och Bokus väntade 2026-12-31. Hämtning från produktfeed är inte byggd.
 - Kontrollera programvillkoren innan text eller bild från en bokhandel sparas.
 
+## Lägga till en bok ur Libris (2026-12-31)
+
+- Boksökningen i Betygsätt visar även tryckta svenska böcker ur Libris som saknas i katalogen.
+  Boken skapas först när någon svarar på den (`/my/reco/book/add`, bara ISBN kommer utifrån).
+- Film och bok delar mönstret i `clio.reco.catalogue` (sök, filtrera, lägg till) och
+  `_save_new` i controllern. En ny källa ärver modellen och fyller i dess metoder.
+- Utgåvor utan ISBN och e-böcker visas inte.
+
 ## Filmstart och filmtips (`/my/reco/start`, `/my/reco/tips`)
 
 - Tre filmer man gillar (sparas som betyg 5) och två man inte gillar (betyg 2, eller "vill inte se").

@@ -148,7 +148,7 @@
                 </p>
 
                 <div t-if="not cards" class="alert alert-info" role="status">
-                    <t t-if="search">Inga träffar.</t>
+                    <t t-if="search">Inga träffar i vår katalog.</t>
                     <t t-else="">Det finns inget att betygsätta just nu. Sök efter något du har
                         <t t-out="'sett' if kind == 'film' else 'läst'"/>.</t>
                 </div>
@@ -223,6 +223,38 @@
                         <t t-if="search">Spara</t>
                         <t t-else="">Spara och visa nästa</t>
                     </button>
+                </form>
+                <div t-if="remote_error" class="alert alert-warning mt-3" role="alert" t-out="remote_error"/>
+                <form t-if="remote" action="/my/reco/book/add" method="post" class="mt-4 o_reco_libris">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input type="hidden" name="shown" t-att-value="remote_shown"/>
+                    <input type="hidden" name="q" t-att-value="search"/>
+                    <h5>Inte i vår katalog än</h5>
+                    <p class="small text-muted">Träffar i Libris. Svara på en bok, så läggs den till.</p>
+                    <div t-foreach="remote" t-as="row" class="card mb-3">
+                        <div class="card-body">
+                            <h5 class="card-title mb-0">
+                                <t t-out="row['title']"/> <span t-if="row['year']" class="text-muted small">(<t t-out="row['year']"/>)</span>
+                            </h5>
+                            <div class="text-muted" t-out="row['author']"/>
+                            <div class="mt-2">
+                                <t t-set="card_id" t-value="row['isbn']"/>
+                                <t t-set="current" t-value="False"/>
+                                <t t-call="clio_reco_web.reco_score_buttons"/>
+                                <t t-call="clio_reco_web.reco_answer_button">
+                                    <t t-set="value" t-value="'wish'"/>
+                                    <t t-set="label">Vill läsa</t>
+                                    <t t-set="style" t-value="'btn-outline-success'"/>
+                                </t>
+                                <t t-call="clio_reco_web.reco_answer_button">
+                                    <t t-set="value" t-value="'unwanted'"/>
+                                    <t t-set="label">Vill inte läsa</t>
+                                    <t t-set="style" t-value="'btn-outline-danger'"/>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Lägg till det du har svarat på</button>
                 </form>
                 <nav t-if="is_all and not search and total > page_size" class="d-flex justify-content-between mt-3" aria-label="Sidor">
                     <span>
@@ -415,7 +447,7 @@
                     namn eller e-post.</p>
                 <p><strong>Uppslag:</strong> för böcker från Storytel skickas ISBN-numret till Libris
                     (Kungliga biblioteket), och för filmer och serier skickas titel och typ till TMDB.
-                    Söker du efter en film skickas sökorden till TMDB, och för filmtips skickas TMDB:s
+                    Söker du efter en bok skickas sökorden till Libris. Söker du efter en film skickas sökorden till TMDB, och för filmtips skickas TMDB:s
                     nummer för filmer du har gillat eller valt bort. Inget om vem du är följer med.</p>
                 <p><strong>Reklamlänkar:</strong> en länk märkt "Reklamlänk" går till en bokhandel, och
                     köper du något kan vi få provision. Bokhandeln och annonsnätverket får inget från

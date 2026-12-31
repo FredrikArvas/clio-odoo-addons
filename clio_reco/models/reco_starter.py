@@ -11,6 +11,7 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 from ..lib import matching, similar, tmdb
+from .reco_catalogue import LOCAL_HITS
 from .reco_tmdb import REFRESH_AFTER
 
 _logger = logging.getLogger(__name__)
@@ -22,7 +23,6 @@ DISLIKED_MAX = 2    # betyg som räknas som ogillad
 MIN_VOTES = 200     # färre röster på TMDB: för osäkert som tips
 SEEDS = 5           # så många av de senaste gillade respektive ogillade används
 TIPS = 10
-LOCAL_HITS = 8
 NO_ANSWER = 'Det går inte att nå TMDB just nu. Försök igen om en stund.'
 
 
@@ -35,11 +35,14 @@ class ClioMediaWorkSimilar(models.Model):
 
 class RecoStarter(models.AbstractModel):
     _name = 'clio.reco.starter'
+    _inherit = 'clio.reco.catalogue'
     _description = 'Filmstart och filmtips'
+    _source_name = 'TMDB'
+    _type_xmlid = 'clio_media.work_type_film'
 
     @api.model
     def _film_type(self):
-        return self.env.ref('clio_media.work_type_film')
+        return self._work_type()
 
     @api.model
     def _key(self):
@@ -70,75 +73,59 @@ class RecoStarter(models.AbstractModel):
                 | self.env['clio.reco.skip'].sudo().search(domain).work_id
                 | self.env['clio.reco.reading'].sudo().search(domain).work_id)
 
-    # ------------------------------------------------------------ sökning
+    # ------------------------------------------------------------ katalog och TMDB
 
-    @api.model
-    def _search(self, term):
-        """{'local': filmer i katalogen, 'remote': träffar hos TMDB, 'error': text}."""
-        Work = self.env['clio.media.work'].sudo()
-        film = self._film_type()
-        local = Work.search(
-            [('work_type_id', '=', film.id), '|', ('name', 'ilike', term),
+    def _is_available(self):
+        return bool(self._key())
+
+    def _local(self, term):
+        return self.env['clio.media.work'].sudo().search(
+            [('work_type_id', '=', self._work_type().id), '|', ('name', 'ilike', term),
              ('title_en', 'ilike', term)], order='tmdb_votes desc, name', limit=LOCAL_HITS)
-        found = {'local': local, 'remote': [], 'error': False}
-        key = self._key()
-        if not key or len(term) < 2:
-            return found
-        try:
-            rows = tmdb.search(term, 'film', key)
-        except (OSError, ValueError) as error:
-            _logger.warning('clio_reco: TMDB-sökning misslyckades: %s', type(error).__name__)
-            return dict(found, error=NO_ANSWER)
-        known = set(Work.search([('work_type_id', '=', film.id),
-                                 ('tmdb_id', 'in', [r['tmdb_id'] for r in rows])]).mapped('tmdb_id'))
-        blocked = self.env['clio.reco.blocked']._keys(film)
-        found['remote'] = [r for r in rows if r['tmdb_id'] not in known
-                           and matching.title_keys(r['title'])[0] not in blocked]
-        return found
 
-    # ------------------------------------------------------------ lägga till
+    def _remote(self, term):
+        return tmdb.search(term, 'film', self._key())
 
-    @api.model
-    def _add(self, tmdb_id):
-        """Filmen med detta TMDB-id, ur katalogen eller nyskapad.
+    def _unknown(self, rows):
+        known = set(self.env['clio.media.work'].sudo().search(
+            [('work_type_id', '=', self._work_type().id),
+             ('tmdb_id', 'in', [r['tmdb_id'] for r in rows])]).mapped('tmdb_id'))
+        return [r for r in rows if r['tmdb_id'] not in known]
 
-        Bara id:t kommer utifrån; allt annat hämtas från TMDB.
-        """
-        Work = self.env['clio.media.work'].sudo()
-        film = self._film_type()
-        work = Work.search([('work_type_id', '=', film.id), ('tmdb_id', '=', tmdb_id)], limit=1)
-        if work:
-            return work
+    def _find(self, tmdb_id):
+        return self.env['clio.media.work'].sudo().search(
+            [('work_type_id', '=', self._work_type().id), ('tmdb_id', '=', tmdb_id)], limit=1)
+
+    def _fetch(self, tmdb_id):
         key = self._key()
         if not key or tmdb_id <= 0:
-            raise UserError(NO_ANSWER)
+            raise UserError(self._no_answer())
         try:
-            row = tmdb.summary(tmdb_id, 'film', key)
+            return tmdb.summary(tmdb_id, 'film', key)
         except (OSError, ValueError, KeyError) as error:
             _logger.warning('clio_reco: TMDB-uppslag misslyckades: %s', type(error).__name__)
-            raise UserError(NO_ANSWER) from error
-        title_key = matching.title_keys(row['title'])[0]
-        if not title_key or title_key in self.env['clio.reco.blocked']._keys(film):
-            raise UserError('Den titeln går inte att lägga till.')
-        # Samma film kan redan finnas utan TMDB-id, t.ex. från en inläst historik.
-        same = Work.search([('work_type_id', '=', film.id), ('tmdb_id', '=', 0),
-                            ('name', '=ilike', row['title'])])
-        work = same.filtered(lambda w: not w.year or not row['year'] or w.year == row['year'])[:1]
-        if work:
-            work.tmdb_id = tmdb_id
-        else:
-            work = Work.create({'name': row['title'], 'work_type_id': film.id,
-                                'year': row['year'] or False, 'tmdb_id': tmdb_id,
-                                'tmdb_votes': row['votes']})
+            raise UserError(self._no_answer()) from error
+
+    def _find_same(self, row):
+        same = self.env['clio.media.work'].sudo().search(
+            [('work_type_id', '=', self._work_type().id), ('tmdb_id', '=', 0),
+             ('name', '=ilike', row['title'])])
+        return same.filtered(lambda w: not w.year or not row['year'] or w.year == row['year'])[:1]
+
+    def _link(self, work, tmdb_id):
+        work.tmdb_id = tmdb_id
+
+    def _new_values(self, tmdb_id, row):
+        return {'name': row['title'], 'year': row['year'] or False, 'tmdb_id': tmdb_id,
+                'tmdb_votes': row['votes']}
+
+    def _enrich(self, work):
         try:
-            work._tmdb_fetch(key)
+            work._tmdb_fetch(self._key())
         except (OSError, ValueError) as error:
             # Filmen finns; resten hämtar den schemalagda körningen.
             _logger.warning('clio_reco: detaljer för verk %s dröjer: %s',
                             work.id, type(error).__name__)
-        if not work.exists():
-            raise UserError('Den titeln går inte att lägga till.')
-        return work
 
     # ------------------------------------------------------------ tips
 

@@ -16,6 +16,7 @@ DEFAULT_KIND = 'book'
 SKIP_MAX = 500
 PAGE_SIZE = 25
 SEARCH_MAX_LENGTH = 60
+MAX_NEW = 10
 SCORES = (1, 2, 3, 4, 5)
 POSTER_CODES = {code for codes in WORK_TYPE_CODES.values() for code in codes}
 
@@ -34,8 +35,11 @@ class RecoRatePortal(http.Controller):
         is_all = view == 'all' or (view != 'group' and not search and not counts['group_left'])
         start, total = 0, 0
         genre_id = self._to_int(genre)
+        found = {'remote': [], 'error': False}
         if search:
             work_ids = queue._search_works(search, kind)
+            if kind == 'book':
+                found = request.env['clio.reco.book.search']._search(search)
         elif is_all:
             start = max(0, self._to_int(offset))
             total, work_ids = queue._catalogue(
@@ -57,6 +61,9 @@ class RecoRatePortal(http.Controller):
             'search': search,
             'skip': ','.join(map(str, skipped)),
             'cards': self._cards(work_ids, kind),
+            'remote': found['remote'],
+            'remote_error': found['error'],
+            'remote_shown': ','.join(row['isbn'] for row in found['remote']),
             'shown': ','.join(map(str, work_ids)),
             'scores': SCORES,
             'saved_count': self._to_int(saved),
@@ -99,6 +106,15 @@ class RecoRatePortal(http.Controller):
             result['offset'] = ids.index(following[0]) if following and following[0] in ids else 0
         else:
             result['skip'] = ','.join(map(str, (self._to_ids(skip) + unanswered)[-SKIP_MAX:]))
+        return request.redirect(f'/my/reco/rate?{urlencode(result)}')
+
+    @http.route('/my/reco/book/add', type='http', auth='user', website=True, methods=['POST'])
+    def book_add(self, shown='', q='', **post):
+        """Svar på träffar ur Libris: boken läggs till först när någon svarar på den."""
+        keys = [key for key in shown.split(',') if key][:MAX_NEW]
+        books = request.env['clio.reco.book.search']
+        saved, failed, _passed = self._save_new(keys, post, books._add)
+        result = {'kind': 'book', 'q': q[:SEARCH_MAX_LENGTH], 'saved': saved, 'failed': failed}
         return request.redirect(f'/my/reco/rate?{urlencode(result)}')
 
     @http.route('/my/reco/profile', type='http', auth='user', website=True, methods=['GET'])
@@ -146,6 +162,26 @@ class RecoRatePortal(http.Controller):
         return request.env['ir.binary']._get_image_stream_from(work, 'image_512').get_response()
 
     # ------------------------------------------------------------ hjälpare
+
+    def _save_new(self, keys, post, add):
+        """Spara svar på verk som kanske inte finns än. add(nyckel) ger verket.
+
+        Returnerar (sparade, misslyckade, obesvarade nycklar).
+        """
+        saved, failed, passed = 0, 0, []
+        for key in keys:
+            answer = self._to_answer(post.get(f'answer_{key}'))
+            if answer is None:
+                passed.append(key)
+                continue
+            try:
+                with request.env.cr.savepoint():
+                    request.env['clio.reco.queue']._answer(
+                        request.env.user, add(key).sudo(False), answer)
+                saved += 1
+            except UserError:
+                failed += 1
+        return saved, failed, passed
 
     def _save(self, work_id, answer):
         work = request.env['clio.media.work'].sudo().browse(work_id).exists()

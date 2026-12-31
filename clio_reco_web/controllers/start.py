@@ -84,20 +84,9 @@ class RecoStartPortal(http.Controller):
 
     @http.route('/my/reco/tips', type='http', auth='user', website=True, methods=['POST'])
     def tips_save(self, shown='', skip='', **post):
-        saved, failed, passed = 0, 0, []
-        for tmdb_id in RecoRatePortal._to_ids(shown)[:MAX_ANSWERS]:
-            answer = RecoRatePortal._to_answer(post.get(f'answer_{tmdb_id}'))
-            if answer is None:
-                passed.append(tmdb_id)
-                continue
-            try:
-                with request.env.cr.savepoint():
-                    work = self._work('', str(tmdb_id))
-                    request.env['clio.reco.queue']._answer(
-                        request.env.user, work.sudo(False), answer)
-                saved += 1
-            except UserError:
-                failed += 1
+        saved, failed, passed = self._rate_portal()._save_new(
+            RecoRatePortal._to_ids(shown)[:MAX_ANSWERS], post,
+            lambda tmdb_id: self._work('', str(tmdb_id)))
         # Obesvarade sparas inte: de står bara åt sidan så länge besöket varar (i adressen).
         skipped = (RecoRatePortal._to_ids(skip) + passed)[-SKIP_MAX:]
         result = {'saved': saved, 'failed': failed, 'skip': ','.join(map(str, skipped))}
@@ -118,6 +107,10 @@ class RecoStartPortal(http.Controller):
             ('X-Content-Type-Options', 'nosniff')])
 
     # ------------------------------------------------------------ hjälpare
+
+    @staticmethod
+    def _rate_portal():
+        return RecoRatePortal()
 
     def _work(self, work_id, tmdb_id):
         """Filmen som valdes: ett verk i katalogen eller ett TMDB-id att lägga till."""
