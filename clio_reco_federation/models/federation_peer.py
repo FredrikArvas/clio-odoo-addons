@@ -46,6 +46,11 @@ class ClioRecoFederationPeer(models.Model):
     last_contact = fields.Datetime(string='Senaste kontakt', copy=False, readonly=True)
     last_fetch_error = fields.Char(string='Senaste fel', copy=False, readonly=True)
 
+    # Avslut: en arkiverad part får fortsätta hämta tills den har fått alla raderingar.
+    deletions_fetched_date = fields.Datetime(
+        string='Raderingarna hämtade', copy=False, readonly=True,
+        help='När den arkiverade parten hade hämtat alla raderingar av det vi skickat.')
+
     @api.constrains('url')
     def _check_url(self):
         for peer in self.sudo():
@@ -62,7 +67,31 @@ class ClioRecoFederationPeer(models.Model):
             forget = self.sudo().filtered(lambda peer: peer.url != values['url']).sudo(False)
         result = super().write(values)
         forget._forget_remote()
+        if 'active' in values:
+            if values['active']:
+                super(ClioRecoFederationPeer, self.sudo()).write({'deletions_fetched_date': False})
+            else:
+                self._end_sharing()
         return result
+
+    def _end_sharing(self):
+        """Ja:et till en avslutad part upphör, och raderingarna görs klara direkt."""
+        users = self.env['res.users'].sudo().with_context(active_test=False)
+        users.search([('reco_federation_peer_ids', 'in', self.ids)]).write(
+            {'reco_federation_peer_ids': [(3, peer_id) for peer_id in self.ids]})
+        users._reco_federation_publish_soon()
+
+    def _note_fetch(self, since):
+        """`since` är det parten redan har sparat: har en avslutad part fått allt?"""
+        self.ensure_one()
+        peer = self.sudo()
+        if peer.active or peer.deletions_fetched_date or since < peer.publish_sequence:
+            return
+        has_rows_left = self.env['clio.reco.federation.publication'].sudo().search_count(
+            [('peer_id', '=', peer.id), ('is_deleted', '=', False)], limit=1)
+        if not has_rows_left:
+            peer.deletions_fetched_date = fields.Datetime.now()
+            peer.message_post(body=self.env._('Parten har hämtat alla raderingar.'))
 
     def _forget_remote(self):
         """Raderar allt hämtat från källan; nästa hämtning börjar från början."""
@@ -99,8 +128,8 @@ class ClioRecoFederationPeer(models.Model):
 
     @api.model
     def _find_by_key(self, key):
-        """Den aktiva mottagare nyckeln hör till, annars tom."""
-        peers = self.sudo()
+        """Parten nyckeln hör till, annars tom. Även arkiverade: de ska få raderingarna."""
+        peers = self.sudo().with_context(active_test=False)
         if not key:
             return peers.browse()
         return peers.search([('api_key_hash', '=', _hash_key(key))], limit=1)

@@ -63,11 +63,17 @@
     </template>
 
     <template id="portal_privacy_federation" inherit_id="clio_reco_web.portal_privacy">
-        <xpath expr="//p[strong[text()='Delning:']]" position="after">
+        <xpath expr="//p[strong[text()='Delning:']]" position="replace">
+            <p><strong>Delning:</strong> vi säljer inte dina uppgifter. Vi lämnar inte ut dem till
+                andra för deras egna ändamål, med ett undantag som du själv väljer: delning med andra
+                Rådgivare.</p>
             <p><strong>Andra Rådgivare:</strong> har du själv slagit på det under Min profil skickas dina
                 bok- och filmbetyg, vilket verk de gäller och ett slumpat nummer för dig till de
                 mottagare som räknas upp där. <a href="/reco/federation">Så fungerar delningen</a>. Varje mottagare ansvarar för det den tar emot. Uppgifterna
                 är inte anonyma. Stänger du av det ber vi mottagarna att radera dem.</p>
+            <p><strong>Betyg från andra Rådgivare:</strong> vi tar emot betyg utan namn, med ett
+                slumpat nummer per person, och använder dem bara för förslag. De raderas när källan
+                säger till, när kopplingen avslutas och efter 30 dagar utan kontakt.</p>
         </xpath>
     </template>
 </odoo>

@@ -127,6 +127,8 @@ class TestFederationPublication(HttpCase):
         for query in ('?since=-1', '?since=x', '?limit=0', '?since=12345678901'):
             self.assertEqual(self._get(query).status_code, 400, query)
         self.peer.active = False
+        self.assertEqual(self._get().status_code, 200)
+        self.peer.action_revoke_api_key()
         self.assertEqual(self._get().status_code, 401)
 
     def test_api_revoked_and_replaced_key(self):
@@ -189,3 +191,36 @@ class TestFederationPublication(HttpCase):
             with self.assertRaises(AccessError):
                 action()
         self.assertTrue(peer.has_api_key)
+
+    def test_archived_peer_fetches_the_deletions(self):
+        self.Publication._publish()
+        self.peer.active = False
+        self.assertNotIn(self.peer, self.anna.reco_federation_peer_ids)
+        # Innan jobbet har körts finns inga raderingar att hämta: inget är bekräftat.
+        self._get('?since=5')
+        self.assertFalse(self.peer.deletions_fetched_date)
+        self.Publication._publish()
+        changes = self._get('?since=5').json()['changes']
+        self.assertEqual([change['deleted'] for change in changes], [True] * 5)
+        self.assertFalse(self.peer.deletions_fetched_date)
+        self._get('?since=10')
+        self.assertTrue(self.peer.deletions_fetched_date)
+
+    def test_reopened_peer_needs_a_new_yes(self):
+        self.peer.active = False
+        self.peer.active = True
+        self.assertFalse(self.anna._reco_federation_recipients())
+        self.assertFalse(self.peer.deletions_fetched_date)
+
+    def test_archiving_triggers_the_job(self):
+        cron = self.env.ref('clio_reco_federation.ir_cron_publish')
+        triggers = self.env['ir.cron.trigger'].sudo()
+        before = triggers.search_count([('cron_id', '=', cron.id)])
+        self.peer.active = False
+        self.assertEqual(triggers.search_count([('cron_id', '=', cron.id)]), before + 1)
+
+    def test_privacy_text_names_the_exception(self):
+        text = self.url_open('/my/reco/privacy').text
+        self.assertIn('med ett undantag som du själv väljer', text)
+        self.assertNotIn('för deras egna ändamål.', text)
+        self.assertIn('Betyg från andra Rådgivare', text)

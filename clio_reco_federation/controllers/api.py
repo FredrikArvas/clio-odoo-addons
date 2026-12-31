@@ -33,6 +33,7 @@ class RecoFederationApi(http.Controller):
         changes, next_number, has_more = request.env['clio.reco.federation.publication']._changes(
             peer, int(since), min(int(limit), MAX_PAGE_SIZE))
         Fetch.create({'peer_id': peer.id, 'since': int(since), 'change_count': len(changes)})
+        peer._note_fetch(int(since))
         identity = request.env['clio.reco.federation.identity']
         return self._json({
             'protocol': PROTOCOL_VERSION,

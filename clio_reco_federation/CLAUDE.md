@@ -146,6 +146,21 @@ sidan beskriver bara hur delningen går till.
 **Kvar.** Fjärrpersonens snitt räknas bara på verk som finns lokalt. Alla hämtade betyg läses vid
 varje förslag: se över om en källa blir stor.
 
+## ADR-006: avslut av en koppling (2026-12-31)
+
+**Problem.** En arkiverad part nekades, så raderingarna nådde den aldrig; dess kopia försvann
+först efter 30 dagar.
+
+**Beslut.**
+- Arkivera avslutar delningen: parten är inte längre mottagare, ja:n till den tas bort och det
+  hämtade raderas. Nyckeln fortsätter gälla, och det enda parten kan få är raderingar.
+- Utskicksjobbet triggas direkt. `deletions_fetched_date` sätts när parten hämtar från sista numret
+  och inga levande rader finns kvar.
+- Att spärra nyckeln stänger ute parten helt.
+
+**Förkastat.** Ett eget läge "avslutas" med egen knapp (ett steg till att glömma). Att ta bort
+nyckeln automatiskt efter bekräftelsen (skrivning i ett anrop utifrån som inte går att ångra).
+
 ## Tester
 
 ```powershell

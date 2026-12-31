@@ -70,7 +70,7 @@ Båda parter gör samma sak. Du behöver vara systemadministratör.
 
 | Fel | Trolig orsak |
 |---|---|
-| 401 | Fel eller spärrad nyckel, eller posten är arkiverad |
+| 401 | Fel eller spärrad nyckel |
 | 403 | Anropet kom inte fram som HTTPS (`proxy_mode`) |
 | 429 | Fler än 300 hämtningar på en timme |
 | Certifikatfel | Ogiltigt certifikat. Det går inte att stänga av kontrollen |
@@ -83,12 +83,16 @@ env['clio.reco.engine']._federation_measure('book')
 
 ## Avsluta en koppling
 
-- **Arkivera posten** raderar direkt allt ni har hämtat därifrån, och motparten kan inte längre
-  hämta.
-- **Motparten har då kvar det den redan fått** tills den arkiverar sin post, eller högst 30 dagar
-  utan kontakt. Be motparten arkivera samtidigt och bekräfta det.
-- **Spärra nyckeln** stoppar bara deras hämtning, till exempel om nyckeln har läckt. Skapa sedan
-  en ny.
+1. **Arkivera posten.** Det ni har hämtat därifrån raderas direkt, era användares ja till parten
+   upphör och raderingar av allt ni har skickat läggs i utskicket.
+2. **Vänta tills parten har hämtat dem**, normalt inom ett dygn. Posten visar då
+   *Raderingarna hämtade*.
+3. Spärra sedan nyckeln.
+
+Arkiverar ni om posten igen måste användarna säga ja på nytt.
+
+Har nyckeln läckt: **spärra den direkt** och skapa en ny. Spärrar ni utan att ersätta den får
+parten inga raderingar, och det den har fått ligger kvar tills 30 dagar har gått utan kontakt.
 
 ## Säkerhetskopior och testkopior
 

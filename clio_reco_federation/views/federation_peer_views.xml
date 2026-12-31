@@ -32,6 +32,7 @@
                         <field name="operator"/>
                         <field name="has_api_key"/>
                         <field name="publish_sequence"/>
+                        <field name="deletions_fetched_date" invisible="active"/>
                     </group>
                     <group string="Hämtning" groups="base.group_system">
                         <field name="url"/>
@@ -71,6 +72,17 @@
         <field name="model">clio.reco.federation.peer</field>
         <field name="arch" type="xml">
             <pivot><field name="operator" type="row"/></pivot>
+        </field>
+    </record>
+    <record id="view_reco_federation_peer_search" model="ir.ui.view">
+        <field name="name">clio.reco.federation.peer.search</field>
+        <field name="model">clio.reco.federation.peer</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="operator"/>
+                <filter name="archived" string="Arkiverade" domain="[('active', '=', False)]"/>
+            </search>
         </field>
     </record>
     <record id="action_reco_federation_peer" model="ir.actions.act_window">
