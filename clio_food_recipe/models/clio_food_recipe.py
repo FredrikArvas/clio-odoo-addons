@@ -26,7 +26,7 @@ class ClioFoodRecipe(models.Model):
     card_ids = fields.One2many('clio.food.recipe.card', 'recipe_id', string='Receptkort')
     source = fields.Char(string='Källa', help='Bok, person eller webbplats.')
     url = fields.Char(string='Länk')
-    ingredient_text = fields.Text(string='Ingredienslista', help='Klistra in, en per rad.')
+    ingredient_text = fields.Text(string='Ingredienslista', help='Klistra in, en per rad. En rad som börjar med # eller // räknas inte.')
     instructions = fields.Text(string='Gör så här')
     line_ids = fields.One2many(
         'clio.food.recipe.line', 'recipe_id', string='Ingredienser', copy=True)
@@ -73,12 +73,21 @@ class ClioFoodRecipe(models.Model):
                     'item_ids': [Command.set(item_ids)]}))
             rec.write({'line_ids': commands})
 
+    def _drop_commented_lines(self):
+        """Rader som kommenterats bort i texten efter inläsningen tas bort ur tabellen."""
+        self.ensure_one()
+        commented = ingredients.commented_lines(self.ingredient_text)
+        commented -= set(ingredients.split_lines(self.ingredient_text))
+        self.line_ids.filtered(lambda l: l.name in commented).unlink()
+
     def action_confirm_ingredients(self):
         for rec in self:
+            rec._drop_commented_lines()
             if not rec.line_ids:
                 raise UserError('Receptet har inga ingredienser. Läs in listan först.')
             unreadable = rec.line_ids.filtered(lambda l: UNREADABLE in l.name)
-            if unreadable or UNREADABLE in (rec.ingredient_text or ''):
+            text_lines = ingredients.without_comments(rec.ingredient_text)
+            if unreadable or any(UNREADABLE in line for line in text_lines):
                 raise UserError(
                     f'Det finns oläsliga ord, märkta {UNREADABLE}. Titta på kortet, rätta '
                     'i ingredienslistan och läs in den igen.')

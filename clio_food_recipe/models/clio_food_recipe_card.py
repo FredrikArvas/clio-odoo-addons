@@ -9,6 +9,7 @@ from odoo.tools.image import image_process
 
 from ..lib import card_reader
 from .clio_food_recipe import DEFAULT_NAME
+from .clio_food_recipe_rights import NO_ATTEST
 
 _logger = logging.getLogger(__name__)
 
@@ -28,6 +29,22 @@ class ClioFoodRecipeCard(models.Model):
     recipe_id = fields.Many2one(
         'clio.food.recipe', string='Recept', required=True, index=True, ondelete='cascade')
     image = fields.Image(string='Bild', required=True, max_width=2400, max_height=2400)
+
+    def _unattest(self):
+        """Nya eller bytta kort omfattas inte av ett tidigare intyg."""
+        self.recipe_id.filtered('attested_by_id').sudo().write(dict(NO_ATTEST))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        cards = super().create(vals_list)
+        cards._unattest()
+        return cards
+
+    def write(self, vals):
+        result = super().write(vals)
+        if 'image' in vals or 'recipe_id' in vals:
+            self._unattest()
+        return result
 
 
 class ClioFoodRecipe(models.Model):

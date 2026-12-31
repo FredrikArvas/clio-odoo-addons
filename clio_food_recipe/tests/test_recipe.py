@@ -12,6 +12,8 @@ from odoo.tests import Form, new_test_user
 from odoo.tests.common import TransactionCase, tagged
 
 
+PIXEL = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+
 @tagged('post_install', '-at_install')
 class TestClioFoodRecipe(TransactionCase):
 
@@ -76,6 +78,44 @@ class TestClioFoodRecipe(TransactionCase):
             recipe.action_confirm_ingredients()
         recipe.action_read_ingredients()
         self.assertEqual(len(recipe.line_ids[0].item_ids), 2)
+
+    def test_commenting_out_a_line_lets_the_recipe_be_confirmed(self):
+        recipe = self._recipe('Sås', 'Till såsen\n2 dl vispgrädde', confirm=False)
+        self.assertEqual(len(recipe.line_ids), 2)
+        recipe.ingredient_text = '# Till såsen\n2 dl vispgrädde\n// [?] oklart på kortet'
+        recipe.action_confirm_ingredients()
+        self.assertTrue(recipe.is_confirmed)
+        self.assertEqual(recipe.line_ids.mapped('name'), ['2 dl vispgrädde'])
+
+    def test_attest_records_who_and_is_dropped_on_change(self):
+        recipe = self._recipe('Torsk', '600 g torsk', confirm=False)
+        self.assertEqual(recipe.added_by_id, self.host)
+        with self.assertRaises(UserError):
+            recipe.action_attest_rights()
+        recipe.rights_basis = 'other'
+        with self.assertRaises(UserError):
+            recipe.action_attest_rights()
+        recipe.rights_basis = 'own'
+        recipe.action_attest_rights()
+        self.assertEqual(recipe.attested_by_id, self.host)
+        self.assertTrue(recipe.attested_text and recipe.attested_date)
+        recipe.rights_basis = 'own'
+        self.assertTrue(recipe.attested_by_id)
+        self.env['clio.food.recipe.card'].with_user(self.host).create(
+            {'recipe_id': recipe.id, 'image': PIXEL})
+        self.assertFalse(recipe.attested_by_id)
+        recipe.action_attest_rights()
+        recipe.image_1920 = PIXEL
+        self.assertFalse(recipe.attested_by_id)
+        self.assertEqual(recipe.image_added_by_id, self.host)
+
+    def test_attest_cannot_be_written_by_hand(self):
+        recipe = self._recipe('Torsk', '600 g torsk', confirm=False)
+        with self.assertRaises(AccessError):
+            recipe.write({'attested_by_id': self.host.id})
+        with self.assertRaises(AccessError):
+            self.env['clio.food.recipe'].with_user(self.host).create(
+                {'name': 'Fusk', 'added_by_id': self.env.uid})
 
     def test_read_requires_text(self):
         recipe = self.env['clio.food.recipe'].create({'name': 'Tom'})

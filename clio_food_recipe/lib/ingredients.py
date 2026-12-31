@@ -42,10 +42,35 @@ _FALSE_HITS = {
 }
 
 
-def split_lines(text):
-    """Ingrediensraderna ur inklistrad text, utan punkter och underrubriker."""
-    lines = []
+# Bara hela rader kan kommenteras bort. En kommentar sist på en rad skulle kunna
+# dölja en ingrediens för matchningen.
+_COMMENT_MARKS = ('#', '//')
+
+
+def _is_comment(raw):
+    return _BULLET.sub('', raw).strip().startswith(_COMMENT_MARKS)
+
+
+def without_comments(text):
+    """Textens rader som de står, utan tomma och bortkommenterade."""
+    return [raw.strip() for raw in (text or '').splitlines()
+            if raw.strip() and not _is_comment(raw)]
+
+
+def commented_lines(text):
+    """De bortkommenterade raderna, utan tecken: så som de kan ha lästs in förut."""
+    lines = set()
     for raw in (text or '').splitlines():
+        if _is_comment(raw):
+            line = _BULLET.sub('', raw).strip().lstrip('#/').strip()
+            lines.add(_BULLET.sub('', line))
+    return lines - {''}
+
+
+def split_lines(text):
+    """Ingrediensraderna ur inklistrad text, utan punkter, underrubriker och kommentarer."""
+    lines = []
+    for raw in without_comments(text):
         line = _BULLET.sub('', raw).strip()
         if line and not line.endswith(':'):
             lines.append(line)

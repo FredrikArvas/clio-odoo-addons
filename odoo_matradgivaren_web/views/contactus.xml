@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Vem som äger och driver webbplatsen. Delas av kontaktsidan och tacksidan. -->
+    <template id="contact_block" name="Matrådgivaren — Kontaktblock">
+        <div class="col-lg-4 offset-lg-1 mt-4 mt-lg-0">
+            <h5>Arvas International AB</h5>
+            <ul class="list-unstyled mb-3">
+                <li><i class="fa fa-id-card fa-fw me-2"/>Org.nr 556652-6132</li>
+                <li><i class="fa fa-map-marker fa-fw me-2"/>Tvärvägen 4, 148 95 Muskö</li>
+                <li t-if="res_company.phone">
+                    <i class="fa fa-phone fa-fw me-2"/>
+                    <a t-attf-href="tel:#{res_company.phone}"><span class="o_force_ltr" t-out="res_company.phone"/></a>
+                </li>
+                <li t-if="res_company.email">
+                    <i class="fa fa-envelope fa-fw me-2"/>
+                    <a t-attf-href="mailto:#{res_company.email}" t-out="res_company.email"/>
+                </li>
+                <li><i class="fa fa-globe fa-fw me-2"/><a href="https://arvas.international">arvas.international</a></li>
+            </ul>
+            <p class="small">Matrådgivaren (matradgivaren.arvas.international) ägs och drivs av Arvas International AB.</p>
+        </div>
+    </template>
+
+    <!-- Ersätter Odoos platshållarföretag på kontaktsidan. -->
+    <template id="contactus" inherit_id="website.contactus" name="Matrådgivaren — Kontakta oss">
+        <xpath expr="//section[hasclass('s_title')]" position="replace">
+            <section class="pt40">
+                <div class="container">
+                    <h1>Kontakta oss</h1>
+                </div>
+            </section>
+        </xpath>
+        <xpath expr="//p[hasclass('lead')]" position="replace">
+            <p class="lead">Har du frågor om Matrådgivaren eller om dina uppgifter? Skriv till oss, så svarar vi så snart vi kan.</p>
+        </xpath>
+        <xpath expr="//div[hasclass('col-lg-4')][hasclass('offset-lg-1')]" position="replace">
+            <t t-call="odoo_matradgivaren_web.contact_block"/>
+        </xpath>
+    </template>
+
+    <template id="contactus_thanks" inherit_id="website.contactus_thanks_ir_ui_view" name="Matrådgivaren — Tack för ditt meddelande">
+        <xpath expr="//div[hasclass('col-lg-4')][hasclass('offset-lg-1')]" position="replace">
+            <t t-call="odoo_matradgivaren_web.contact_block"/>
+        </xpath>
+    </template>
+
+</odoo>

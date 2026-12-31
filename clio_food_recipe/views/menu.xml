@@ -7,6 +7,12 @@
         action="action_clio_food_recipe"
         sequence="4"/>
 
+    <menuitem id="menu_clio_food_recipe_author"
+        name="Upphovspersoner"
+        parent="clio_food.menu_clio_food_root"
+        action="action_clio_food_recipe_author"
+        sequence="4"/>
+
     <menuitem id="menu_clio_food_recipe_review"
         name="Betygsätt recept"
         parent="clio_food.menu_clio_food_root"

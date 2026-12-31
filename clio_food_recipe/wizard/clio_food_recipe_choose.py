@@ -73,7 +73,8 @@ class ClioFoodRecipeChoose(models.TransientModel):
         }
         values = []
         if recipes is None:
-            recipes = self.env['clio.food.recipe'].search([])
+            Recipe = self.env['clio.food.recipe']
+            recipes = Recipe.search(Recipe._shown_domain())
         for recipe in recipes:
             found = evaluate(
                 recipe.line_ids.item_ids.ids, guest_rules, parents, contains,
