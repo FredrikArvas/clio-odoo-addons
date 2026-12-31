@@ -6,7 +6,12 @@
         <xpath expr="//div[@id='footer']" position="replace">
             <div id="footer" t-if="not no_footer">
                 <div class="container py-4 text-center">
-                    <p class="mb-0">Matrådgivaren — en tjänst från Arvas International AB. Konton får man genom inbjudan.</p>
+                    <p class="mb-1">Matrådgivaren — en tjänst från Arvas International AB (org.nr 556652-6132). Konton får man genom inbjudan.</p>
+                    <p class="mb-0">
+                        <a href="/contactus">Kontakta oss</a>
+                        <span class="mx-2">·</span>
+                        <a href="/my/food/privacy">Personuppgifter</a>
+                    </p>
                 </div>
             </div>
         </xpath>

@@ -23,3 +23,14 @@ class TestWebsite(HttpCase):
         self.assertIn(button, self.url_open('/').text)
         self.authenticate('admin', 'admin')
         self.assertNotIn(button, self.url_open('/').text)
+
+    def test_contact_pages_name_the_owner(self):
+        for url in ['/contactus', '/contactus-thank-you']:
+            page = self.url_open(url).text
+            self.assertIn('Org.nr 556652-6132', page)
+            self.assertIn('ägs och drivs av Arvas International AB', page)
+            for placeholder in ['555-555-5556', '5555-555', 'yourcompany', 'Fake Buena', 'Fejkvägen']:
+                self.assertNotIn(placeholder, page)
+
+    def test_footer_links_to_contact(self):
+        self.assertIn('href="/contactus"', self.url_open('/').text)
