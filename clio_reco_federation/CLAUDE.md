@@ -3,8 +3,8 @@
 Delning av betyg mellan Rådgivare utan central nod. Plan: `PLAN_federation_0..5`
 (Dropbox `Clio-projekt/Clio-Reco/`). NCC: #reco.
 
-**Byggt: steg 1 (identiteter), 2 (samtycke och urval), 3 (utskick) och 4 (hämtning).** Hämtade
-betyg påverkar inga förslag än (steg 5).
+**Byggt: steg 1 (identiteter), 2 (samtycke och urval), 3 (utskick), 4 (hämtning) och
+5 (fjärrtvillingar).**
 
 | Del | Fil |
 |---|---|
@@ -20,6 +20,9 @@ betyg påverkar inga förslag än (steg 5).
 | Hämtning (jobb en gång per dygn) | `models/federation_harvest.py`, `data/fetch_cron.xml` |
 | Hämtade personer och betyg | `models/federation_remote.py` |
 | Protokollets version och kontroll av svar | `lib/protocol.py` |
+| Fjärrtvillingar i motorn och mätning | `models/federation_engine.py` |
+| Publik beskrivning `/reco/federation` och notisen vid förslagen | `controllers/about.py`, `views/about_templates.xml` |
+| Vägledning för administratörer | `doc/ADMINISTRATOR.md` |
 | Rutan i Min profil och texten på personuppgiftssidan | `controllers/portal.py`, `views/portal_templates.xml` |
 
 Metoderna börjar med `_` och är inte nåbara via RPC. **Före en riktig mottagare:** se "Kvar före
@@ -112,6 +115,36 @@ gallras inte. Ingen begränsning per avsändaradress före nyckelkontrollen (lig
 
 **Kvar.** Nyckeln till källan ligger i klartext i databasen (den måste kunna skickas). Ett återtaget
 ja når mottagaren vid dess nästa hämtning, alltså inom ett dygn.
+
+## ADR-005: fjärrtvillingar (2026-12-31)
+
+**Problem.** Hämtade betyg ska bli förslag utan att någons enskilda betyg syns, och utan att
+samma människa räknas två gånger.
+
+**Beslut.**
+- Motorn har en utbyggnadspunkt, `clio.reco.engine._external_signals`. Lokala personer är
+  användar-id, fjärrpersoner strängar (`remote:<person-id>`).
+- Man bidrar för att få, **per källa**: bara betyg från de mottagare som alla i gruppen själva har
+  sagt ja till. Ett ja räcker, även med färre än fem egna betyg.
+- Räknas inte: person-id som finns här (den egna kopian) och identiska betygsprofiler.
+  Samma person-id hos två källor slås ihop.
+- Fjärrtvillingar är alltid anonyma. Har ett förslag bara en betygsättare, och den finns utanför,
+  visas inget snitt (det skulle vara själva betyget).
+- Gömt-verk-testet använder samma underlag, så att effekten går att mäta.
+
+**Förkastat.** Att öppna alla källor så fort personen delat med någon. Att ta bort förslaget helt
+när det bara har en betygsättare (tappar de svaga men användbara tipsen).
+
+**Mätning** (administratören, odoo shell): `env['clio.reco.engine']._federation_measure('film')`
+ger tvillingar, förslag och träffar i gömt-verk-testet med och utan federation, bara som summor.
+Lyckat om träffarna blir fler, inte bara tvillingarna.
+
+**Synlighet (beslutat av Fredrik 2026-12-31).** Förslagssidan säger vilka källor förslagen bygger
+på, utan att peka ut vilka förslag. Listan över anslutna Rådgivare visas för inloggade; den publika
+sidan beskriver bara hur delningen går till.
+
+**Kvar.** Fjärrpersonens snitt räknas bara på verk som finns lokalt. Alla hämtade betyg läses vid
+varje förslag: se över om en källa blir stor.
 
 ## Tester
 

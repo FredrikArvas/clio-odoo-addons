@@ -40,9 +40,8 @@ class RecoEngine(models.AbstractModel):
         types = self._types(kind)
 
         others = self.env['clio.reco.group']._comparable_users(persons) - persons
-        everyone = persons | others
-        signals = self._signals(everyone, contexts, types)
-        twins = engine_core.find_twins(signals, persons.ids, others.ids, params)
+        signals, other_keys = self._all_signals(persons, others, contexts, types)
+        twins = engine_core.find_twins(signals, persons.ids, other_keys, params)
         read_by, wished_by = self._group_reading_state(persons, types, signals)
         candidates = self._candidates(twins, signals, types, genres, read_by,
                                       unread_mode, max_readers)
@@ -61,7 +60,7 @@ class RecoEngine(models.AbstractModel):
             'twins': [self._twin_dict(t) for t in twins],
             'stats': {
                 'persons': len(persons),
-                'comparable': len(others),
+                'comparable': len(other_keys),
                 'twins': len(twins),
                 'candidates': len(candidates),
                 'group_signals': sum(len(signals.get(p, {})) for p in persons.ids),
@@ -90,21 +89,22 @@ class RecoEngine(models.AbstractModel):
             raise UserError('Du kan bara testa verk som du själv har gillat.')
         types = self._types(kind)
         others = self.env['clio.reco.group']._comparable_users(person) - person
-        signals = self._signals(person | others, self._default_contexts(kind), types)
+        signals, other_keys = self._all_signals(
+            person, others, self._default_contexts(kind), types)
         read_by, wished_by = self._group_reading_state(person, types, signals)
         works = self.env['clio.media.work'].sudo().browse(
             sorted({w for per_work in signals.values() for w in per_work}))
         genres_by_work = self._genres_by_work(works)
         params = self._params(None)
-        return [self._hide_and_seek(work_id, person, others, signals, types, read_by,
+        return [self._hide_and_seek(work_id, person, other_keys, signals, types, read_by,
                                     wished_by, genres_by_work, params)
                 for work_id in work_ids]
 
-    def _hide_and_seek(self, work_id, person, others, signals, types, read_by,
+    def _hide_and_seek(self, work_id, person, other_keys, signals, types, read_by,
                        wished_by, genres_by_work, params):
         masked = hidden_test.hide_work(signals, person.ids, work_id)
         read = {w: n for w, n in read_by.items() if w != work_id}
-        twins = engine_core.find_twins(masked, person.ids, others.ids, params)
+        twins = engine_core.find_twins(masked, person.ids, other_keys, params)
         candidates = self._candidates(twins, masked, types, None, read, 'none', 0)
         recs = engine_core.rank(
             masked, person.ids, twins, candidates.ids, genres_by_work,
@@ -112,7 +112,7 @@ class RecoEngine(models.AbstractModel):
             wished=set(wished_by) - {work_id})
         ranked = [r.work for r in recs]
         position = hidden_test.position_of(ranked, work_id)
-        popular = hidden_test.popularity_order(masked, others.ids, set(read))
+        popular = hidden_test.popularity_order(masked, other_keys, set(read))
         hit = recs[position - 1] if position else None
         return {
             'work_id': work_id,
@@ -172,6 +172,28 @@ class RecoEngine(models.AbstractModel):
     # ------------------------------------------------------------ signaler
 
     @api.model
+    def _all_signals(self, persons, others, contexts, types):
+        """(signaler, nycklar att jämföra gruppen med).
+
+        Nycklarna är användar-id för lokala personer och strängar för
+        personer som kommer utifrån (se `_external_signals`).
+        """
+        signals = self._signals(persons | others, contexts, types)
+        external = self._external_signals(persons, contexts, types)
+        signals.update(external)
+        return signals, others.ids + sorted(external)
+
+    @api.model
+    def _external_signals(self, persons, contexts, types):
+        """{nyckel: {work_id: Signal}} för personer utan konto här. Utbyggnadspunkt."""
+        return {}
+
+    @staticmethod
+    def _five_point(score, low, high):
+        """Betyg på skalan low–high uttryckt på 1–5."""
+        return 1 + 4 * (score - low) / (high - low) if high > low else 3.0
+
+    @api.model
     def _signals(self, users, contexts, types):
         """{user_id: {work_id: Signal}}. Explicit betyg skriver över implicit läsning."""
         implicit_score = self._param('implicit_score', 4.0)
@@ -192,7 +214,7 @@ class RecoEngine(models.AbstractModel):
         scales = {c.id: (c.scale_min, c.scale_max) for c in contexts}
         for row in ratings:
             low, high = scales[row['context_id'][0]]
-            score = 1 + 4 * (row['score'] - low) / (high - low) if high > low else 3.0
+            score = self._five_point(row['score'], low, high)
             signals[row['user_id'][0]][row['work_id'][0]] = engine_core.Signal(score, 1.0, True)
         return signals
 
@@ -270,14 +292,18 @@ class RecoEngine(models.AbstractModel):
         likers = [t for t in twins
                   if signals.get(t.person, {}).get(rec.work)
                   and signals[t.person][rec.work].score >= engine_core.LIKE_THRESHOLD]
-        named = self.env['res.users'].sudo().browse([t.person for t in likers]).filtered(
+        named = self.env['res.users'].sudo().browse(
+            [t.person for t in likers if isinstance(t.person, int)]).filtered(
             'reco_show_as_twin')
+        # Ett ensamt betyg utifrån är ingen summering: snittet skulle vara själva betyget.
+        is_single_external = rec.rater_count == 1 and any(
+            not isinstance(t.person, int) for t in likers)
         return {
             'work_id': rec.work,
             'score': rec.score,
             'liker_count': rec.liker_count,
             'rater_count': rec.rater_count,
-            'twin_avg': rec.twin_avg,
+            'twin_avg': False if is_single_external else rec.twin_avg,
             'confidence': rec.confidence,
             'is_relaxed': rec.is_relaxed,
             'read_in_group': read_by.get(rec.work, 0),
@@ -289,9 +315,12 @@ class RecoEngine(models.AbstractModel):
 
     @api.model
     def _twin_dict(self, twin):
-        user = self.env['res.users'].sudo().browse(twin.person)
+        name = False
+        if isinstance(twin.person, int):
+            user = self.env['res.users'].sudo().browse(twin.person)
+            name = user.name if user.reco_show_as_twin else False
         return {
-            'name': user.name if user.reco_show_as_twin else False,
+            'name': name,
             'similarity': round(twin.similarity, 3),
             'overlap': twin.overlap,
             'pearson': round(twin.pearson, 3),

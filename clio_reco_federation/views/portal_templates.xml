@@ -5,6 +5,7 @@
             <section t-if="federation_peers or federation_is_sharing" id="federation"
                      class="border-top pt-3">
                 <h3 class="h5">Dela med andra Rådgivare</h3>
+                <p class="small"><a href="/reco/federation">Så fungerar delningen</a></p>
                 <div t-if="federation_result == 'saved'" class="alert alert-success" role="status">
                     Ditt val om delning är sparat.</div>
                 <div t-if="federation_result == 'linked'" class="alert alert-success" role="status">
@@ -65,7 +66,7 @@
         <xpath expr="//p[strong[text()='Delning:']]" position="after">
             <p><strong>Andra Rådgivare:</strong> har du själv slagit på det under Min profil skickas dina
                 bok- och filmbetyg, vilket verk de gäller och ett slumpat nummer för dig till de
-                mottagare som räknas upp där. Varje mottagare ansvarar för det den tar emot. Uppgifterna
+                mottagare som räknas upp där. <a href="/reco/federation">Så fungerar delningen</a>. Varje mottagare ansvarar för det den tar emot. Uppgifterna
                 är inte anonyma. Stänger du av det ber vi mottagarna att radera dem.</p>
         </xpath>
     </template>

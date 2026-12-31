@@ -1,3 +1,4 @@
+from . import federation_engine
 from . import federation_fetch
 from . import federation_harvest
 from . import federation_identity

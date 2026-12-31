@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Publik beskrivning. Listan över anslutna Rådgivare visas bara för inloggade. -->
+    <template id="about" name="Mediarådgivaren: delning mellan Rådgivare">
+        <t t-call="portal.portal_layout">
+            <div class="mx-auto py-3" style="max-width: 40rem;">
+                <t t-if="not request.env.user._is_public()" t-call="clio_reco_web.reco_nav">
+                    <t t-set="active" t-value="'federation'"/>
+                </t>
+                <h2>Så fungerar delningen mellan Rådgivare</h2>
+                <p>Bra tips kräver att många har betygsatt samma saker. Därför kan flera Rådgivare,
+                    som drivs var för sig, dela betyg med varandra. Det finns ingen central tjänst:
+                    varje Rådgivare väljer själv vilka den kopplar upp sig mot.</p>
+
+                <h3 class="h5 mt-4">Du bestämmer</h3>
+                <ul>
+                    <li>Delningen är avstängd tills du slår på den under
+                        <a href="/my/reco/profile">Min profil</a>.</li>
+                    <li>Man bidrar för att få: du får bara förslag som bygger på betyg från dem du
+                        själv delar med. Väljer ni förslag i grupp krävs att alla i gruppen gör det.</li>
+                    <li>Kommer en ny mottagare till får den inget förrän du har sagt ja igen.</li>
+                    <li>Ångrar du dig ber vi mottagarna att radera dina betyg.</li>
+                </ul>
+
+                <h3 class="h5 mt-4">Vad som skickas</h3>
+                <p>Dina bok- och filmbetyg, vilket verk de gäller och ett slumpat nummer för dig.
+                    Inte namn, e-post, kommentarer eller datum. Det är inte anonymt: den som känner
+                    igen din kombination av betyg kan förstå att det är du. Inget skickas förrän du
+                    har minst fem betyg.</p>
+
+                <h3 class="h5 mt-4">Vad det gör med dina förslag</h3>
+                <p>Personer i andra Rådgivare kan bli dina smaktvillingar. De visas aldrig med namn,
+                    och deras enskilda betyg visas inte. Bara verk som redan finns här kan föreslås.
+                    Ändringar förs över ungefär en gång per dygn.</p>
+
+                <h3 class="h5 mt-4">Anslutna Rådgivare</h3>
+                <t t-if="request.env.user._is_public()">
+                    <p><a href="/web/login?redirect=/reco/federation">Logga in</a> för att se vilka
+                        den här Rådgivaren är ansluten till.</p>
+                </t>
+                <t t-else="">
+                    <p t-if="not peers">Den här Rådgivaren är inte ansluten till någon annan.</p>
+                    <ul t-if="peers">
+                        <li t-foreach="peers" t-as="peer">
+                            <t t-out="peer['name']"/>, ansvarig: <t t-out="peer['operator']"/>
+                        </li>
+                    </ul>
+                </t>
+
+                <h3 class="h5 mt-4">Starta en egen</h3>
+                <p>Koden är öppen (AGPL-3) och du kan köra en egen Rådgivare:
+                    <a t-att-href="source_url" target="_blank" rel="noopener noreferrer"
+                       t-out="source_url"/>.</p>
+                <p class="small">Det är inte ett färdigt paket. Du behöver en server med Odoo 19 och
+                    PostgreSQL, en egen adress med HTTPS och flera moduler ur samma kodförråd. Vissa
+                    funktioner kräver dessutom egna konton hos andra tjänster, till exempel TMDB för
+                    filmuppgifter. Verkskatalogen börjar tom.</p>
+                <p class="small"><a href="/my/reco/privacy">Så hanterar vi dina personuppgifter</a></p>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_reco_federation_note" inherit_id="clio_reco_web.portal_reco">
+        <xpath expr="//t[@t-if='recommendations']" position="before">
+            <p t-if="recommendations and federation_sources" class="small text-muted"
+               id="federation_note">
+                Förslagen bygger även på betyg från andra Rådgivare:
+                <t t-out="', '.join(federation_sources)"/>.
+                <a href="/reco/federation">Så fungerar det</a></p>
+        </xpath>
+    </template>
+</odoo>

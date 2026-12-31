@@ -28,16 +28,21 @@ USER_PROMPT_TEMPLATE = (
 
 def llm_items(recommendations: list[dict]) -> list[dict]:
     """Minimerat underlag till LLM — bara tillåtna fält."""
-    return [{
-        'id': r['work_id'],
-        'titel': r['title'],
-        'upphov': r.get('author') or '',
-        'genre': r.get('genres') or [],
-        'tvillingar_som_gillat': r['liker_count'],
-        'tvillingars_snittbetyg': r['twin_avg'],
-        'gemensamma_verk_i_snitt': r['mean_overlap'],
-        'konfidens': CONFIDENCE_LABELS.get(r['confidence'], r['confidence']),
-    } for r in recommendations]
+    items = []
+    for r in recommendations:
+        item = {
+            'id': r['work_id'],
+            'titel': r['title'],
+            'upphov': r.get('author') or '',
+            'genre': r.get('genres') or [],
+            'tvillingar_som_gillat': r['liker_count'],
+            'gemensamma_verk_i_snitt': r['mean_overlap'],
+            'konfidens': CONFIDENCE_LABELS.get(r['confidence'], r['confidence']),
+        }
+        if r['twin_avg']:
+            item['tvillingars_snittbetyg'] = r['twin_avg']
+        items.append(item)
+    return items
 
 
 def build_user_prompt(recommendations: list[dict], person_count: int) -> str:
@@ -69,10 +74,11 @@ def parse_llm_response(text: str, valid_ids) -> dict:
 def template_text(rec: dict) -> str:
     """Reservmotivering utan LLM."""
     likers = rec['liker_count']
-    parts = [
-        f"{likers} smaktvilling{'ar' if likers != 1 else ''} gav i snitt "
-        f"{rec['twin_avg']:.1f} av 5".replace('.', ',')
-    ]
+    twins = f"{likers} smaktvilling{'ar' if likers != 1 else ''}"
+    if rec['twin_avg']:
+        parts = [f"{twins} gav i snitt {rec['twin_avg']:.1f} av 5".replace('.', ',')]
+    else:
+        parts = [f'{twins} har gillat den']
     if rec.get('mean_overlap'):
         parts.append(f"ni delar i snitt {rec['mean_overlap']:.0f} verk med dem")
     if rec.get('genres'):

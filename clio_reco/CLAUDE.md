@@ -275,3 +275,9 @@ annars skulle plats och antal tvillingar avslöja vad andra har läst.
 Netflix-importen. TMDB-hämtningen gör det själv för nyckelorden i `lib/tmdb.py`
 (`BLOCKED_KEYWORDS`, bl.a. "eroticism"); för hand via **Radera och spärra** i Film-listan.
 Titlar utan TMDB-träff måste spärras för hand. Spärren tas bort under Spärrade titlar.
+
+## Personer utan konto (2026-12-31)
+
+`clio.reco.engine._external_signals` ger motorn betyg från personer som inte är användare här
+(nyckeln är en sträng, inte ett användar-id). Kod som slår upp personer ur motorn måste klara
+det. Används av `clio_reco_federation`, se dess ADR-005.

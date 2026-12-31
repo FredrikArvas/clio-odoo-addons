@@ -77,6 +77,18 @@
         <field name="name">Andra Rådgivare</field>
         <field name="res_model">clio.reco.federation.peer</field>
         <field name="view_mode">list,form,kanban,graph,pivot</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Ingen annan Rådgivare upplagd</p>
+            <p>Lägg upp namn och ansvarig, skapa en hämtningsnyckel åt motparten och fyll i deras
+                adress och nyckel. Hela gången finns i
+                <a href="https://github.com/FredrikArvas/clio-odoo-addons/blob/19.0/clio_reco_federation/doc/ADMINISTRATOR.md"
+                   target="_blank">vägledningen för administratörer</a>.</p>
+        </field>
+    </record>
+    <record id="action_reco_federation_guide" model="ir.actions.act_url">
+        <field name="name">Vägledning för federering</field>
+        <field name="url">https://github.com/FredrikArvas/clio-odoo-addons/blob/19.0/clio_reco_federation/doc/ADMINISTRATOR.md</field>
+        <field name="target">new</field>
     </record>
     <record id="view_reco_federation_key_form" model="ir.ui.view">
         <field name="name">clio.reco.federation.key.form</field>
@@ -181,4 +193,8 @@
     <menuitem id="menu_reco_federation_peer" name="Andra Rådgivare"
         parent="clio_reco.menu_clio_reco_root" action="action_reco_federation_peer"
         sequence="90" groups="clio_reco.group_clio_reco_manager"/>
+
+    <menuitem id="menu_reco_federation_guide" name="Vägledning för federering"
+        parent="clio_reco.menu_clio_reco_root" action="action_reco_federation_guide"
+        sequence="93" groups="clio_reco.group_clio_reco_manager"/>
 </odoo>

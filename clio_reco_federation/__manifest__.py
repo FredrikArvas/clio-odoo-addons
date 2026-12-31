@@ -1,6 +1,6 @@
 {
     'name': 'Clio Reco — Federation',
-    'version': '19.0.0.4.0',
+    'version': '19.0.0.6.0',
     'summary': 'Delning av betyg mellan Rådgivare: identiteter, matchning, samtycke, urval, utskick och hämtning',
     'author': 'Arvas International AB',
     'website': 'https://github.com/FredrikArvas/clio-odoo-addons/tree/19.0/clio_reco_federation',
@@ -11,6 +11,7 @@
         'security/ir.model.access.csv',
         'views/federation_peer_views.xml',
         'views/portal_templates.xml',
+        'views/about_templates.xml',
         'data/identity_data.xml',
         'data/publish_cron.xml',
         'data/fetch_cron.xml',

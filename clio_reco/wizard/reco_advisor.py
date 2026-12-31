@@ -181,11 +181,15 @@ class RecoAdvisor(models.TransientModel):
 
     def _html_export(self):
         esc = html.escape
+
+        def average(line):
+            return f' · snitt {line.twin_avg:.1f}' if line.twin_avg else ''
+
         rows = ''.join(
             f"<li><h3>{esc(line.work_id.name)}"
             f"{' — ' + esc(line.work_id.author) if line.work_id.author else ''}</h3>"
             f"<p>{esc(line.motivation or '')}</p>"
-            f"<p class='meta'>{line.liker_count} tvillingar · snitt {line.twin_avg:.1f} · "
+            f"<p class='meta'>{line.liker_count} tvillingar{average(line)} · "
             f"konfidens {esc(dict(line._fields['confidence'].selection).get(line.confidence, ''))}</p></li>"
             for line in self.line_ids.sorted('sequence'))
         genres = ', '.join(self.genre_ids.mapped('name')) or 'alla genrer'

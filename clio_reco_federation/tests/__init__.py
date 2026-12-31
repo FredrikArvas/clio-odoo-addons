@@ -1,3 +1,4 @@
+from . import test_engine
 from . import test_harvest
 from . import test_identity
 from . import test_matching

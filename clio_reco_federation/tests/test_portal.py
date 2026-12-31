@@ -1,4 +1,5 @@
 import re
+from unittest.mock import patch
 
 from odoo.tests import HttpCase, tagged
 
@@ -73,3 +74,44 @@ class TestFederationPortal(HttpCase):
 
     def test_privacy_page_mentions_sharing(self):
         self.assertIn('Andra Rådgivare:', self.url_open('/my/reco/privacy').text)
+
+    def test_about_page_lists_peers_only_when_logged_in(self):
+        self._peer()
+        text = self.url_open('/reco/federation').text
+        self.assertIn('Så fungerar delningen mellan Rådgivare', text)
+        self.assertIn('Provrådgivaren', text)
+        self.assertIn('github.com/FredrikArvas/clio-odoo-addons', text)
+        self.authenticate(None, None)
+        text = self.url_open('/reco/federation').text
+        self.assertIn('Så fungerar delningen mellan Rådgivare', text)
+        self.assertNotIn('Provrådgivaren', text)
+
+    def test_source_url_must_be_https(self):
+        self.env['ir.config_parameter'].set_param(
+            'clio_reco_federation.source_url', 'javascript:alert(1)')
+        self.assertNotIn('javascript:alert', self.url_open('/reco/federation').text)
+
+    def test_recommendations_name_the_sources(self):
+        peer = self._peer()
+        self.env['clio.reco.group'].create(
+            {'name': 'Provgrupp', 'member_ids': [(6, 0, self.anna.ids)]})
+        self.anna._reco_federation_set_sharing(True, peer)
+        work = self.env['clio.media.work'].create(
+            {'name': 'Notisbok', 'work_type_id': self.env.ref('clio_media.work_type_book').id})
+        person = self.env['clio.reco.federation.remote.person'].create(
+            {'peer_id': peer.id, 'person_uid': 'fjarr'})
+        self.env['clio.reco.federation.remote.rating'].create(
+            {'peer_id': peer.id, 'person_id': person.id, 'item_uid': 'rad', 'work_id': work.id,
+             'match_state': 'found', 'score': 5, 'scale_min': 1, 'scale_max': 5})
+        engine = type(self.env['clio.reco.engine'])
+        recommendation = {
+            'work_id': work.id, 'score': 1.0, 'liker_count': 1, 'rater_count': 1,
+            'twin_avg': False, 'confidence': 'low', 'is_relaxed': True, 'read_in_group': 0,
+            'wished_in_group': 0, 'mean_overlap': 0, 'mean_similarity': 0, 'twin_names': []}
+        answer = {'recommendations': [recommendation], 'twins': [], 'stats': {}}
+        token = re.search(r'name="csrf_token" value="([^"]+)"', self._profile()).group(1)
+        self.env['ir.config_parameter'].set_param('clio_reco.llm_enabled', 'False')
+        with patch.object(engine, 'recommend', lambda *args, **kwargs: answer):
+            text = self.url_open('/my/reco', data={'csrf_token': token, 'kind': 'book'}).text
+        self.assertIn('federation_note', text)
+        self.assertIn('Provrådgivaren', text)
