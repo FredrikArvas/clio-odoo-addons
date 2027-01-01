@@ -33,7 +33,7 @@ class TestFoodStart(HttpCase):
         return self.circle.membership_ids
 
     def test_no_allergy_without_consent(self):
-        self.assertIn('Får vi spara allergier?', self.url_open('/my/food/start?step=allergy').text)
+        self.assertIn('Får vi spara preferenser om allergier?', self.url_open('/my/food/start?step=allergy').text)
         self._post('/my/food/start/allergy', **{f'level_{self.nuts.id}': 'allergy'})
         self.assertFalse(self._level(self.nuts))
 
@@ -66,3 +66,21 @@ class TestFoodStart(HttpCase):
                 'partner_id': self.env['res.partner'].create({'name': 'Någon'}).id})]})
         self._post('/my/food/start/finish', circle=str(other.id), share='1')
         self.assertFalse(other.membership_ids.is_shared)
+
+    def test_circle_page_gives_the_host_the_link(self):
+        self.circle.host_ids = self.user.partner_id
+        page = self.url_open('/my/food/circles').text
+        self.assertIn(f'/my/food/join/{self.circle._get_invite_token()}', page)
+        self.assertIn('Kopiera länk', page)
+        self.circle._close_link()
+        self.assertNotIn('Kopiera länk', self.url_open('/my/food/circles').text)
+
+    def test_backoffice_link_follows_open_and_closed(self):
+        self.assertFalse(self.circle.invite_url)
+        self.circle.action_open_link()
+        first = self.circle.invite_url
+        self.assertIn('/my/food/join/', first)
+        self.circle.action_close_link()
+        self.assertFalse(self.circle.invite_url)
+        self.circle.action_open_link()
+        self.assertNotEqual(self.circle.invite_url, first)

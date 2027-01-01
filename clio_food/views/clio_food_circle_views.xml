@@ -24,6 +24,11 @@
                 <header>
                     <button name="action_open_discussion" type="object" string="Diskussion"
                             icon="fa-comments" invisible="not id"/>
+                    <button name="action_open_link" type="object" string="Skapa länk"
+                            icon="fa-link" invisible="not id or invite_url"/>
+                    <button name="action_close_link" type="object" string="Stäng länken"
+                            invisible="not invite_url"
+                            confirm="Ingen kan längre gå med via länken. Fortsätta?"/>
                 </header>
                 <sheet>
                     <group>
@@ -38,6 +43,9 @@
                             <field name="invite_closed" widget="boolean_toggle"/>
                             <field name="active" widget="boolean_toggle"/>
                         </group>
+                    </group>
+                    <group invisible="not invite_url">
+                        <field name="invite_url" widget="CopyClipboardURL" readonly="1"/>
                     </group>
                     <div class="text-muted mb-2">
                         Fler värdar, eller byte till "Alla medlemmar", stänger av all delning

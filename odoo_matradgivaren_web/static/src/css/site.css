@@ -8,3 +8,50 @@
     height: 48px;
     min-width: 48px;
 }
+
+/* Färger: mörkgröna rubriker och palsternackans blekgrå i stället för Odoos lila.
+   Den bleka tonen bär mörk text; länkar och kanter tar den mörka varianten,
+   annars går de inte att läsa mot vitt. */
+:root {
+    --sr-green: #1f4d33;
+    --sr-parsnip: #d9d5c7;
+    --sr-parsnip-hover: #cbc6b4;
+    --sr-parsnip-dark: #625e4e;
+    --sr-ink: #25241f;
+    --primary: var(--sr-parsnip-dark);
+}
+#wrapwrap :is(h1, h2, h3, h4, h5) { color: var(--sr-green); }
+#wrapwrap a:not(.btn):not(.nav-link):not(.dropdown-item) { color: var(--sr-parsnip-dark); }
+#wrapwrap .btn-primary {
+    --btn-color: var(--sr-ink);
+    --btn-bg: var(--sr-parsnip);
+    --btn-border-color: var(--sr-parsnip);
+    --btn-hover-color: var(--sr-ink);
+    --btn-hover-bg: var(--sr-parsnip-hover);
+    --btn-hover-border-color: var(--sr-parsnip-hover);
+    --btn-active-color: var(--sr-ink);
+    --btn-active-bg: var(--sr-parsnip-hover);
+    --btn-active-border-color: var(--sr-parsnip-dark);
+    --btn-disabled-color: var(--sr-ink);
+    --btn-disabled-bg: var(--sr-parsnip);
+    --btn-disabled-border-color: var(--sr-parsnip);
+    color: var(--btn-color);
+    background-color: var(--btn-bg);
+    border-color: var(--btn-border-color);
+}
+#wrapwrap .btn-outline-primary {
+    --btn-color: var(--sr-parsnip-dark);
+    --btn-border-color: var(--sr-parsnip-dark);
+    --btn-hover-color: var(--sr-ink);
+    --btn-hover-bg: var(--sr-parsnip);
+    --btn-hover-border-color: var(--sr-parsnip-dark);
+    --btn-active-color: var(--sr-ink);
+    --btn-active-bg: var(--sr-parsnip);
+    --btn-active-border-color: var(--sr-parsnip-dark);
+}
+#wrapwrap .btn-link { --btn-color: var(--sr-parsnip-dark); --btn-hover-color: var(--sr-ink); }
+#wrapwrap .progress-bar { background-color: var(--sr-parsnip-dark); }
+#wrapwrap .form-check-input:checked {
+    background-color: var(--sr-parsnip-dark);
+    border-color: var(--sr-parsnip-dark);
+}

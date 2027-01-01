@@ -9,6 +9,7 @@ import io
 import logging
 
 from PIL import Image, ImageOps
+from werkzeug.urls import url_encode
 
 from odoo import http
 from odoo.http import request
@@ -21,6 +22,7 @@ from ..models.clio_food_recipe import ANSWERS, INTERESTS, LATER, RATINGS
 PORTAL_GROUP = 'clio_food_recipe.group_clio_food_recipe_portal'
 SEARCH_MAX_LENGTH = 60
 SKIP_MAX = 500
+SEARCH_RESULT_MAX = 20
 ANSWER_LABELS = dict(RATINGS + INTERESTS)
 PHOTO_MAX_BYTES = 12 * 1024 * 1024
 PHOTO_FORMATS = ('JPEG', 'PNG', 'WEBP')
@@ -163,14 +165,24 @@ class RecipePortal(http.Controller):
         return request.redirect(f'/my/recipes/{recipe.id}')
 
     @http.route('/my/recipes/rate', type='http', auth='user', website=True, methods=['GET'])
-    def review_page(self, skip='', **kw):
+    def review_page(self, skip='', search='', dish='', **kw):
         if not self._has_access():
             return request.not_found()
         partner = self._own_partner()
         skipped = self._to_ids(skip)
         recipes = request.env['clio.food.recipe'].sudo()
-        suggested = recipes._suggest_for(partner, skipped)
+        search = (search or '').strip()[:SEARCH_MAX_LENGTH]
+        dish_types = dict(recipes._fields['dish_type'].selection)
+        dish = dish if dish in dish_types else ''
         shown = recipes.search(recipes._shown_domain())
+        if search:
+            # Den som söker får se även besvarade, för att kunna ändra sitt svar.
+            suggested = recipes.search(
+                recipes._shown_domain() + ['|', ('name', 'ilike', search),
+                                           ('ingredient_text', 'ilike', search)],
+                limit=SEARCH_RESULT_MAX)
+        else:
+            suggested = recipes._suggest_for(partner, skipped, dish_type=dish or None)
         return request.render('clio_food_recipe.portal_review', {
             'page_name': 'recipes',
             'recipes': suggested,
@@ -178,14 +190,19 @@ class RecipePortal(http.Controller):
             'skip': ','.join(map(str, skipped)),
             'later': LATER,
             'answer_groups': [('Har ätit', RATINGS), ('Har inte ätit', INTERESTS)],
-            'dish_types': dict(recipes._fields['dish_type'].selection),
+            'dish_types': dish_types,
+            'dish_choices': [(key, label) for key, label in dish_types.items()
+                             if key in shown.mapped('dish_type')],
+            'search': search,
+            'dish': dish,
+            'own_answers': self._own_answers(partner, suggested),
             'answered_count': len(self._own_answers(partner, shown)),
             'total_count': len(shown),
         })
 
     @http.route('/my/recipes/rate/save', type='http', auth='user', website=True,
                 methods=['POST'])
-    def review_save(self, shown='', skip='', **post):
+    def review_save(self, shown='', skip='', search='', dish='', **post):
         if not self._has_access():
             return request.not_found()
         partner = self._own_partner()
@@ -198,7 +215,9 @@ class RecipePortal(http.Controller):
             else:
                 unanswered.append(recipe_id)
         skipped = ','.join(map(str, (self._to_ids(skip) + unanswered)[-SKIP_MAX:]))
-        return request.redirect(f'/my/recipes/rate?skip={skipped}')
+        query = url_encode({key: value for key, value in (
+            ('skip', skipped), ('search', search[:SEARCH_MAX_LENGTH]), ('dish', dish)) if value})
+        return request.redirect(f'/my/recipes/rate?{query}')
 
     @staticmethod
     def _to_ids(value):

@@ -63,6 +63,13 @@ class TestRecipePortal(HttpCase):
         self.assertEqual((ratings.partner_id, ratings.rating), (self.anna.partner_id, 'dislike'))
         self.assertEqual(self._rate('hittepå').status_code, 404)
 
+    def test_review_search_and_dish_type(self):
+        self.authenticate('recipe.bo', PASSWORD)
+        self.assertIn('Testgryta', self.url_open('/my/recipes/rate?search=testgry').text)
+        self.assertIn('Inga recept matchar',
+                      self.url_open('/my/recipes/rate?search=finnsinte').text)
+        self.assertEqual(self.url_open('/my/recipes/rate?dish=hittepå').status_code, 200)
+
     def test_review_shows_answered_of_total(self):
         recipes = self.env['clio.food.recipe']
         total = recipes.search_count(recipes._shown_domain())

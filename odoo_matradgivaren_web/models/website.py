@@ -5,7 +5,15 @@ from odoo.tools import file_open
 
 LANG_CODE = 'sv_SE'
 SITE_NAME = 'Matrådgivaren'
-SERVICES_URL = '/my'
+# Menyn för inloggade. Besökare ser ingen av dem.
+MEMBER_MENU = (
+    ('Matlista', '/my/food', 20),
+    ('Recept', '/my/recipes', 30),
+    ('Sällskap', '/my/food/circles', 40),
+    ('Måltider', '/my/occasions', 50),
+)
+# Odoos och tidigare versioners poster. Loggan leder redan hem.
+REMOVED_MENU_URLS = ('/', '/my', '/contactus')
 LOGO_PATH = 'clio_food/static/src/img/portal_food.svg'
 # Delar av Odoos sidhuvud med platshållare som inte hör hemma i tjänsten
 HIDDEN_HEADER_VIEWS = (
@@ -52,15 +60,20 @@ class Website(models.Model):
 
     def _setup_matradgivaren_menu(self):
         self.ensure_one()
-        menus = self.env['website.menu'].search([('website_id', '=', self.id)])
-        menus.filtered(lambda menu: menu.url == '/contactus').unlink()
-        home = menus.exists().filtered(lambda menu: menu.url == '/')
-        home.with_context(lang=LANG_CODE).name = 'Start'
-        if not menus.exists().filtered(lambda menu: menu.url == SERVICES_URL):
-            self.env['website.menu'].create({
-                'name': 'Mina tjänster',
-                'url': SERVICES_URL,
-                'website_id': self.id,
-                'parent_id': self.menu_id.id,
-                'sequence': 20,
-            })
+        menus = self.env['website.menu'].search(
+            [('website_id', '=', self.id), ('parent_id', '=', self.menu_id.id)])
+        menus.filtered(lambda menu: menu.url in REMOVED_MENU_URLS).unlink()
+        members = (self.env.ref('base.group_portal') | self.env.ref('base.group_user')).ids
+        recipe_readers = self.env.ref('clio_food_recipe.group_clio_food_recipe_portal').ids
+        existing = {menu.url for menu in menus.exists()}
+        for name, url, sequence in MEMBER_MENU:
+            if url not in existing:
+                self.env['website.menu'].with_context(lang=LANG_CODE).create({
+                    'name': name,
+                    'url': url,
+                    'website_id': self.id,
+                    'parent_id': self.menu_id.id,
+                    'sequence': sequence,
+                    # Recepten visas bara för dem som får öppna dem.
+                    'group_ids': [(6, 0, recipe_readers if url == '/my/recipes' else members)],
+                })

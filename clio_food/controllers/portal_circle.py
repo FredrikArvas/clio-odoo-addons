@@ -24,6 +24,17 @@ class FoodCirclePortal(FoodPortal):
             return request.not_found()
         return request.redirect(f'/discuss/channel/{circle._ensure_discussion().id}')
 
+    @http.route('/my/food/circles', type='http', auth='user', website=True, methods=['GET'])
+    def circle_list(self, **kw):
+        partner = self._own_partner()
+        return request.render('clio_food.portal_food_circles', {
+            'page_name': 'food',
+            'partner': partner,
+            'memberships': self._memberships(partner),
+            'hosted': self._hosted_circles(partner),
+            'saved': request.params.get('saved'),
+        })
+
     @http.route('/my/food/circle/new', type='http', auth='user', website=True, methods=['POST'])
     def circle_new(self, **post):
         values = self._circle_values(**post)
@@ -112,7 +123,7 @@ class FoodCirclePortal(FoodPortal):
         if not circle:
             return request.not_found()
         circle.unlink()
-        return request.redirect('/my/food?saved=deleted')
+        return request.redirect('/my/food/circles?saved=deleted')
 
     @http.route('/my/food/circle/leave', type='http', auth='user', website=True,
                 methods=['POST'])
@@ -122,7 +133,7 @@ class FoodCirclePortal(FoodPortal):
         if not membership:
             return request.not_found()
         membership.unlink()
-        return request.redirect('/my/food?saved=left')
+        return request.redirect('/my/food/circles?saved=left')
 
     @http.route('/my/food/join/<string:token>', type='http', auth='user', website=True,
                 methods=['GET', 'POST'])

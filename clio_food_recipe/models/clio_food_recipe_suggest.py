@@ -66,7 +66,7 @@ class ClioFoodRecipe(models.Model):
         } for rec in self]
 
     @api.model
-    def _suggest_for(self, partner, skip_ids=()):
+    def _suggest_for(self, partner, skip_ids=(), dish_type=None):
         """Nästa recept att fråga om. Det personen inte får äta frågas det inte om."""
         recipes = self.search(self._shown_domain())
         verdicts = self.env['clio.food.recipe.choose']._verdicts(partner, recipes)
@@ -78,7 +78,9 @@ class ClioFoodRecipe(models.Model):
         picked = suggest.suggest(
             recipes._suggestion_data(partner), recipes._answers_of(partner),
             disliked=disliked, skip=set(skip_ids),
-            hidden={v['recipe_id'] for v in verdicts if v['verdict'] == 'blocked'})
+            # Andra rättyper döljs men deras svar räknas fortfarande i urvalet.
+            hidden={v['recipe_id'] for v in verdicts if v['verdict'] == 'blocked'}
+            | set(recipes.filtered(lambda r: dish_type and r.dish_type != dish_type).ids))
         return self.browse(picked)
 
 

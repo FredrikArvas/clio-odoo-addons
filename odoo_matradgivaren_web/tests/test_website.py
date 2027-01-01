@@ -60,3 +60,13 @@ class TestWebsite(HttpCase):
         self.authenticate('ny.medlem', 'ny.medlem-losenord')
         self.assertNotIn('/my/food/start', self.url_open('/my?skip_start=1').url)
         self.assertNotIn('/my/food/start', self.url_open('/my').url)
+
+    def test_menu_for_members_only(self):
+        self.env['website']._setup_matradgivaren()
+        urls = ['/my/food', '/my/recipes', '/my/food/circles', '/my/occasions']
+        website = self.env.ref('website.default_website')
+        menus = self.env['website.menu'].search(
+            [('website_id', '=', website.id), ('parent_id', '=', website.menu_id.id)])
+        self.assertEqual(sorted(menus.mapped('url')), sorted(urls))
+        public = self.env.ref('base.group_public')
+        self.assertFalse(menus.filtered(lambda menu: public in menu.group_ids))

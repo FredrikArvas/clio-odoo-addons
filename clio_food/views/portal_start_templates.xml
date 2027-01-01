@@ -28,7 +28,7 @@
         <p t-if="membership">Du är med i <strong t-out="membership.circle_id.name"/>. Berätta vad du
             tål och tycker om, så slipper värden fråga. Det tar ett par minuter.</p>
         <t t-if="not consent_date">
-            <h5>Får vi spara allergier?</h5>
+            <h5>Först en fråga: Får vi spara preferenser om allergier?</h5>
             <p>Det är uppgifter om din hälsa. Vi sparar dem bara om du säger ja.</p>
             <form action="/my/food/start/consent" method="post">
                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>

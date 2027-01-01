@@ -32,6 +32,28 @@ class ClioFoodCircle(models.Model):
         help='Efter det datumet går det inte att gå med via länken. Tomt = tills den stängs.')
     invite_closed = fields.Boolean(string='Länken är stängd', copy=False, tracking=True)
 
+    invite_url = fields.Char(
+        string='Inbjudningslänk', compute='_compute_invite_url', compute_sudo=True,
+        groups=MANAGER_GROUP)
+
+    @api.depends('invite_token', 'invite_closed')
+    def _compute_invite_url(self):
+        for rec in self:
+            rec.invite_url = (
+                f'{rec.get_base_url()}/my/food/join/{rec.invite_token}'
+                if rec.invite_token and not rec.invite_closed else False)
+
+    def action_open_link(self):
+        """Skapar länken, eller öppnar en stängd med en ny."""
+        self.ensure_one()
+        if self.invite_closed:
+            self.write({'invite_closed': False, 'invite_expires': False})
+        self._get_invite_token()
+
+    def action_close_link(self):
+        self.ensure_one()
+        self._close_link()
+
     def _get_invite_token(self):
         """Skapas när den behövs, så att varje sällskap får en egen."""
         self.ensure_one()
