@@ -51,13 +51,11 @@ class TestOccasion(TransactionCase):
         with self.assertRaises(UserError):
             self.env['clio.food.dish'].create({'occasion_id': occasion.id})
 
-    def test_check_guests_and_ratings_use_participants(self):
+    def test_check_guests_uses_participants(self):
         occasion = self._occasion()
         action = occasion.action_check_guests()
         wizard = self.env[action['res_model']].browse(action['res_id'])
         self.assertEqual(wizard.partner_ids, self.anna | self.bo)
-        ratings = occasion.action_ratings()
-        self.assertEqual(ratings['context']['default_recipe_id'], self.recipe.id)
 
     def test_copy_keeps_dishes_not_drinks(self):
         copy = self._occasion().copy()
@@ -115,3 +113,29 @@ class TestOccasion(TransactionCase):
             self._photographed().action_read_menu()
         with self.assertRaises(UserError):
             self._read(self._photographed(), {'text': '', 'dishes': [], 'drinks': []})
+
+    def _rate(self, occasion):
+        action = occasion.action_ratings()
+        return Form(self.env[action['res_model']].browse(action['res_id']),
+                    view='clio_food_occasion.view_clio_food_occasion_rate_form')
+
+    def test_ratings_list_recipes_and_save_per_participant(self):
+        occasion = self._occasion()
+        with self._rate(occasion) as form:
+            with form.line_ids.edit(0) as line:
+                line.answer = 'like'
+        wizard = form.record
+        self.assertEqual(wizard.line_ids.partner_id, self.anna | self.bo)
+        self.assertEqual(wizard.without_recipe, 'Glass')
+        wizard.action_save()
+        self.assertEqual(self.recipe.rating_ids.mapped('rating'), ['like'])
+        self.assertEqual(
+            self._rate(occasion).record.line_ids.filtered('answer').mapped('answer'), ['like'])
+
+    def test_ratings_without_participants_ask_me(self):
+        occasion = self._occasion()
+        occasion.participant_ids = False
+        wizard = self._rate(occasion).record
+        self.assertTrue(wizard.is_only_me)
+        self.assertEqual(wizard.line_ids.partner_id, self.env.user.partner_id)
+        self.assertEqual(wizard.line_ids.recipe_id, self.recipe)

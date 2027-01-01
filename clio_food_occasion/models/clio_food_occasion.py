@@ -64,22 +64,9 @@ class ClioFoodOccasion(models.Model):
         return wizard._reopen()
 
     def action_ratings(self):
-        """Deltagarnas omdömen om det som åts, att läsa och fylla i."""
+        """Kvällens recept, ett omdöme per deltagare att fylla i."""
         self.ensure_one()
-        recipes = self._recipes()
-        if not recipes:
-            raise UserError('Ingen rätt har något recept att sätta omdöme på.')
-        context = {'search_default_group_recipe': 1}
-        if len(recipes) == 1:
-            context['default_recipe_id'] = recipes.id
-        return {
-            'type': 'ir.actions.act_window', 'name': f'Omdömen: {self.name}',
-            'res_model': 'clio.food.recipe.rating', 'view_mode': 'list,form',
-            'views': [(False, 'list'), (False, 'form')],
-            'domain': [('recipe_id', 'in', recipes.ids),
-                       ('partner_id', 'in', self.participant_ids.ids)],
-            'context': context,
-        }
+        return self.env['clio.food.occasion.rate']._open(self)
 
 
 class ClioFoodDish(models.Model):

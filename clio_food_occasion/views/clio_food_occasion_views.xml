@@ -79,6 +79,38 @@
         </field>
     </record>
 
+    <record id="view_clio_food_occasion_rate_form" model="ir.ui.view">
+        <field name="name">clio.food.occasion.rate.form</field>
+        <field name="model">clio.food.occasion.rate</field>
+        <field name="arch" type="xml">
+            <form string="Omdömen">
+                <field name="is_only_me" invisible="1"/>
+                <div class="alert alert-info" role="alert" invisible="not is_only_me">
+                    Tillfället har inga deltagare, så här visas bara du. Lägg till deltagare på
+                    tillfället för att fylla i deras omdömen.
+                </div>
+                <div class="alert alert-warning" role="alert" invisible="line_ids">
+                    Ingen rätt har något recept. Koppla ett recept på raden under Rätter.
+                </div>
+                <field name="line_ids" invisible="not line_ids">
+                    <list editable="bottom" create="false" delete="false">
+                        <field name="recipe_id" readonly="1" force_save="1"/>
+                        <field name="partner_id" readonly="1" force_save="1"/>
+                        <field name="answer"/>
+                    </list>
+                </field>
+                <div class="text-muted" invisible="not without_recipe">
+                    Utan recept, går inte att sätta omdöme på:
+                    <field name="without_recipe" class="oe_inline"/>
+                </div>
+                <footer>
+                    <button name="action_save" type="object" string="Spara" class="btn-primary"/>
+                    <button special="cancel" string="Avbryt"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
     <record id="view_clio_food_occasion_list" model="ir.ui.view">
         <field name="name">clio.food.occasion.list</field>
         <field name="model">clio.food.occasion</field>
