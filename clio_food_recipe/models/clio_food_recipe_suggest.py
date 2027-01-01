@@ -7,7 +7,7 @@ from ..lib import dish_type, suggest
 from .clio_food_recipe import INTERESTS
 
 DISH_TYPES = [
-    ('main', 'Huvudrätt'), ('bread', 'Bröd'), ('baking', 'Bakverk'),
+    ('starter', 'Förrätt'), ('main', 'Huvudrätt'), ('bread', 'Bröd'), ('baking', 'Bakverk'),
     ('dessert', 'Dessert och glass'), ('side', 'Tillbehör'),
 ]
 

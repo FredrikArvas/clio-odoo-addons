@@ -75,6 +75,7 @@ def test_nothing_left():
     ('Glutenfri smulpaj', 'dessert'), ('Västerbottenpaj', 'main'), ('Köttbullar', 'main'),
     ('Glutenfria kanelbullar', 'baking'), ('Glutenfritt morotsbröd', 'bread'),
     ('Citroncheesecake', 'dessert'), ('Haides Lingonsylt', 'side'), ('Hemligheten', None),
+    ('Förrätt med sill', 'starter'),
 ])
 def test_guess_dish_type(name, expected):
     assert guess(name) == expected

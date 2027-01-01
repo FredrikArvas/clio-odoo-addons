@@ -3,6 +3,7 @@
 # Ordningen avgör: "smulpaj" är en dessert fast "paj" annars är en huvudrätt,
 # och "kanelbulle" är bakverk fast den också är ett bröd.
 KEYWORDS = (
+    ('starter', ('förrätt',)),
     ('dessert', ('glass', 'sorbet', 'mousse', 'cheesecake', 'efterrätt', 'smulpaj', 'pudding')),
     ('side', ('sylt', 'sill', 'sås', 'röra', 'dressing', 'marmelad')),
     ('baking', ('tårt', 'kaka', 'kakor', 'kaksdeg', 'bulle', 'bullar', 'semlor', 'choux',
