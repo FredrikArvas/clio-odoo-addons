@@ -1,4 +1,4 @@
-"""Vad åt vi, och vad drack vi: tillfälle, meny, rätt och dryck.
+"""Vad åt vi, och vad drack vi: tillfälle, rätt och dryck.
 
 Sällskap och recept finns redan. Deltagarna sparas på tillfället, eftersom alla i ett
 sällskap inte kommer varje gång och gäster kan komma utan att höra till något.
@@ -16,22 +16,23 @@ class ClioFoodOccasion(models.Model):
     name = fields.Char(string='Namn', required=True, tracking=True)
     date = fields.Date(
         string='Datum', required=True, tracking=True, default=fields.Date.context_today)
-    place = fields.Char(string='Plats', tracking=True)
+    place_id = fields.Many2one('res.partner', string='Plats', tracking=True)
+    food_text = fields.Text(string='Vad vi åt')
     circle_ids = fields.Many2many('clio.food.circle', string='Sällskap')
     participant_ids = fields.Many2many('res.partner', string='Deltagare')
-    menu_ids = fields.One2many(
-        'clio.food.menu', 'occasion_id', string='Menyer', copy=True)
+    dish_ids = fields.One2many('clio.food.dish', 'occasion_id', string='Rätter', copy=True)
     drink_ids = fields.One2many('clio.food.drink', 'occasion_id', string='Drycker')
     dish_names = fields.Char(string='Vi åt', compute='_compute_dish_names', store=True)
     participant_count = fields.Integer(
         string='Antal deltagare', compute='_compute_participant_count', store=True)
     note = fields.Text(string='Anteckningar')
 
-    @api.depends('menu_ids.dish_ids.name', 'menu_ids.dish_ids.recipe_ids.name')
+    @api.depends('dish_ids.name', 'dish_ids.recipe_ids.name', 'food_text')
     def _compute_dish_names(self):
         for occasion in self:
+            first_line = (occasion.food_text or '').strip().split('\n')[0]
             occasion.dish_names = ', '.join(
-                dish.display_name for dish in occasion.menu_ids.dish_ids)
+                dish.display_name for dish in occasion.dish_ids) or first_line
 
     @api.depends('participant_ids')
     def _compute_participant_count(self):
@@ -50,7 +51,7 @@ class ClioFoodOccasion(models.Model):
             self.participant_ids = [Command.link(partner.id) for partner in added]
 
     def _recipes(self):
-        return self.menu_ids.dish_ids.recipe_ids
+        return self.dish_ids.recipe_ids
 
     def action_check_guests(self):
         """"Vad kan jag laga?" för just deltagarna."""
@@ -81,32 +82,14 @@ class ClioFoodOccasion(models.Model):
         }
 
 
-class ClioFoodMenu(models.Model):
-    _name = 'clio.food.menu'
-    _description = 'Meny'
+class ClioFoodDish(models.Model):
+    _name = 'clio.food.dish'
+    _description = 'Rätt'
     _order = 'occasion_id, sequence, id'
 
     occasion_id = fields.Many2one(
         'clio.food.occasion', string='Tillfälle', required=True, index=True,
         ondelete='cascade')
-    sequence = fields.Integer(default=10)
-    name = fields.Char(string='Meny', required=True, help='Till exempel Lunch eller Middag.')
-    dish_ids = fields.One2many('clio.food.dish', 'menu_id', string='Rätter', copy=True)
-    dish_names = fields.Char(string='Rätter i menyn', compute='_compute_dish_names')
-
-    @api.depends('dish_ids.name', 'dish_ids.recipe_ids.name')
-    def _compute_dish_names(self):
-        for menu in self:
-            menu.dish_names = ', '.join(dish.display_name for dish in menu.dish_ids)
-
-
-class ClioFoodDish(models.Model):
-    _name = 'clio.food.dish'
-    _description = 'Rätt'
-    _order = 'menu_id, sequence, id'
-
-    menu_id = fields.Many2one(
-        'clio.food.menu', string='Meny', required=True, index=True, ondelete='cascade')
     sequence = fields.Integer(default=10)
     # Får lämnas tomt när det finns recept: då gäller receptens namn.
     name = fields.Char(string='Rätt')
@@ -117,8 +100,8 @@ class ClioFoodDish(models.Model):
         for dish in self:
             dish.display_name = dish.name or ', '.join(dish.recipe_ids.mapped('name'))
 
-    # menu_id finns alltid med vid skapandet, så att en helt tom rätt också prövas.
-    @api.constrains('menu_id', 'name', 'recipe_ids')
+    # occasion_id finns alltid med vid skapandet, så att en helt tom rätt också prövas.
+    @api.constrains('occasion_id', 'name', 'recipe_ids')
     def _check_content(self):
         for dish in self:
             if not dish.name and not dish.recipe_ids:
@@ -135,4 +118,7 @@ class ClioFoodDrink(models.Model):
         ondelete='cascade')
     sequence = fields.Integer(default=10)
     name = fields.Char(string='Dryck', required=True)
+    producer_id = fields.Many2one('res.partner', string='Producent')
+    # Text: många drycker saknar årgång, och "NV" förekommer på etiketter.
+    vintage = fields.Char(string='Årgång', size=8)
     comment = fields.Char(string='Kommentar', help='Till exempel vad den passade till.')

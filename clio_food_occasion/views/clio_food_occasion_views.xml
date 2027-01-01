@@ -7,6 +7,9 @@
         <field name="arch" type="xml">
             <form>
                 <header>
+                    <button name="action_read_menu" type="object" string="Läs av fotona"
+                            groups="clio_food_recipe.group_clio_food_ai" invisible="not photo_ids"
+                            confirm="Fotona skickas till Anthropic för avläsning. Fortsätta?"/>
                     <button name="action_check_guests" type="object" string="Vad kan jag laga?"
                             invisible="not participant_ids"/>
                     <button name="action_ratings" type="object" string="Omdömen"/>
@@ -18,7 +21,7 @@
                     <group>
                         <group>
                             <field name="date"/>
-                            <field name="place"/>
+                            <field name="place_id" context="{'default_is_company': True}"/>
                         </group>
                         <group>
                             <field name="circle_ids" widget="many2many_tags"/>
@@ -27,24 +30,32 @@
                     </group>
                     <notebook>
                         <page string="Vad åt vi" name="food">
-                            <field name="menu_ids">
-                                <list>
-                                    <field name="sequence" widget="handle"/>
-                                    <field name="name"/>
-                                    <field name="dish_names"/>
-                                </list>
+                            <field name="food_text" nolabel="1"
+                                   placeholder="Skriv fritt, eller fota menykortet och läs av det."/>
+                            <separator string="Foton"/>
+                            <field name="photo_ids">
+                                <kanban>
+                                    <templates>
+                                        <t t-name="card">
+                                            <field name="image" widget="image"/>
+                                        </t>
+                                    </templates>
+                                </kanban>
                                 <form>
-                                    <group>
-                                        <field name="name" placeholder="Lunch, middag …"/>
-                                    </group>
-                                    <field name="dish_ids">
-                                        <list editable="bottom">
-                                            <field name="sequence" widget="handle"/>
-                                            <field name="name" placeholder="Förrätten, korv med bröd …"/>
-                                            <field name="recipe_ids" widget="many2many_tags"/>
-                                        </list>
-                                    </field>
+                                    <field name="image" widget="image"/>
                                 </form>
+                            </field>
+                            <separator string="Rätter"/>
+                            <div class="text-muted small">
+                                Frivilligt. Behövs för att koppla recept, sätta omdöme och
+                                kontrollera allergier.
+                            </div>
+                            <field name="dish_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name" placeholder="Förrätten, korv med bröd …"/>
+                                    <field name="recipe_ids" widget="many2many_tags"/>
+                                </list>
                             </field>
                         </page>
                         <page string="Vad drack vi" name="drink">
@@ -52,6 +63,8 @@
                                 <list editable="bottom">
                                     <field name="sequence" widget="handle"/>
                                     <field name="name"/>
+                                    <field name="producer_id" context="{'default_is_company': True}"/>
+                                    <field name="vintage"/>
                                     <field name="comment"/>
                                 </list>
                             </field>
@@ -76,7 +89,7 @@
                 <field name="dish_names"/>
                 <field name="circle_ids" widget="many2many_tags" optional="show"/>
                 <field name="participant_count" optional="show"/>
-                <field name="place" optional="hide"/>
+                <field name="place_id" optional="show"/>
             </list>
         </field>
     </record>
@@ -127,6 +140,8 @@
                 <field name="dish_names"/>
                 <field name="participant_ids"/>
                 <field name="circle_ids"/>
+                <field name="place_id"/>
+                <field name="food_text"/>
                 <filter name="date" date="date" string="Datum"/>
                 <filter name="group_month" string="Månad" context="{'group_by': 'date:month'}"/>
                 <filter name="group_circle" string="Sällskap" context="{'group_by': 'circle_ids'}"/>

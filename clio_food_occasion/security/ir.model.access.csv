@@ -1,5 +1,5 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_clio_food_occasion_user,clio.food.occasion user,model_clio_food_occasion,clio_food.group_clio_food_user,1,1,1,1
-access_clio_food_menu_user,clio.food.menu user,model_clio_food_menu,clio_food.group_clio_food_user,1,1,1,1
+access_clio_food_occasion_photo_user,clio.food.occasion.photo user,model_clio_food_occasion_photo,clio_food.group_clio_food_user,1,1,1,1
 access_clio_food_dish_user,clio.food.dish user,model_clio_food_dish,clio_food.group_clio_food_user,1,1,1,1
 access_clio_food_drink_user,clio.food.drink user,model_clio_food_drink,clio_food.group_clio_food_user,1,1,1,1

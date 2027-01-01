@@ -6,7 +6,7 @@
         <field name="model">clio.food.ai.settings</field>
         <field name="arch" type="xml">
             <form string="AI-modell">
-                <p>Modellen som läser av receptkort. Börja med en enkel och liten modell
+                <p>Modellen som läser av receptkort och menykort. Börja med en enkel och liten modell
                    (Haiku). Byt till en större bara om den läser fel.</p>
                 <field name="model_ids" invisible="1"/>
                 <group>

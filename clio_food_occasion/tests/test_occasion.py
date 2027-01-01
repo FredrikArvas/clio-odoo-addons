@@ -1,4 +1,12 @@
-from odoo.exceptions import UserError
+import base64
+import io
+import json
+from unittest.mock import patch
+
+import requests
+from PIL import Image
+
+from odoo.exceptions import AccessError, UserError
 from odoo.tests import Form, TransactionCase, new_test_user, tagged
 
 
@@ -24,12 +32,10 @@ class TestOccasion(TransactionCase):
             form.name = 'Nyår'
             form.participant_ids.add(self.bo)
             form.circle_ids.add(self.circle)
-            with form.menu_ids.new() as menu:
-                menu.name = 'Middag'
-                with menu.dish_ids.new() as dish:
-                    dish.recipe_ids.add(self.recipe)
-                with menu.dish_ids.new() as dish:
-                    dish.name = 'Glass'
+            with form.dish_ids.new() as dish:
+                dish.recipe_ids.add(self.recipe)
+            with form.dish_ids.new() as dish:
+                dish.name = 'Glass'
             with form.drink_ids.new() as drink:
                 drink.name = 'Cider'
         return form.record
@@ -41,9 +47,9 @@ class TestOccasion(TransactionCase):
         self.assertEqual(occasion.drink_ids.name, 'Cider')
 
     def test_dish_needs_name_or_recipe(self):
-        menu = self._occasion().menu_ids
+        occasion = self._occasion()
         with self.assertRaises(UserError):
-            self.env['clio.food.dish'].create({'menu_id': menu.id})
+            self.env['clio.food.dish'].create({'occasion_id': occasion.id})
 
     def test_check_guests_and_ratings_use_participants(self):
         occasion = self._occasion()
@@ -53,13 +59,59 @@ class TestOccasion(TransactionCase):
         ratings = occasion.action_ratings()
         self.assertEqual(ratings['context']['default_recipe_id'], self.recipe.id)
 
-    def test_copy_keeps_menu_not_drinks(self):
+    def test_copy_keeps_dishes_not_drinks(self):
         copy = self._occasion().copy()
         self.assertEqual(copy.dish_names, 'Fiskgryta, Glass')
         self.assertFalse(copy.drink_ids)
 
-    def test_unlink_removes_menus_and_dishes(self):
+    def test_unlink_removes_dishes(self):
         occasion = self._occasion()
-        dishes = occasion.menu_ids.dish_ids
+        dishes = occasion.dish_ids
         occasion.unlink()
         self.assertFalse(dishes.exists())
+
+    def _photographed(self, **values):
+        output = io.BytesIO()
+        Image.new('RGB', (40, 30), 'white').save(output, 'JPEG')
+        return self.env['clio.food.occasion'].create(dict(
+            values, name='Avsmakning',
+            photo_ids=[(0, 0, {'image': base64.b64encode(output.getvalue())})]))
+
+    def _read(self, occasion, menu):
+        response = requests.Response()
+        response.status_code = 200
+        response._content = json.dumps({
+            'stop_reason': 'end_turn', 'model': 'test-model',
+            'usage': {'input_tokens': 10, 'output_tokens': 5},
+            'content': [{'type': 'text', 'text': json.dumps(menu)}]}).encode()
+        self.env.user.sudo().group_ids |= self.env.ref('clio_food_recipe.group_clio_food_ai')
+        with patch.dict('os.environ', {'ANTHROPIC_API_KEY': 'test-key'}), \
+                patch('requests.post', return_value=response) as post:
+            occasion.action_read_menu()
+        return post
+
+    def test_menu_photo_fills_empty_fields(self):
+        occasion = self._photographed()
+        self._read(occasion, {
+            'text': 'Ostron\nAnka', 'dishes': ['Ostron', 'Anka', ' '],
+            'drinks': [{'name': 'Chablis', 'producer': 'Testgården', 'vintage': '2022'},
+                       {'name': 'Vatten', 'producer': '', 'vintage': ''}]})
+        self.assertEqual(occasion.dish_names, 'Ostron, Anka')
+        self.assertEqual(occasion.food_text, 'Ostron\nAnka')
+        self.assertEqual(occasion.drink_ids.mapped('name'), ['Chablis', 'Vatten'])
+        wine = occasion.drink_ids[0]
+        self.assertEqual(wine.vintage, '2022')
+        self.assertTrue(
+            wine.producer_id.name == 'Testgården' or 'Testgården' in wine.comment)
+
+    def test_reading_keeps_what_is_written(self):
+        occasion = self._photographed(food_text='Mina ord')
+        self._read(occasion, {'text': 'Annat', 'dishes': ['Soppa'], 'drinks': []})
+        self.assertEqual(occasion.food_text, 'Mina ord')
+        self.assertEqual(occasion.dish_names, 'Soppa')
+
+    def test_reading_needs_permission_and_a_menu(self):
+        with self.assertRaises(AccessError):
+            self._photographed().action_read_menu()
+        with self.assertRaises(UserError):
+            self._read(self._photographed(), {'text': '', 'dishes': [], 'drinks': []})

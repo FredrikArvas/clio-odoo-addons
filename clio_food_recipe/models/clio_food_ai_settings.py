@@ -12,6 +12,8 @@ _logger = logging.getLogger(__name__)
 
 MODEL_PARAM = 'clio_food_recipe.llm_model'
 LIST_TIMEOUT_SECONDS = 30
+# Under Odoos tidsgräns för en begäran (120 s som förval).
+TIMEOUT_SECONDS = 100
 
 
 class ClioFoodAiModel(models.TransientModel):
@@ -45,6 +47,43 @@ class ClioFoodAiSettings(models.TransientModel):
         if not key:
             raise UserError('Ingen API-nyckel är inställd på servern.')
         return key
+
+    @api.model
+    def _call_reader(self, images, parse, **request):
+        """Skicka bilder för avläsning. Returnerar (tolkat svar, modell och tokens)."""
+        model = self._current_model()
+        body = card_reader.build_request(images, model, **request)
+        api_key = self._api_key()
+        try:
+            response = requests.post(
+                card_reader.ANTHROPIC_URL,
+                headers=card_reader.build_headers(api_key, body),
+                json=body,
+                timeout=TIMEOUT_SECONDS,
+            )
+            response.raise_for_status()
+            data = response.json()
+            usage = data.get('usage') or {}
+            _logger.info(
+                'clio_food_recipe: %s uid=%s tokens in=%s ut=%s', data.get('model'),
+                self.env.uid, usage.get('input_tokens'), usage.get('output_tokens'))
+            used = {'model': data.get('model') or model,
+                    'input': usage.get('input_tokens'), 'output': usage.get('output_tokens')}
+            return parse(data), used
+        except card_reader.CardError as exc:
+            raise UserError(str(exc)) from exc
+        except requests.Timeout as exc:
+            _logger.warning('clio_food_recipe: timeout vid avläsning')
+            raise UserError('AI-tjänsten svarade inte i tid. Försök igen.') from exc
+        except (requests.RequestException, ValueError) as exc:
+            failed = getattr(exc, 'response', None)
+            status = getattr(failed, 'status_code', None)
+            _logger.warning(
+                'clio_food_recipe: fel vid avläsning %s status=%s %s', type(exc).__name__,
+                status, (failed.text[:500] if failed is not None else ''))
+            if status == 429:
+                raise UserError('För många avläsningar just nu. Vänta en minut.') from exc
+            raise UserError(f'Avläsningen misslyckades ({status or type(exc).__name__}).') from exc
 
     @api.model
     def _check_admin(self):

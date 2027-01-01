@@ -49,20 +49,23 @@ class CardError(Exception):
     """Svaret går inte att använda. Texten visas för användaren."""
 
 
-def build_request(images, model):
-    """``images`` är JPEG-bilder som bytes. Parametrarna följer vad modellen klarar."""
+def build_request(images, model, system=None, schema=None, instruction='Skriv av receptet.'):
+    """``images`` är JPEG-bilder som bytes. Parametrarna följer vad modellen klarar.
+
+    Utan ``system`` och ``schema`` läses ett receptkort.
+    """
     content = [
         {'type': 'image', 'source': {
             'type': 'base64', 'media_type': 'image/jpeg',
             'data': base64.b64encode(image).decode('ascii')}}
         for image in images
     ]
-    content.append({'type': 'text', 'text': 'Skriv av receptet.'})
+    content.append({'type': 'text', 'text': instruction})
     body = {
         'model': model,
         'max_tokens': MAX_TOKENS,
-        'system': SYSTEM_PROMPT,
-        'output_config': {'format': {'type': 'json_schema', 'schema': SCHEMA}},
+        'system': system or SYSTEM_PROMPT,
+        'output_config': {'format': {'type': 'json_schema', 'schema': schema or SCHEMA}},
         'messages': [{'role': 'user', 'content': content}],
     }
     if not model.startswith(NO_EFFORT_PREFIXES):
@@ -91,8 +94,8 @@ def usable_models(data):
     return found
 
 
-def parse_response(data):
-    """{'title', 'ingredients', 'instructions'} ur API-svaret."""
+def response_json(data):
+    """JSON-objektet ur API-svaret."""
     stop = data.get('stop_reason')
     if stop == 'refusal':
         raise CardError('AI-tjänsten avböjde att läsa bilden.')
@@ -101,13 +104,21 @@ def parse_response(data):
     text = ''.join(
         block.get('text', '') for block in data.get('content', []) if block.get('type') == 'text')
     try:
-        result = json.loads(text)
+        return json.loads(text)
+    except ValueError as exc:
+        raise CardError('Svaret från AI-tjänsten gick inte att tolka. Försök igen.') from exc
+
+
+def parse_response(data):
+    """{'title', 'ingredients', 'instructions'} ur API-svaret."""
+    result = response_json(data)
+    try:
         parsed = {
             'title': result['title'].strip(),
             'ingredients': [line.strip() for line in result['ingredients'] if line.strip()],
             'instructions': result['instructions'].strip(),
         }
-    except (ValueError, KeyError, TypeError, AttributeError) as exc:
+    except (KeyError, TypeError, AttributeError) as exc:
         raise CardError('Svaret från AI-tjänsten gick inte att tolka. Försök igen.') from exc
     if not parsed['ingredients']:
         raise CardError('Hittade inga ingredienser i bilden.')
