@@ -104,9 +104,10 @@ class ClioFoodDrink(models.Model):
         'clio.food.occasion', string='Tillfälle', required=True, index=True,
         ondelete='cascade')
     sequence = fields.Integer(default=10)
-    name = fields.Char(string='Dryck', required=True)
-    producer_id = fields.Many2one('res.partner', string='Producent')
-    # Text: många drycker saknar årgång, och "NV" förekommer på etiketter.
-    vintage = fields.Char(string='Årgång', size=8)
+    beverage_id = fields.Many2one(
+        'clio.food.beverage', string='Dryck', required=True, index=True, ondelete='restrict')
+    name = fields.Char(related='beverage_id.name')
+    producer_id = fields.Many2one(related='beverage_id.producer_id')
+    vintage = fields.Char(related='beverage_id.vintage')
+    image = fields.Image(related='beverage_id.image')
     comment = fields.Char(string='Kommentar', help='Till exempel vad den passade till.')
-    image = fields.Image(string='Bild', max_width=1200, max_height=1200)

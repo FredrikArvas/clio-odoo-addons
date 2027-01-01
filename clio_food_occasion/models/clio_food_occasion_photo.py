@@ -8,6 +8,7 @@ from odoo.tools.image import image_process
 from odoo.addons.clio_food_recipe.lib import card_reader
 
 from ..lib import menu_reader
+from .clio_food_beverage import exact_pattern
 
 AI_GROUP = 'clio_food_recipe.group_clio_food_ai'
 MAX_PHOTOS = 4
@@ -77,19 +78,19 @@ class ClioFoodOccasion(models.Model):
         self.write(values)
 
     def _drink_values(self, drink, sequence):
-        values = {'name': drink['name'], 'sequence': sequence, 'vintage': drink['vintage']}
+        values = {'sequence': sequence}
+        producer = self.env['res.partner']
         if drink['producer']:
             producer = self._find_or_create_producer(drink['producer'])
-            if producer:
-                values['producer_id'] = producer.id
-            else:
+            if not producer:
                 values['comment'] = f"Producent: {drink['producer']}"
+        values['beverage_id'] = self.env['clio.food.beverage']._find_or_create(
+            drink['name'], producer, drink['vintage']).id
         return values
 
     def _find_or_create_producer(self, name):
         partners = self.env['res.partner']
-        exact = name.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_')
-        found = partners.search([('name', '=ilike', exact)], limit=1)
+        found = partners.search([('name', '=ilike', exact_pattern(name))], limit=1)
         if found or not partners.has_access('create'):
             return found
         return partners.create({'name': name, 'is_company': True})

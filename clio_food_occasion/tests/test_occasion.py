@@ -37,7 +37,7 @@ class TestOccasion(TransactionCase):
             with form.dish_ids.new() as dish:
                 dish.name = 'Glass'
             with form.drink_ids.new() as drink:
-                drink.name = 'Cider'
+                drink.beverage_id = self.env['clio.food.beverage'].create({'name': 'Cider'})
         return form.record
 
     def test_form_fills_participants_and_names_dishes(self):
@@ -113,6 +113,14 @@ class TestOccasion(TransactionCase):
             self._photographed().action_read_menu()
         with self.assertRaises(UserError):
             self._read(self._photographed(), {'text': '', 'dishes': [], 'drinks': []})
+
+    def test_reading_reuses_the_register(self):
+        cider = self.env['clio.food.beverage'].create({'name': 'Cider'})
+        occasion = self._photographed()
+        self._read(occasion, {'text': '', 'dishes': [], 'drinks': [
+            {'name': 'cider', 'producer': '', 'vintage': ''}]})
+        self.assertEqual(occasion.drink_ids.beverage_id, cider)
+        self.assertEqual(cider.occasion_count, 1)
 
     def _rate(self, occasion):
         action = occasion.action_ratings()

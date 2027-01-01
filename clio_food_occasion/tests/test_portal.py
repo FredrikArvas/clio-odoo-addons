@@ -55,7 +55,8 @@ class TestOccasionPortal(HttpCase):
             'participant_ids': [Command.set(participants.ids)],
             'circle_ids': [Command.set(circle_ids.ids if circle_ids else [])],
             'dish_ids': [Command.create({'recipe_ids': [Command.set(self.recipe.ids)]})],
-            'drink_ids': [Command.create({'name': 'Testcider', 'vintage': '2022'})],
+            'drink_ids': [Command.create({'beverage_id': self.env['clio.food.beverage'].create(
+                {'name': 'Testcider', 'vintage': '2022'}).id})],
             'photo_ids': [Command.create({'image': _photo()})],
         })
 
@@ -117,7 +118,7 @@ class TestOccasionPortal(HttpCase):
         url = f'{self.url}/drink/{drink.id}/image'
         self.assertNotIn(url, self._get('occasion.anna', self.url).text)
         self.assertEqual(self.url_open(url).status_code, 404, 'Ingen bild än')
-        drink.sudo().image = _photo()
+        drink.beverage_id.sudo().image = _photo()
         self.assertIn(url, self._get('occasion.anna', self.url).text)
         response = self.url_open(url)
         self.assertEqual(response.headers['Content-Type'], 'image/jpeg')
@@ -125,7 +126,7 @@ class TestOccasionPortal(HttpCase):
             self.assertFalse(dict(image.getexif()))
         self.assertEqual(self._get('occasion.outsider', url).status_code, 404)
         # Drycken nås bara genom sitt eget tillfälle.
-        self.other.drink_ids.sudo().image = _photo()
+        self.other.drink_ids.beverage_id.sudo().image = _photo()
         foreign = f'{self.url}/drink/{self.other.drink_ids.id}/image'
         self.assertEqual(self._get('occasion.anna', foreign).status_code, 404)
 
