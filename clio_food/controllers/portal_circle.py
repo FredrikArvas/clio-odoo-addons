@@ -1,7 +1,7 @@
 """Egna sällskap i portalen.
 
 Den som skapar ett sällskap blir värd. Andra går med via en inbjudningslänk och
-måste godkännas av en värd innan de ser något. Inga kontakter kan sökas fram.
+blir medlemmar direkt. Värden kan stänga länken, ge den ett slutdatum och ta bort medlemmar. Inga kontakter kan sökas fram.
 Alla rutter använder sudo() och kontrollerar själva att den inloggade får göra det.
 """
 from odoo import fields, http
@@ -46,7 +46,9 @@ class FoodCirclePortal(FoodPortal):
             'page_name': 'food',
             'circle': circle,
             'partner': self._own_partner(),
-            'invite_url': f'{base_url}/my/food/join/{circle._get_invite_token()}',
+            'invite_url': None if circle.invite_closed
+            else f'{base_url}/my/food/join/{circle._get_invite_token()}',
+            'link_expired': not circle.invite_closed and not circle._link_is_open(),
             'saved': request.params.get('saved'),
         })
 
@@ -85,6 +87,24 @@ class FoodCirclePortal(FoodPortal):
         circle.invite_token = False
         return request.redirect(f'/my/food/circle/{circle.id}/manage?saved=yes')
 
+    @http.route('/my/food/circle/<int:circle_id>/link', type='http', auth='user',
+                website=True, methods=['POST'])
+    def circle_link(self, circle_id, action=None, expires='', **post):
+        circle = self._hosted(circle_id)
+        if not circle or action not in ('close', 'open', 'expires'):
+            return request.not_found()
+        saved = 'yes'
+        if action == 'close':
+            circle._close_link()
+        elif action == 'open':
+            circle.write({'invite_closed': False, 'invite_expires': False})
+        else:
+            try:
+                circle.invite_expires = fields.Date.to_date(expires) if expires else False
+            except ValueError:
+                saved = 'invalid'
+        return request.redirect(f'/my/food/circle/{circle.id}/manage?saved={saved}')
+
     @http.route('/my/food/circle/<int:circle_id>/delete', type='http', auth='user',
                 website=True, methods=['POST'])
     def circle_delete(self, circle_id, **post):
@@ -109,14 +129,13 @@ class FoodCirclePortal(FoodPortal):
     def circle_join(self, token, **post):
         circle = request.env['clio.food.circle'].sudo().search(
             [('invite_token', '=', token)], limit=1)
-        if not circle or not circle._is_open():
+        if not circle or not circle._link_is_open():
             return request.not_found()
         partner = self._own_partner()
         is_member = partner in circle.membership_ids.partner_id
         if request.httprequest.method == 'POST' and not is_member:
-            circle.write({'membership_ids': [
-                (0, 0, {'partner_id': partner.id, 'is_pending': True})]})
-            return request.redirect('/my/food?saved=requested')
+            circle.write({'membership_ids': [(0, 0, {'partner_id': partner.id})]})
+            return request.redirect(f'/my/food/start?circle={circle.id}')
         return request.render('clio_food.portal_food_join', {
             'page_name': 'food', 'circle': circle, 'token': token, 'is_member': is_member,
         })

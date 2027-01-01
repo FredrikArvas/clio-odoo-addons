@@ -170,6 +170,7 @@ class RecipePortal(http.Controller):
         skipped = self._to_ids(skip)
         recipes = request.env['clio.food.recipe'].sudo()
         suggested = recipes._suggest_for(partner, skipped)
+        shown = recipes.search(recipes._shown_domain())
         return request.render('clio_food_recipe.portal_review', {
             'page_name': 'recipes',
             'recipes': suggested,
@@ -178,8 +179,8 @@ class RecipePortal(http.Controller):
             'later': LATER,
             'answer_groups': [('Har ätit', RATINGS), ('Har inte ätit', INTERESTS)],
             'dish_types': dict(recipes._fields['dish_type'].selection),
-            'answered_count': len(self._own_answers(
-                partner, recipes.search(recipes._shown_domain()))),
+            'answered_count': len(self._own_answers(partner, shown)),
+            'total_count': len(shown),
         })
 
     @http.route('/my/recipes/rate/save', type='http', auth='user', website=True,

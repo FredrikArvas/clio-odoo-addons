@@ -54,7 +54,8 @@ class TestFoodJoin(HttpCase):
         user = self._users()
         self.assertTrue(user.share)
         member = self.circle.membership_ids
-        self.assertEqual((member.partner_id, member.is_pending), (user.partner_id, True))
+        self.assertEqual((member.partner_id, member.is_pending), (user.partner_id, False))
+        self.assertFalse(member.is_shared)
 
     def test_used_link_does_not_log_in_again(self):
         self._request()
@@ -79,6 +80,18 @@ class TestFoodJoin(HttpCase):
         self.circle.invite_token = False
         self.assertEqual(self.url_open(f'{self.join}/confirm?key={key}').status_code, 404)
         self.assertFalse(self._users())
+
+    def test_closed_or_expired_link_is_dead(self):
+        yesterday = fields.Date.subtract(self._today(), days=1)
+        self.circle.invite_expires = yesterday
+        self.assertEqual(self.url_open(self.join).status_code, 404)
+        self.circle.invite_expires = False
+        self.assertEqual(self.url_open(self.join).status_code, 200)
+        self.circle._close_link()
+        self.assertEqual(self.url_open(self.join).status_code, 404)
+        self.circle.invite_closed = False
+        self.assertNotEqual(self.circle._get_invite_token(), self.token)
+        self.assertEqual(self.url_open(self.join).status_code, 404)
 
     def test_daily_limit(self):
         self.env['ir.config_parameter'].set_param(

@@ -20,6 +20,8 @@ class ResPartner(models.Model):
         string='Samtycke till hälsouppgifter', groups=FOOD_GROUP, copy=False, readonly=True)
     food_consent_version = fields.Char(
         string='Samtyckestextens version', groups=FOOD_GROUP, copy=False, readonly=True)
+    food_start_date = fields.Date(
+        string='Guiden genomförd', groups=FOOD_GROUP, copy=False, readonly=True)
     food_membership_ids = fields.One2many(
         'clio.food.membership', 'partner_id', string='Sällskap', groups=FOOD_GROUP)
     food_is_visible = fields.Boolean(

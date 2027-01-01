@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="portal_food_start" name="Matrådgivaren: kom igång">
+        <t t-call="portal.portal_layout">
+            <div class="o_food_start mx-auto py-3">
+                <div class="progress mb-3" role="progressbar" aria-label="Steg i guiden"
+                     t-att-aria-valuenow="step_number" aria-valuemin="1"
+                     t-att-aria-valuemax="step_count">
+                    <div class="progress-bar"
+                         t-attf-style="width: #{100 * step_number // step_count}%"/>
+                </div>
+                <t t-if="step == 'consent'" t-call="clio_food.portal_food_start_consent"/>
+                <t t-elif="step == 'allergy'" t-call="clio_food.portal_food_start_allergy"/>
+                <t t-elif="step == 'dislike'" t-call="clio_food.portal_food_start_dislike"/>
+                <t t-else="" t-call="clio_food.portal_food_start_confirm"/>
+                <p class="small text-center mt-3 mb-0">
+                    <a href="/my?skip_start=1">Hoppa över</a> ·
+                    <a href="/my/food">Hela listan</a> ·
+                    <a href="/my/food/privacy">Så hanteras uppgifterna</a>
+                </p>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_food_start_consent" name="Guiden: samtycke">
+        <h2>Hej <t t-out="partner.name"/>!</h2>
+        <p t-if="membership">Du är med i <strong t-out="membership.circle_id.name"/>. Berätta vad du
+            tål och tycker om, så slipper värden fråga. Det tar ett par minuter.</p>
+        <t t-if="not consent_date">
+            <h5>Får vi spara allergier?</h5>
+            <p>Det är uppgifter om din hälsa. Vi sparar dem bara om du säger ja.</p>
+            <form action="/my/food/start/consent" method="post">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <input type="hidden" name="circle" t-att-value="circle_id"/>
+                <div class="form-check mb-3">
+                    <input type="checkbox" class="form-check-input" name="accept" value="1"
+                           id="start_accept" required="required"/>
+                    <label class="form-check-label" for="start_accept">
+                        Jag är minst 18 år och säger ja till att mina allergier och intoleranser
+                        sparas, för att den som lagar mat ska kunna ta hänsyn till dem. Jag kan
+                        när som helst ta tillbaka mitt ja.
+                    </label>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg w-100">Spara mitt ja</button>
+            </form>
+            <a class="btn btn-link w-100"
+               t-attf-href="/my/food/start?step=dislike&amp;circle=#{circle_id}">Inte nu</a>
+        </t>
+        <a t-else="" class="btn btn-primary btn-lg w-100"
+           t-attf-href="/my/food/start?step=allergy&amp;circle=#{circle_id}">Vidare</a>
+    </template>
+
+    <template id="portal_food_start_allergy" name="Guiden: allergier">
+        <h2>Är det något du inte tål?</h2>
+        <p>Tryck på det som gäller dig. Saknas något finns det i hela listan.</p>
+        <form action="/my/food/start/allergy" method="post">
+            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+            <input type="hidden" name="circle" t-att-value="circle_id"/>
+            <div t-if="unconfirmed" class="alert alert-warning" role="alert">
+                Skyddet blir svagare för <t t-out="', '.join(unconfirmed)"/>.
+                <div class="form-check">
+                    <input type="checkbox" class="form-check-input" name="confirm_lower" value="1"
+                           id="start_lower"/>
+                    <label class="form-check-label" for="start_lower">Ja, ändra ändå.</label>
+                </div>
+            </div>
+            <div class="o_food_chips mb-3">
+                <details t-foreach="rows" t-as="row" class="o_food_chip">
+                    <summary t-out="row[0].name"/>
+                    <div class="btn-group flex-wrap mt-2" role="group"
+                         t-att-aria-label="row[0].name">
+                        <t t-foreach="[('', 'Nej'), ('allergy', 'Allergi'),
+                                       ('intolerance', 'Intolerans'), ('avoid', 'Äter inte')]"
+                           t-as="option">
+                            <t t-set="field_id" t-value="'level_%s_%s' % (row[0].id, option[0])"/>
+                            <input type="radio" class="btn-check" t-att-id="field_id"
+                                   t-attf-name="level_#{row[0].id}" t-att-value="option[0]"
+                                   t-att-checked="'checked' if (row[1] if row[1] in ('allergy', 'intolerance', 'avoid') else '') == option[0] else None"/>
+                            <label class="btn btn-sm btn-outline-primary" t-att-for="field_id"
+                                   t-out="option[1]"/>
+                        </t>
+                    </div>
+                </details>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg w-100">Vidare</button>
+        </form>
+    </template>
+
+    <template id="portal_food_start_dislike" name="Guiden: ogillar">
+        <h2>Vad slipper du helst?</h2>
+        <p>Frivilligt.</p>
+        <form action="/my/food/start/dislike" method="post">
+            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+            <input type="hidden" name="circle" t-att-value="circle_id"/>
+            <div class="o_food_chips mb-3">
+                <t t-foreach="rows" t-as="row">
+                    <input type="checkbox" class="btn-check" name="dislike"
+                           t-attf-id="dislike_#{row[0].id}" t-att-value="row[0].id"
+                           t-att-checked="'checked' if row[1] == 'dislike' else None"/>
+                    <label class="btn btn-outline-primary rounded-pill"
+                           t-attf-for="dislike_#{row[0].id}" t-out="row[0].name"/>
+                </t>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg w-100">Vidare</button>
+        </form>
+    </template>
+
+    <template id="portal_food_start_confirm" name="Guiden: stämmer det">
+        <h2>Stämmer det?</h2>
+        <div class="card mb-3">
+            <div class="card-body">
+                <div t-if="not consent_date">Allergier: okända</div>
+                <div t-foreach="summary" t-as="line">
+                    <strong t-out="line[0]"/>: <t t-out="', '.join(line[1])"/>
+                </div>
+                <div t-if="consent_date and not summary">Inget registrerat</div>
+            </div>
+        </div>
+        <form action="/my/food/start/finish" method="post">
+            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+            <input type="hidden" name="circle" t-att-value="circle_id"/>
+            <t t-if="membership and not membership.is_shared">
+                <div class="form-check mb-3">
+                    <input type="checkbox" class="form-check-input" name="share" value="1"
+                           id="start_share"/>
+                    <label class="form-check-label" for="start_share">
+                        Dela mitt namn och min matlista i
+                        <t t-out="membership.circle_id.name"/>.
+                        <t t-if="membership.circle_id.visibility == 'members'">Alla medlemmar ser
+                            den, även de som går med senare via länken.</t>
+                        <t t-else="">Bara värdarna
+                            (<t t-out="', '.join(membership.circle_id.host_ids.mapped('name'))"/>)
+                            ser den.</t>
+                    </label>
+                </div>
+            </t>
+            <p t-elif="membership">Du delar din matlista i
+                <t t-out="membership.circle_id.name"/>.</p>
+            <button type="submit" class="btn btn-success btn-lg w-100">
+                <t t-if="consent_date">Stämmer – <t t-out="done_label"/></t>
+                <t t-else="">Spara och <t t-out="done_label"/></t>
+            </button>
+        </form>
+        <a class="btn btn-link w-100"
+           t-attf-href="/my/food/start?circle=#{circle_id}">Ändra</a>
+    </template>
+
+</odoo>

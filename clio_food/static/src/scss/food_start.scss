@@ -1,0 +1,32 @@
+// Guiden /my/food/start: brickor som går att trycka på, utan JavaScript.
+.o_food_start {
+    max-width: 32rem;
+
+    .o_food_chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+    }
+
+    .o_food_chip {
+        border: 1px solid var(--border-color, #dee2e6);
+        border-radius: 1.5rem;
+        padding: .5rem 1rem;
+
+        summary {
+            cursor: pointer;
+            list-style: none;
+        }
+
+        &[open] {
+            flex-basis: 100%;
+            border-radius: .75rem;
+        }
+
+        &:has(input:checked:not([value=""])) {
+            border-color: var(--primary, #714b67);
+            border-width: 2px;
+            font-weight: 600;
+        }
+    }
+}

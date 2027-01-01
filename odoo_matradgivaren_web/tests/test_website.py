@@ -1,4 +1,4 @@
-from odoo.tests.common import HttpCase, tagged
+from odoo.tests import HttpCase, new_test_user, tagged
 
 
 @tagged('post_install', '-at_install')
@@ -45,3 +45,18 @@ class TestWebsite(HttpCase):
 
     def test_footer_links_to_contact(self):
         self.assertIn('href="/contactus"', self.url_open('/').text)
+
+    def test_new_portal_user_meets_the_guide_first(self):
+        user = new_test_user(
+            self.env, login='ny.medlem', password='ny.medlem-losenord', groups='base.group_portal')
+        self.authenticate('ny.medlem', 'ny.medlem-losenord')
+        self.assertTrue(self.url_open('/my').url.endswith('/my/food/start'))
+        user.partner_id.food_start_date = '2027-01-01'
+        self.assertTrue(self.url_open('/my').url.endswith('/my'))
+
+    def test_the_guide_can_be_skipped(self):
+        new_test_user(
+            self.env, login='ny.medlem', password='ny.medlem-losenord', groups='base.group_portal')
+        self.authenticate('ny.medlem', 'ny.medlem-losenord')
+        self.assertNotIn('/my/food/start', self.url_open('/my?skip_start=1').url)
+        self.assertNotIn('/my/food/start', self.url_open('/my').url)

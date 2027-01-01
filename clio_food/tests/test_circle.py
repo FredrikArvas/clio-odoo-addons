@@ -193,10 +193,15 @@ class TestCircle(HttpCase):
         join = f'/my/food/join/{circle.invite_token}'
 
         self._post_as(self.ute, join)
-        request_row = circle.membership_ids.filtered(lambda m: m.partner_id == self.ute.partner_id)
-        self.assertTrue(request_row.is_pending)
+        row = circle.membership_ids.filtered(lambda m: m.partner_id == self.ute.partner_id)
+        self.assertFalse(row.is_pending)
+        self.assertFalse(row.is_shared)
+        self.assertTrue(circle._can_view_lists(self.ute.partner_id))
+
+        # En väntande rad (äldre förfrågan) godkänns fortfarande av värden.
+        row.is_pending = True
         self.assertFalse(circle._can_view_lists(self.ute.partner_id))
-        self.assertEqual(self._get(self.ute, f'/my/food/circle/{circle.id}').status_code, 404)
+        request_row = row
 
         self._post_as(self.tyst, f'/my/food/circle/{circle.id}/member',
                       membership_id=request_row.id, action='approve')

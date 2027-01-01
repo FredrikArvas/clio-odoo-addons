@@ -1,7 +1,7 @@
 """Gå med i ett sällskap via länken, även utan konto.
 
 Själva kontoskapandet ligger i ``clio_magic_login``. Vägen finns bara för den som har
-ett sällskaps länk, och den nya användaren väntar som vanligt på att värden godkänner.
+ett sällskaps länk. Länken är värdens inbjudan: den som går med blir medlem direkt.
 """
 import logging
 
@@ -67,15 +67,14 @@ class FoodJoinPortal(LinkSignup, FoodCirclePortal):
             return self._join_page(circle, token, state='confirm', key=key, underage=True)
         # Aldrig extra behörigheter den här vägen; recepten delar administratören ut.
         user = request.env['res.users']._create_portal_user(email, name=name)
-        circle.write({'membership_ids': [
-            (0, 0, {'partner_id': user.partner_id.id, 'is_pending': True})]})
+        circle.write({'membership_ids': [(0, 0, {'partner_id': user.partner_id.id})]})
         self._log_in(user)
-        return request.redirect('/my/food?saved=requested')
+        return request.redirect(f'/my/food/start?circle={circle.id}')
 
     def _open_circle(self, token):
         circle = request.env['clio.food.circle'].sudo().search(
             [('invite_token', '=', token)], limit=1)
-        return circle if circle and circle._is_open() else None
+        return circle if circle and circle._link_is_open() else None
 
     def _join_page(self, circle, token, state='form', key=None, underage=False):
         return request.render('clio_food.portal_food_join_public', {

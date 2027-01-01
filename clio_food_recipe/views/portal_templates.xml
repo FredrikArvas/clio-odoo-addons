@@ -160,7 +160,7 @@
                 <h2>Betygsätt recept</h2>
                 <p class="text-muted">
                     Svara på dem du kan. Nästa fem väljs efter dina svar.
-                    Du har svarat på <t t-out="answered_count"/> recept.
+                    Du har svarat på <t t-out="answered_count"/> av <t t-out="total_count"/> recept.
                 </p>
                 <div t-if="not recipes" class="alert alert-success" role="status">
                     Du har svarat på alla recept som går att visa.

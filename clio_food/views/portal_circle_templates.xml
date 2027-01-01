@@ -27,15 +27,40 @@
                 <div t-elif="saved" class="alert alert-success" role="status">Sparat.</div>
 
                 <h5>Bjud in</h5>
-                <p class="small text-muted">
-                    Skicka länken till dem du vill ha med. Den som saknar konto lägger upp ett via
-                    mejl. Alla väntar tills du godkänner dem.
-                </p>
-                <input class="form-control mb-2" type="text" readonly="readonly"
-                       t-att-value="invite_url" onclick="this.select()"/>
-                <form t-attf-action="/my/food/circle/#{circle.id}/newlink" method="post" class="mb-4">
+                <t t-if="invite_url">
+                    <p class="small text-muted">
+                        Dela länken, till exempel i en gruppchatt. Alla som har den kan gå med
+                        direkt, även om den skickas vidare.
+                        <t t-if="circle.visibility == 'members'">
+                            I det här sällskapet ser alla medlemmar de delade matlistorna.
+                        </t>
+                    </p>
+                    <div t-if="link_expired" class="alert alert-warning">Länken gäller inte längre.</div>
+                    <input class="form-control mb-2" type="text" readonly="readonly"
+                           aria-label="Inbjudningslänk"
+                           t-att-value="invite_url" onclick="this.select()"/>
+                    <form t-attf-action="/my/food/circle/#{circle.id}/link" method="post"
+                          class="d-flex flex-wrap gap-2 align-items-end mb-2">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <label class="small">Gäller till och med
+                            <input class="form-control form-control-sm" type="date" name="expires"
+                                   t-att-value="circle.invite_expires or ''"/>
+                        </label>
+                        <button type="submit" name="action" value="expires"
+                                class="btn btn-sm btn-outline-primary">Spara datum</button>
+                        <button type="submit" name="action" value="close"
+                                class="btn btn-sm btn-outline-danger">Stäng länken</button>
+                    </form>
+                    <form t-attf-action="/my/food/circle/#{circle.id}/newlink" method="post" class="mb-4">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <button type="submit" class="btn btn-link p-0">Byt länk (den gamla slutar gälla)</button>
+                    </form>
+                </t>
+                <form t-else="" t-attf-action="/my/food/circle/#{circle.id}/link" method="post" class="mb-4">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                    <button type="submit" class="btn btn-link p-0">Byt länk (den gamla slutar gälla)</button>
+                    <p class="small text-muted">Länken är stängd. Ingen kan gå med.</p>
+                    <button type="submit" name="action" value="open"
+                            class="btn btn-sm btn-outline-primary">Öppna med en ny länk</button>
                 </form>
 
                 <h5>Medlemmar</h5>
@@ -89,14 +114,14 @@
             <div class="mx-auto py-3" style="max-width: 40rem;">
                 <h2 t-out="circle.name"/>
                 <p>Värd: <t t-out="', '.join(circle.host_ids.mapped('name'))"/></p>
-                <p t-if="is_member">Du är redan med eller har redan frågat.</p>
+                <p t-if="is_member">Du är redan med eller har redan frågat. <a href="/my/food/start">Till guiden</a></p>
                 <form t-else="" t-attf-action="/my/food/join/#{token}" method="post">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                     <p>
-                        Värden ser ditt namn och din e-postadress när du frågar. Din matlista delas
-                        inte förrän du själv slår på det.
+                        Värden ser ditt namn och din e-postadress. Din matlista delas inte
+                        förrän du själv slår på det.
                     </p>
-                    <button type="submit" class="btn btn-primary w-100">Be att få gå med</button>
+                    <button type="submit" class="btn btn-primary w-100">Gå med</button>
                 </form>
                 <a href="/my/food" class="btn btn-link p-0">Till min matlista</a>
             </div>

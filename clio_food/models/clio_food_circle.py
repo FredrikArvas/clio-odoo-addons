@@ -27,6 +27,10 @@ class ClioFoodCircle(models.Model):
     shared_count = fields.Integer(compute='_compute_counts', string='Delar matlista')
     active = fields.Boolean(default=True)
     invite_token = fields.Char(copy=False, index=True, groups=MANAGER_GROUP)
+    invite_expires = fields.Date(
+        string='Länken gäller till och med', copy=False,
+        help='Efter det datumet går det inte att gå med via länken. Tomt = tills den stängs.')
+    invite_closed = fields.Boolean(string='Länken är stängd', copy=False, tracking=True)
 
     def _get_invite_token(self):
         """Skapas när den behövs, så att varje sällskap får en egen."""
@@ -63,6 +67,18 @@ class ClioFoodCircle(models.Model):
         today = fields.Date.context_today(self)
         return self.active and (not self.end_date or self.end_date >= today)
 
+    def _link_is_open(self):
+        """Går det att gå med via länken? Den som har den blir medlem direkt."""
+        self.ensure_one()
+        today = fields.Date.context_today(self)
+        return (self._is_open() and not self.invite_closed
+                and (not self.invite_expires or self.invite_expires >= today))
+
+    def _close_link(self):
+        """Nyckeln kastas, så att en stängd länk aldrig börjar gälla igen."""
+        self.ensure_one()
+        self.write({'invite_closed': True, 'invite_token': False, 'invite_expires': False})
+
     def _can_view_lists(self, partner):
         """Får `partner` se delade matlistor i sällskapet?"""
         self.ensure_one()
@@ -91,7 +107,7 @@ class ClioFoodMembership(models.Model):
     shared_date = fields.Date(string='Delar sedan', readonly=True, copy=False)
     is_pending = fields.Boolean(
         string='Väntar på godkännande', tracking=True,
-        help='Har bett att få gå med via länken. Ser inget förrän en värd godkänt.')
+        help='Väntar på att en värd godkänner. Den som går med via länken är medlem direkt.')
 
     _circle_partner_uniq = models.Constraint(
         'UNIQUE(circle_id, partner_id)', 'Personen är redan med i sällskapet.')

@@ -63,10 +63,17 @@ class TestRecipePortal(HttpCase):
         self.assertEqual((ratings.partner_id, ratings.rating), (self.anna.partner_id, 'dislike'))
         self.assertEqual(self._rate('hittepå').status_code, 404)
 
+    def test_review_shows_answered_of_total(self):
+        recipes = self.env['clio.food.recipe']
+        total = recipes.search_count(recipes._shown_domain())
+        self.authenticate('recipe.bo', PASSWORD)
+        page = ' '.join(self.url_open('/my/recipes/rate').text.split())
+        self.assertIn(f'Du har svarat på 0 av {total} recept.', page)
+
     def test_every_portal_account_sees_recipes(self):
         self.authenticate('recipe.bo', PASSWORD)
         self.assertIn('Testgryta', self.url_open(self.url).text)
-        self.assertIn('/my/recipes', self.url_open('/my').text)
+        self.assertIn('/my/recipes', self.url_open('/my?skip_start=1').text)
 
     def test_internal_user_without_group_sees_nothing(self):
         new_test_user(self.env, login='recipe.staff', password=PASSWORD,

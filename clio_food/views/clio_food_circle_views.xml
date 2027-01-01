@@ -34,6 +34,8 @@
                         <group>
                             <field name="visibility" widget="radio"/>
                             <field name="end_date"/>
+                            <field name="invite_expires"/>
+                            <field name="invite_closed" widget="boolean_toggle"/>
                             <field name="active" widget="boolean_toggle"/>
                         </group>
                     </group>

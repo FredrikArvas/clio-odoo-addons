@@ -5,7 +5,7 @@ Allergier och matpreferenser på `res.partner`, med födoämnesträd och gästli
 och verksamhetsbeskrivningen `CLIO.md` (båda i Dropbox
 `Clio-projekt/Clio-Reco/`). NCC: #reco.
 
-Version 19.0.1.11.0 i repot.
+Version 19.0.1.17.0 i repot.
 
 ## Struktur
 
@@ -101,8 +101,9 @@ Varje medlem väljer per sällskap om namn och matlista ska synas (förval nej).
   (`clio_food_rules.xml`) och `clio.food.circle._can_view_lists`.
 
 I portalen kan vem som helst skapa ett sällskap och blir då värd. Andra går med
-via `invite_token`-länken och är `is_pending` tills en värd godkänt. Väntande ser
-inget och räknas inte som medlemmar (gäller både record rules och portalrutter).
+via `invite_token`-länken och blir medlemmar direkt (ADR-003). `is_pending` finns
+kvar för äldre förfrågningar och för rader som sätts så i backoffice; väntande ser inget
+och räknas inte som medlemmar (gäller både record rules och portalrutter).
 
 ## Konto via sällskapslänken (ADR-002, 2026-12-29)
 
@@ -110,14 +111,34 @@ inget och räknas inte som medlemmar (gäller både record rules och portalrutte
 sällskaps länk. Fredriks beslut; i övrigt är självregistreringen stängd (`b2b`).
 Kontot skapas först efter klick i ett mejl (bevisad adress), får bara portalgruppen
 (inte recepten), blir en ny kontakt (ett befintligt personkort kopplas inte, så att
-en felskriven adress aldrig ger någon annans hälsouppgifter) och väntar på värdens
-godkännande. Högst 30 mejl per dygn.
+en felskriven adress aldrig ger någon annans hälsouppgifter) och blir medlem direkt.
+Högst 30 mejl per dygn.
 Länkflödet (signerad nyckel, dagsgräns, utskick) ligger i
 `clio_magic_login/controllers/link_signup.py` och delas med smakgrupperna i `clio_reco_web`.
 Konto och utskick går genom `res.users` i `clio_magic_login`
 (`_create_portal_user`, `_send_magic_link`, `_send_access_mail`), samma kod som
 "Lägg upp och bjud in". Nya inbjudningsvägar ska använda dem; vem som får bjuda in
 och med vilka behörigheter kontrolleras hos anroparen. "Byt länk" stänger även utskickade mejl.
+
+## ADR-003 (2027-01-01): länken är inbjudan, och guiden /my/food/start
+
+**Problem:** värden delar en länk i en gruppchatt; att sedan godkänna var och en är ett
+andra ja, och gästen kunde inte dela sin lista förrän det skett.
+
+**Valt (Fredrik):** den som går med via länken blir medlem direkt, i alla sällskap. Länken
+gäller tills värden stänger den (`invite_closed`, nyckeln kastas) eller till och med
+`invite_expires`. Efter anslutningen körs guiden `/my/food/start`, som slutar i
+receptbetygen (`clio_food_recipe/controllers/portal_start.py`).
+
+**Förkastat:** godkännande per person, och godkännande bara där alla medlemmar ser listorna.
+
+**Påverkan (säkerhet):** länken kan skickas vidare. Den som får den och har en fungerande
+e-postadress blir medlem, och i sällskap med `members` ser den delade matlistor, även
+hälsouppgifter. Delningen är fortfarande förvald nej, och texten vid kryssrutan säger att
+även senare medlemmar ser listan. Värden kan ta bort medlemmar och stänga länken.
+
+Guiden har inga egna regler: `_set_level`, samtycket och den egna delningen gäller. Den
+bekräftar listan bara med samtycke och delar bara när rutan är ikryssad.
 
 ## Behörighet
 

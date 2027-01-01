@@ -11,6 +11,7 @@
                         <h1>Kom igång</h1>
                         <p>Ta stegen i ordning. Du kan hoppa över ett steg och komma tillbaka senare.
                             Du behöver vara inloggad, och tjänsten är för dig som fyllt 18.</p>
+                        <p><a href="/my/food/start" class="btn btn-primary btn-lg o_food_start_link">Starta guiden</a></p>
                         <ol class="list-group list-group-numbered mb-3">
                             <li class="list-group-item">
                                 <strong>Säg ja till att hälsouppgifter sparas.</strong> Det behövs innan du kan lägga in allergier eller intoleranser.
