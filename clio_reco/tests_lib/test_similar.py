@@ -28,3 +28,8 @@ def test_few_votes_are_left_out():
 
 def test_nothing_liked_gives_nothing():
     assert similar.rank([], [('X', _rows(1))]) == []
+
+
+def test_strongest_reason_is_named_first():
+    ranked = similar.rank([('A', _rows(9, 1)), ('B', _rows(1))], [])
+    assert {r['tmdb_id']: r['because'] for r in ranked}[1] == ['B', 'A']

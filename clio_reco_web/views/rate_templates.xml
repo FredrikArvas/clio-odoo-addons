@@ -225,30 +225,35 @@
                     </button>
                 </form>
                 <div t-if="remote_error" class="alert alert-warning mt-3" role="alert" t-out="remote_error"/>
-                <form t-if="remote" action="/my/reco/book/add" method="post" class="mt-4 o_reco_libris">
+                <form t-if="remote" t-attf-action="/my/reco/#{kind}/add" method="post" class="mt-4 o_reco_remote">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                     <input type="hidden" name="shown" t-att-value="remote_shown"/>
                     <input type="hidden" name="q" t-att-value="search"/>
                     <h5>Inte i vår katalog än</h5>
-                    <p class="small text-muted">Träffar i Libris. Svara på en bok, så läggs den till.</p>
+                    <p class="small text-muted" t-out="'Träffar hos TMDB. Svara på en film, så läggs den till.' if kind == 'film' else 'Träffar i Libris. Svara på en bok, så läggs den till.'"/>
                     <div t-foreach="remote" t-as="row" class="card mb-3">
                         <div class="card-body">
+                            <a t-if="row['poster_path']" t-attf-href="https://www.themoviedb.org/movie/#{row['tmdb_id']}"
+                               target="_blank" rel="noopener noreferrer" class="float-end ms-3">
+                                <img t-attf-src="/my/reco/tmdb-poster#{row['poster_path']}" class="rounded" style="width: 6rem;"
+                                     loading="lazy" t-att-alt="'Affisch: ' + row['title']"/>
+                            </a>
                             <h5 class="card-title mb-0">
                                 <t t-out="row['title']"/> <span t-if="row['year']" class="text-muted small">(<t t-out="row['year']"/>)</span>
                             </h5>
                             <div class="text-muted" t-out="row['author']"/>
                             <div class="mt-2">
-                                <t t-set="card_id" t-value="row['isbn']"/>
+                                <t t-set="card_id" t-value="row['key']"/>
                                 <t t-set="current" t-value="False"/>
                                 <t t-call="clio_reco_web.reco_score_buttons"/>
                                 <t t-call="clio_reco_web.reco_answer_button">
                                     <t t-set="value" t-value="'wish'"/>
-                                    <t t-set="label">Vill läsa</t>
+                                    <t t-set="label" t-value="'Vill se' if kind == 'film' else 'Vill läsa'"/>
                                     <t t-set="style" t-value="'btn-outline-success'"/>
                                 </t>
                                 <t t-call="clio_reco_web.reco_answer_button">
                                     <t t-set="value" t-value="'unwanted'"/>
-                                    <t t-set="label">Vill inte läsa</t>
+                                    <t t-set="label" t-value="'Vill inte se' if kind == 'film' else 'Vill inte läsa'"/>
                                     <t t-set="style" t-value="'btn-outline-danger'"/>
                                 </t>
                             </div>

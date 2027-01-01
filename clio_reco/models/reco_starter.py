@@ -21,7 +21,8 @@ WANTED_DISLIKES = 2
 LIKED_MIN = 4       # betyg som räknas som gillad
 DISLIKED_MAX = 2    # betyg som räknas som ogillad
 MIN_VOTES = 200     # färre röster på TMDB: för osäkert som tips
-SEEDS = 5           # så många av de senaste gillade respektive ogillade används
+LIKED_SEEDS = 20    # så många av de senaste gillade ger tips
+DISLIKED_SEEDS = 5  # så många av de senaste ogillade väger ner
 TIPS = 10
 NO_ANSWER = 'Det går inte att nå TMDB just nu. Försök igen om en stund.'
 
@@ -151,9 +152,10 @@ class RecoStarter(models.AbstractModel):
         liked, disliked = self._liked_and_disliked(person)
         key = self._key()
         seeds, error = {}, False
-        for name, works in (('liked', liked), ('disliked', disliked)):
+        for name, works, limit in (('liked', liked, LIKED_SEEDS),
+                                   ('disliked', disliked, DISLIKED_SEEDS)):
             seeds[name] = []
-            for work in works.filtered('tmdb_id')[:SEEDS]:
+            for work in works.filtered('tmdb_id')[:limit]:
                 if not key:
                     error = NO_ANSWER
                     break

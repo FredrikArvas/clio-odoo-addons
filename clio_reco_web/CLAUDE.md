@@ -59,6 +59,8 @@ odoo -c /etc/odoo/odoo.conf --addons-path=/tmp/reco_web_ci,<ordinarie path> \
 - Film och bok delar mönstret i `clio.reco.catalogue` (sök, filtrera, lägg till) och
   `_save_new` i controllern. En ny källa ärver modellen och fyller i dess metoder.
 - Utgåvor utan ISBN och e-böcker visas inte.
+- Filmsökningen i Betygsätt visar på samma sätt träffar hos TMDB som saknas i katalogen
+  (`/my/reco/film/add`, bara TMDB-id:t kommer utifrån).
 
 ## Filmstart och filmtips (`/my/reco/start`, `/my/reco/tips`)
 
@@ -67,6 +69,8 @@ odoo -c /etc/odoo/odoo.conf --addons-path=/tmp/reco_web_ci,<ordinarie path> \
   när någon väljer eller svarar på den (`clio.reco.starter._add`, bara TMDB-id:t kommer utifrån).
 - Tipsen är TMDB:s rekommendationer för de gillade, nedviktade av de ogillades. Filmer i katalogen
   först. Rekommendationerna sparas på verket (`tmdb_similar`) i 150 dagar.
+- De 20 senaste gillade ger tips och de 5 senaste ogillade väger ner. Motiveringen nämner de
+  tre starkaste skälen och hur många fler det finns.
 - Bygger inte på smakgruppen: den kräver minst fem gemensamma titlar och tre personer har
   filmbetyg (2026-12-30).
 - Affischer utanför katalogen går via `/my/reco/tmdb-poster/`, så att webbläsaren inte anropar TMDB.

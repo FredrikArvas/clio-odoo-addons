@@ -97,14 +97,20 @@
                     <input type="hidden" name="skip" t-att-value="skip"/>
                     <div t-foreach="tips" t-as="tip" class="card mb-3 o_reco_tip">
                         <div class="card-body">
-                            <img t-if="tip['work'] and tip['work'].image_128" t-attf-src="/my/reco/poster/#{tip['work'].id}"
-                                 class="float-end ms-3 rounded" style="width: 6rem;" loading="lazy" t-att-alt="'Affisch: ' + tip['title']"/>
-                            <img t-elif="tip['poster_path']" t-attf-src="/my/reco/tmdb-poster#{tip['poster_path']}"
-                                 class="float-end ms-3 rounded" style="width: 6rem;" loading="lazy" t-att-alt="'Affisch: ' + tip['title']"/>
+                            <a t-attf-href="https://www.themoviedb.org/movie/#{tip['tmdb_id']}" target="_blank"
+                               rel="noopener noreferrer" class="float-end ms-3 o_reco_poster">
+                                <img t-if="tip['work'] and tip['work'].image_128" t-attf-src="/my/reco/poster/#{tip['work'].id}"
+                                     class="rounded" style="width: 6rem;" loading="lazy" t-att-alt="'Affisch: ' + tip['title']"/>
+                                <img t-elif="tip['poster_path']" t-attf-src="/my/reco/tmdb-poster#{tip['poster_path']}"
+                                     class="rounded" style="width: 6rem;" loading="lazy" t-att-alt="'Affisch: ' + tip['title']"/>
+                            </a>
                             <h5 class="card-title mb-0">
                                 <t t-out="tip['title']"/> <span t-if="tip['year']" class="text-muted small">(<t t-out="tip['year']"/>)</span>
                             </h5>
-                            <div class="small text-muted">Eftersom du gillade <t t-out="', '.join(tip['because'][:2])"/></div>
+                            <div class="small text-muted o_reco_because">
+                                Eftersom du gillade <t t-out="', '.join(tip['because'][:3])"/>
+                                <t t-if="len(tip['because']) > 3">och <t t-out="len(tip['because']) - 3"/> till</t>
+                            </div>
                             <a t-attf-href="https://www.themoviedb.org/movie/#{tip['tmdb_id']}" target="_blank"
                                rel="noopener noreferrer" class="small">Visa på TMDB</a>
                             <div class="mt-2">

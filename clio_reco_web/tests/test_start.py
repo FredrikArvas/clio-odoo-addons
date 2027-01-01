@@ -63,6 +63,20 @@ class TestRecoStartPortal(HttpCase):
         self.assertIn('Zzpåhittad 1', text)
         self.assertIn('Zzutanför katalogen', text)
 
+    def test_film_search_on_rate_page_adds_from_tmdb(self):
+        page = self.url_open('/my/reco/rate?kind=film&q=Zz').text
+        self.assertIn('answer_910000', page)
+        self.assertFalse(self.env['clio.media.work'].search([('tmdb_id', '=', 910000)]))
+        response = self._post('/my/reco/film/add',
+                              {'shown': '910000', 'q': 'Zz', 'answer_910000': '4'})
+        self.assertEqual(self._scores(), {'Zzutanför katalogen': 4})
+        self.assertNotIn('/my/reco/film/add', response.text)
+
+    def test_tip_poster_is_a_link(self):
+        self._pick('like', work_id=self.films[0].id)
+        page = self.url_open('/my/reco/tips').text
+        self.assertRegex(page, r'o_reco_poster[^>]*>\s*<img')
+
     def test_three_likes_two_dislikes_lead_to_tips(self):
         for film in self.films[:3]:
             self._pick('like', work_id=film.id)

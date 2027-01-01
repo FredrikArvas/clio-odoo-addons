@@ -10,7 +10,7 @@ def rank(liked: list[tuple], disliked: list[tuple], min_votes: int = 0) -> list[
     """``liked`` och ``disliked`` är [(nyckel, [rad]), …]; raderna har 'tmdb_id' och 'votes'.
 
     Ger raderna från de gillades listor, bäst först, med 'score' och 'because'
-    (nycklarna till de gillade titlar som gav tipset). Rader vars sammanlagda
+    (nycklarna till de gillade titlar som gav tipset, starkast först). Rader vars sammanlagda
     poäng inte är positiv utelämnas.
     """
     found: dict = {}
@@ -19,12 +19,16 @@ def rank(liked: list[tuple], disliked: list[tuple], min_votes: int = 0) -> list[
             if row['votes'] < min_votes:
                 continue
             entry = found.setdefault(row['tmdb_id'], dict(row, score=0.0, because=[]))
-            entry['score'] += 1 / (1 + POSITION_DECAY * position)
-            entry['because'].append(key)
+            weight = 1 / (1 + POSITION_DECAY * position)
+            entry['score'] += weight
+            entry['because'].append((weight, key))
     for _key, rows in disliked:
         for position, row in enumerate(rows):
             entry = found.get(row['tmdb_id'])
             if entry:
                 entry['score'] -= DISLIKE_WEIGHT / (1 + POSITION_DECAY * position)
+    for entry in found.values():
+        # Stabil: lika starka skäl behåller ordningen de kom i.
+        entry['because'] = [key for _w, key in sorted(entry['because'], key=lambda b: -b[0])]
     ranked = [entry for entry in found.values() if entry['score'] > 0]
     return sorted(ranked, key=lambda e: (-e['score'], -e['votes'], e['tmdb_id']))

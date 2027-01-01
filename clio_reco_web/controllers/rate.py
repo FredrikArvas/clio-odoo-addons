@@ -17,6 +17,7 @@ SKIP_MAX = 500
 PAGE_SIZE = 25
 SEARCH_MAX_LENGTH = 60
 MAX_NEW = 10
+REMOTE_KEYS = {'book': 'isbn', 'film': 'tmdb_id'}
 SCORES = (1, 2, 3, 4, 5)
 POSTER_CODES = {code for codes in WORK_TYPE_CODES.values() for code in codes}
 
@@ -38,8 +39,8 @@ class RecoRatePortal(http.Controller):
         found = {'remote': [], 'error': False}
         if search:
             work_ids = queue._search_works(search, kind)
-            if kind == 'book':
-                found = request.env['clio.reco.book.search']._search(search)
+            source = 'clio.reco.book.search' if kind == 'book' else 'clio.reco.starter'
+            found = request.env[source]._search(search)
         elif is_all:
             start = max(0, self._to_int(offset))
             total, work_ids = queue._catalogue(
@@ -61,9 +62,9 @@ class RecoRatePortal(http.Controller):
             'search': search,
             'skip': ','.join(map(str, skipped)),
             'cards': self._cards(work_ids, kind),
-            'remote': found['remote'],
+            'remote': self._remote_rows(found['remote'], kind),
             'remote_error': found['error'],
-            'remote_shown': ','.join(row['isbn'] for row in found['remote']),
+            'remote_shown': ','.join(str(row[REMOTE_KEYS[kind]]) for row in found['remote']),
             'shown': ','.join(map(str, work_ids)),
             'scores': SCORES,
             'saved_count': self._to_int(saved),
@@ -115,6 +116,15 @@ class RecoRatePortal(http.Controller):
         books = request.env['clio.reco.book.search']
         saved, failed, _passed = self._save_new(keys, post, books._add)
         result = {'kind': 'book', 'q': q[:SEARCH_MAX_LENGTH], 'saved': saved, 'failed': failed}
+        return request.redirect(f'/my/reco/rate?{urlencode(result)}')
+
+    @http.route('/my/reco/film/add', type='http', auth='user', website=True, methods=['POST'])
+    def film_add(self, shown='', q='', **post):
+        """Svar på träffar hos TMDB: filmen läggs till först när någon svarar på den."""
+        films = request.env['clio.reco.starter']
+        saved, failed, _passed = self._save_new(
+            self._to_ids(shown)[:MAX_NEW], post, films._add)
+        result = {'kind': 'film', 'q': q[:SEARCH_MAX_LENGTH], 'saved': saved, 'failed': failed}
         return request.redirect(f'/my/reco/rate?{urlencode(result)}')
 
     @http.route('/my/reco/profile', type='http', auth='user', website=True, methods=['GET'])
@@ -182,6 +192,13 @@ class RecoRatePortal(http.Controller):
             except UserError:
                 failed += 1
         return saved, failed, passed
+
+    @staticmethod
+    def _remote_rows(rows, kind):
+        """Träffar utanför katalogen, lika uppbyggda för bok och film."""
+        return [{'key': row[REMOTE_KEYS[kind]], 'title': row['title'], 'year': row['year'],
+                 'author': row.get('author'), 'poster_path': row.get('poster_path'),
+                 'tmdb_id': row.get('tmdb_id')} for row in rows]
 
     def _save(self, work_id, answer):
         work = request.env['clio.media.work'].sudo().browse(work_id).exists()
