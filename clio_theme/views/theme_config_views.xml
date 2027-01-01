@@ -22,8 +22,7 @@
         <sheet>
           <div class="oe_title">
             <h1>Temainst&#228;llningar</h1>
-            <p class="text-muted">CSS-v&#228;rden skickas till webbl&#228;saren och &#229;sidos&#228;tter SCSS-standardv&#228;rden.
-               L&#228;mna ett f&#228;lt tomt f&#246;r att anv&#228;nda det h&#229;rdkodade standardv&#228;rdet.</p>
+            <p class="text-muted">F&#228;rgerna kommer fr&#229;n modulens fil colors/databasnamn.json. Det du &#228;ndrar h&#228;r ligger kvar vid uppgradering. Ett tomt f&#228;lt ger Odoos standardf&#228;rg.</p>
           </div>
           <group string="Navigering (Navbar)">
             <field name="navbar_bg" groups="base.group_system"/>

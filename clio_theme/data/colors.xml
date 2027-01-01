@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Körs vid installation och uppgradering: läser colors/<databasnamn>.json. -->
+    <function model="clio.theme.config" name="_apply_database_colors"/>
+
+</odoo>

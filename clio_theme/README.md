@@ -20,18 +20,17 @@ QWeb-template injectar <style> i <head>
 CSS-variabel aaersidosaatter SCSS-fallback (samma selektor, senare i cascade)
 ```
 
-## Installerade databaser och SCSS-fallbacks
+## Färger per databas
 
-| Databas      | Navbar            | Sidebar     |
-|--------------|-------------------|-------------|
-| aiab (prod)  | #2A3F6F (navy)    | #1a1a2e     |
-| aiab19b (19) | #2A3F6F (navy)    | #1a1a2e     |
-| ssf          | #1a6e6e (teal)    | #2d4a4a     |
-| ssf19b       | #1a6e6e (teal)    | #2d4a4a     |
-| *TEST*       | #e65c00 (orange)  | — (badge)   |
-| *STAGING*    | #7b2d8b (lila)    | — (badge)   |
+Varje databas har en fil i `colors/` med samma namn som databasen, t.ex.
+`colors/matradgivaren.json`. Nycklarna är modellens färgfält (`navbar_bg`, `navbar_border`,
+`navbar_text`, `sidebar_bg`, `sidebar_text`, `primary_color`), värdena `#RRGGBB`.
 
-TEST/STAGING-badges aer haardkodade och paverkas INTE av installningar.
+Filen läses vid installation och uppgradering av `clio_theme`. Den skrivs till databasen om
+posten är tom eller oförändrad sedan förra gången. Färger som någon ändrat i
+administrationen ligger kvar. Ny databas: lägg till en fil och kör `-u clio_theme`.
+
+TEST- och STAGING-märkena är hårdkodade i `theme.scss`.
 
 ## CSS-variabler
 
@@ -52,7 +51,7 @@ TEST/STAGING-badges aer haardkodade och paverkas INTE av installningar.
 
 Ga till **Clio -> Temainstaellningar** i Odoo-menyn (krav: systemadmin).
 
-- Laemna ett faelt tomt for att anvanda SCSS-fallbackvaerdet.
+- Ett tomt fält ger Odoos standardfärg.
 - Det faar bara finnas **ett** installningsrecord per databas (singleton).
 - Andringen slaar igenom direkt vid naesta sidinladdning — ingen omstart kravs.
 
@@ -76,13 +75,15 @@ clio_theme/
 |-  __init__.py
 |-  __manifest__.py
 |-  README.md                        (denna fil)
+|-  colors/<databasnamn>.json       (färger per databas)
+|-  data/colors.xml                  (läser filen vid -i/-u)
 |-  models/
 |   |-  __init__.py
 |   |-  clio_theme_config.py         (clio.theme.config model)
 |-  security/
 |   |-  ir.model.access.csv          (lasa=alla, skriva=system)
 |-  static/src/scss/
-|   |-  theme.scss                   (CSS-variabler + SCSS-fallbacks)
+|   |-  theme.scss                   (TEST/STAGING-varningsfärger)
 |-  static/src/js/
 |   |-  theme_detector.js            (data-db pa body vid JS-laddning)
 |-  views/

@@ -18,14 +18,23 @@
           <t t-if="clio_theme.navbar_bg">
             body[data-db="<t t-esc="db"/>"] .o_main_navbar {
               background-color: <t t-esc="clio_theme.navbar_bg"/> !important;
+              /* Menyvalen har egen bakgrund, annars Odoos lila. */
+              --NavBar-entry-backgroundColor: <t t-esc="clio_theme.navbar_bg"/>;
             }
           </t>
           <t t-if="clio_theme.navbar_border">
             body[data-db="<t t-esc="db"/>"] .o_main_navbar {
               border-bottom: 3px solid <t t-esc="clio_theme.navbar_border"/> !important;
+              /* Menyvalen fyller hela höjden: linjen läggs utanför, annars döljs den. */
+              box-sizing: content-box;
             }
           </t>
           <t t-if="clio_theme.navbar_text">
+            /* Ikonraden till höger följer Odoos variabel, annars vit även på ljus list. */
+            body[data-db="<t t-esc="db"/>"] .o_main_navbar {
+              --NavBar-entry-color: <t t-esc="clio_theme.navbar_text"/>;
+              color: <t t-esc="clio_theme.navbar_text"/>;
+            }
             body[data-db="<t t-esc="db"/>"] .o_main_navbar .o_menu_brand,
             body[data-db="<t t-esc="db"/>"] .o_main_navbar a,
             body[data-db="<t t-esc="db"/>"] .o_main_navbar .o_menu_sections > * {
@@ -45,7 +54,8 @@
             }
           </t>
           <t t-if="clio_theme.primary_color">
-            body[data-db="<t t-esc="db"/>"] .btn-primary {
+            /* Bara backoffice: webbsidorna har egna knappfärger. */
+            body.o_web_client[data-db="<t t-esc="db"/>"] .btn-primary {
               background-color: <t t-esc="clio_theme.primary_color"/> !important;
               border-color: <t t-esc="clio_theme.primary_color"/> !important;
             }

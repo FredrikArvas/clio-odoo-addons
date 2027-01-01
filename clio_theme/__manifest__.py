@@ -1,6 +1,6 @@
 {
     'name': 'Clio Theme',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'summary': 'Fargkodad navbar per databas med konfigurerbar fargvaljare',
     'author': 'Arvas International AB',
     'depends': ['web'],
@@ -8,6 +8,7 @@
         'security/ir.model.access.csv',
         'views/theme_config_views.xml',
         'views/templates.xml',
+        'data/colors.xml',
     ],
     'assets': {
         'web.assets_backend': [
