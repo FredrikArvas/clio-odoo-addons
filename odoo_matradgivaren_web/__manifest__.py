@@ -1,6 +1,6 @@
 {
     'name': 'Matrådgivaren — Webbplats',
-    'version': '19.0.1.4.0',
+    'version': '19.0.1.5.0',
     'summary': 'Publik startsida, meny, sidfot och kontaktsida för matrådgivaren',
     'author': 'Arvas International AB',
     'website': 'https://github.com/FredrikArvas/clio-odoo-addons/tree/19.0/odoo_matradgivaren_web',

@@ -63,7 +63,7 @@ class TestWebsite(HttpCase):
 
     def test_menu_for_members_only(self):
         self.env['website']._setup_matradgivaren()
-        urls = ['/my/food', '/my/recipes', '/my/food/circles', '/my/occasions']
+        urls = ['/my', '/my/food', '/my/recipes', '/my/food/circles', '/my/occasions']
         website = self.env.ref('website.default_website')
         menus = self.env['website.menu'].search(
             [('website_id', '=', website.id), ('parent_id', '=', website.menu_id.id)])

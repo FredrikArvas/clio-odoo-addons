@@ -7,13 +7,15 @@ LANG_CODE = 'sv_SE'
 SITE_NAME = 'Matrådgivaren'
 # Menyn för inloggade. Besökare ser ingen av dem.
 MEMBER_MENU = (
+    # Samma post som i Mediarådgivaren: sidan med alla korten.
+    ('Mina tjänster', '/my', 10),
     ('Matlista', '/my/food', 20),
     ('Recept', '/my/recipes', 30),
     ('Sällskap', '/my/food/circles', 40),
     ('Måltider', '/my/occasions', 50),
 )
 # Odoos och tidigare versioners poster. Loggan leder redan hem.
-REMOVED_MENU_URLS = ('/', '/my', '/contactus')
+REMOVED_MENU_URLS = ('/', '/contactus')
 LOGO_PATH = 'clio_food/static/src/img/portal_food.svg'
 # Delar av Odoos sidhuvud med platshållare som inte hör hemma i tjänsten
 HIDDEN_HEADER_VIEWS = (
