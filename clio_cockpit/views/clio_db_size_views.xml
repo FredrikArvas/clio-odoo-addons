@@ -7,6 +7,7 @@
     <field name="arch" type="xml">
       <list string="Databasstorlekar" create="false" edit="false" delete="false"
             decoration-warning="total_size_bytes &gt; 524288000">
+        <field name="environment"           string="Miljö"/>
         <field name="db_name"               string="Databas"/>
         <field name="pg_size_pretty"        string="PostgreSQL"/>
         <field name="filestore_size_pretty" string="Filestore"/>
@@ -14,6 +15,21 @@
         <field name="last_synced"           string="Senast synkad"/>
         <field name="total_size_bytes"      column_invisible="True"/>
       </list>
+    </field>
+  </record>
+
+  <record id="view_clio_db_size_search" model="ir.ui.view">
+    <field name="name">clio.db.size.search</field>
+    <field name="model">clio.db.size</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="db_name" string="Databas"/>
+        <filter name="prod" string="Produktion" domain="[('environment', '=', 'prod')]"/>
+        <filter name="test" string="Test" domain="[('environment', '=', 'test')]"/>
+        <group>
+          <filter name="group_environment" string="Miljö" context="{'group_by': 'environment'}"/>
+        </group>
+      </search>
     </field>
   </record>
 

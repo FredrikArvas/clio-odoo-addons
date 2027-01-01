@@ -12,6 +12,12 @@ Samlad Odoo-vy för alla Clio-agenter och tjänster på elitedeskgpu.
 | 📧 Mail Admin | Vitlista, svartlista, intervjuer | `group_clio_admin` |
 | 🖥️ Server | CPU, RAM, disk, uppdateringar | `group_clio_admin` |
 
+### Databasstorlekar
+
+Menyn synkar vid öppning. Produktionens databaser läses direkt; testmiljöns hämtas via
+`clio-service` (`GET /testdb/sizes`), eftersom testnätet inte nås från prod. Svarar inte testmiljön
+står de gamla testraderna kvar och en varning visas.
+
 ### Grupper
 
 - **Clio User** (`group_clio_user`) — kan se agenter + öppna flikar

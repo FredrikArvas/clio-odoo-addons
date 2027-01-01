@@ -1,6 +1,6 @@
 {
     "name":        "Clio Cockpit",
-    "version":     "19.0.4.0.1",
+    "version":     "19.0.4.1.0",
     "category":    "Extra Tools",
     "summary":     "Samlad kontrollpanel för alla clio-agenter — flik-design med behörighetsstyrning.",
     "author":      "Fredrik Arvas / Arvas International AB",
