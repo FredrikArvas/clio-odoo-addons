@@ -106,12 +106,22 @@
                 </div>
                 <div t-if="occasion.drink_ids" class="mb-3">
                     <h5>Vad vi drack</h5>
-                    <ul class="list-unstyled">
-                        <li t-foreach="occasion.drink_ids" t-as="drink" class="mb-1">
-                            <strong t-out="drink.name"/><t t-if="drink.producer_id">, <t t-out="drink.producer_id.name"/></t><t t-if="drink.vintage">, <t t-out="drink.vintage"/></t>
-                            <div t-if="drink.comment" class="small text-muted" t-out="drink.comment"/>
-                        </li>
-                    </ul>
+                    <div t-foreach="occasion.drink_ids" t-as="drink" class="card mb-2 overflow-hidden o_food_drink">
+                        <div class="d-flex" t-att-style="'min-height: 6rem;' if drink.image else None">
+                            <div class="card-body py-2" style="min-width: 0;">
+                                <strong t-out="drink.name"/><t t-if="drink.producer_id">, <t t-out="drink.producer_id.name"/></t><t t-if="drink.vintage">, <t t-out="drink.vintage"/></t>
+                                <div t-if="drink.comment" class="small text-muted" t-out="drink.comment"/>
+                            </div>
+                            <!-- Hela bilden visas: en flaska ska inte beskäras. -->
+                            <div t-if="drink.image" class="position-relative flex-shrink-0"
+                                 style="width: 5rem;">
+                                <img t-attf-src="#{preview_base or '/my'}/occasions/#{occasion.id}/drink/#{drink.id}/image"
+                                     t-att-alt="drink.name" loading="lazy"
+                                     class="position-absolute top-0 start-0 w-100 h-100 p-1"
+                                     style="object-fit: contain;"/>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <div t-if="occasion.note" class="mb-3">
                     <h5>Anteckningar</h5>

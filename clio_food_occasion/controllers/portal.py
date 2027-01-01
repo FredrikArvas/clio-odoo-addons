@@ -35,6 +35,11 @@ class OccasionPortal(http.Controller):
     def occasion_photo(self, occasion_id, photo_id, **kw):
         return self._photo_response(self._own_partner(), occasion_id, photo_id)
 
+    @http.route('/my/occasions/<int:occasion_id>/drink/<int:drink_id>/image', type='http',
+                auth='user', website=True, methods=['GET'])
+    def drink_image(self, occasion_id, drink_id, **kw):
+        return self._drink_response(self._own_partner(), occasion_id, drink_id)
+
     @http.route('/my/preview/<int:partner_id>/occasions', type='http', auth='user',
                 website=True, methods=['GET'])
     def preview_list(self, partner_id, **kw):
@@ -62,6 +67,15 @@ class OccasionPortal(http.Controller):
             return request.not_found()
         return self._photo_response(partner, occasion_id, photo_id)
 
+    @http.route('/my/preview/<int:partner_id>/occasions/<int:occasion_id>'
+                '/drink/<int:drink_id>/image', type='http', auth='user', website=True,
+                methods=['GET'])
+    def preview_drink_image(self, partner_id, occasion_id, drink_id, **kw):
+        partner = preview_partner(partner_id)
+        if not partner:
+            return request.not_found()
+        return self._drink_response(partner, occasion_id, drink_id)
+
     def _own_partner(self):
         return request.env.user.partner_id.sudo()
 
@@ -77,8 +91,16 @@ class OccasionPortal(http.Controller):
     def _photo_response(self, partner, occasion_id, photo_id):
         occasion = self._occasion(partner, occasion_id)
         photo = occasion.photo_ids.filtered(lambda p: p.id == photo_id)
-        # Foton från administrationen kan ha kvar platsuppgifter: rensa innan de lämnas ut.
-        cleaned = _clean_photo(base64.b64decode(photo.image)) if photo else None
+        return self._image_response(photo.image if photo else False)
+
+    def _drink_response(self, partner, occasion_id, drink_id):
+        occasion = self._occasion(partner, occasion_id)
+        drink = occasion.drink_ids.filtered(lambda d: d.id == drink_id)
+        return self._image_response(drink.image if drink else False)
+
+    def _image_response(self, data):
+        # Bilder från administrationen kan ha kvar platsuppgifter: rensa innan de lämnas ut.
+        cleaned = _clean_photo(base64.b64decode(data)) if data else None
         if not cleaned:
             return request.not_found()
         return request.make_response(base64.b64decode(cleaned), headers=[

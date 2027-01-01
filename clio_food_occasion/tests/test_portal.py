@@ -112,6 +112,23 @@ class TestOccasionPortal(HttpCase):
         with Image.open(io.BytesIO(response.content)) as image:
             self.assertFalse(dict(image.getexif()))
 
+    def test_drink_picture(self):
+        drink = self.occasion.drink_ids
+        url = f'{self.url}/drink/{drink.id}/image'
+        self.assertNotIn(url, self._get('occasion.anna', self.url).text)
+        self.assertEqual(self.url_open(url).status_code, 404, 'Ingen bild än')
+        drink.sudo().image = _photo()
+        self.assertIn(url, self._get('occasion.anna', self.url).text)
+        response = self.url_open(url)
+        self.assertEqual(response.headers['Content-Type'], 'image/jpeg')
+        with Image.open(io.BytesIO(response.content)) as image:
+            self.assertFalse(dict(image.getexif()))
+        self.assertEqual(self._get('occasion.outsider', url).status_code, 404)
+        # Drycken nås bara genom sitt eget tillfälle.
+        self.other.drink_ids.sudo().image = _photo()
+        foreign = f'{self.url}/drink/{self.other.drink_ids.id}/image'
+        self.assertEqual(self._get('occasion.anna', foreign).status_code, 404)
+
     def test_declined_recipe_is_hidden(self):
         self.recipe.sudo().write({'consent_state': 'declined'})
         for url in (self.url, '/my/occasions'):

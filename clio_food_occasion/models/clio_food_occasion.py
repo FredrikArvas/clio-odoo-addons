@@ -109,3 +109,4 @@ class ClioFoodDrink(models.Model):
     # Text: många drycker saknar årgång, och "NV" förekommer på etiketter.
     vintage = fields.Char(string='Årgång', size=8)
     comment = fields.Char(string='Kommentar', help='Till exempel vad den passade till.')
+    image = fields.Image(string='Bild', max_width=1200, max_height=1200)

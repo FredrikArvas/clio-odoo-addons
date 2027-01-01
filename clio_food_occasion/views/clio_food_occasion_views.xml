@@ -66,6 +66,7 @@
                                     <field name="producer_id" context="{'default_is_company': True}"/>
                                     <field name="vintage"/>
                                     <field name="comment"/>
+                                    <field name="image" widget="image" options="{'size': [48, 48]}"/>
                                 </list>
                             </field>
                         </page>
