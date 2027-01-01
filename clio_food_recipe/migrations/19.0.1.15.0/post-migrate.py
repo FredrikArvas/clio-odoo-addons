@@ -20,6 +20,9 @@ def _partner_for(env, name, email):
 
 
 def migrate(cr, version):
+    cr.execute("SELECT to_regclass('clio_food_recipe_author')")
+    if not cr.fetchone()[0]:
+        return
     env = api.Environment(cr, SUPERUSER_ID, {})
     cr.execute('SELECT id, name, email, token, link_sent_date FROM clio_food_recipe_author')
     partners = env['res.partner']
