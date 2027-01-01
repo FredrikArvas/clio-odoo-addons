@@ -10,12 +10,74 @@ Generell Odoo 19-kodstandard: se `ODOO19_STD.md` i detta repo.
 
 ---
 
-## Deploy-flöde
+## Var ändringen provas
 
-Redigera lokalt → push/merge till `19.0` → `git pull` på servern → backup → uppdatera modul → starta om container.
+Testmiljön (`odoo19-test`, `http://odoo.test:8179`, utan internet) beskrivs i
+`clio-tools/clio-odoo-test/CLAUDE.md`. Reglerna här går före äldre skrivningar om `_t1`-kopior i
+modulernas `CLAUDE.md`.
+
+| Fråga | Engångsdatabas `<namn>_ci` | Testmiljön |
+|---|---|---|
+| Vad den svarar på | Går modulen att installera från tomt, och går testerna igenom? | Håller ändringen mot riktig data, och ser den rätt ut? |
+| Kod | Får vara opushad | Pushad till `19.0` |
+| Data | Tom | Kopia ur nattens säkerhetskopia |
+| Livslängd | Tas bort samma pass | Ligger kvar |
+
+**Engångsdatabas räcker inte** när ändringen ska till produktion och något av detta gäller:
+
+- modulen är redan installerad någonstans (`-u` mot befintlig data)
+- fält tas bort, byter namn eller typ, eller det finns en migrering
+- vyer, portal eller webbsidor ändras, så att Fredrik bör klicka igenom
+
+Det vanliga för en ändring av en befintlig modul är båda: engångsdatabas under bygget, sedan testmiljön.
+Ändringar utan körbar kod (dokumentation) behöver ingetdera.
+
+### Testdata ja, demodata nej (Fredrik 2027-01-01)
+
+- Varje rättad bugg och ny logik får ett test som **skapar sin egen data**.
+- Moduler får **inga demodata**. Testmiljöns kopia av riktig data används för att klicka igenom. Verkar ett
+  undantag behövas, fråga Fredrik först.
+- Data som modulen kräver för att fungera (typer, kategorier) hör till `data/` och är inte testdata.
+
+### Engångsdatabas
+
+Körs i testcontainern, inte i produktionens Postgres. Kopiera koden till `/tmp/<namn>_ci` i containern
+(`scp` till servern, sedan `docker cp`), och kör på servern:
+
+```bash
+docker exec odoo19-test-odoo-1 sh -c 'P=$(grep ^addons_path /etc/odoo/odoo.conf | cut -d= -f2 | tr -d " ");
+  odoo -c /etc/odoo/odoo.conf -d NAMN_ci --db-filter="^NAMN_ci$" --addons-path=/tmp/NAMN_ci,$P \
+  --http-port=8899 --gevent-port=8898 -i MODUL --test-enable --test-tags /MODUL --stop-after-init'
+
+# Städa, alltid. --force behövs eftersom testets Odoo kopplar upp sig mot nya databaser.
+docker exec odoo19-test-db-1 dropdb -U odoo --force NAMN_ci
+docker exec odoo19-test-odoo-1 rm -rf /var/lib/odoo/.local/share/Odoo/filestore/NAMN_ci /tmp/NAMN_ci
+```
+
+### Testmiljön
+
+```bash
+cd ~/19.0/clio-tools/clio-odoo-test
+P=~/19.0/clio-tools/.venv/bin/python
+$P release.py uppdatera --run     # hämtar 19.0 till test och kör -u på ändrade, installerade moduler
+# prova i test
+$P release.py godkann --run       # bara när Fredrik har provat och sagt ja
+$P deploy.py                      # torrkörning, visa den för Fredrik
+$P deploy.py --run                # bara på Fredriks uttryckliga ja
+```
+
+- **Ny modul:** `uppdatera` och `deploy.py` installerar inte. Installera för hand i test, och i prod efteråt.
+- **Databas som saknas i test:** `load_test_data.py --db DB --run`.
+- **Externa integrationer** (Bokio, mail, Anthropic) går inte att prova i test.
+- `deploy.py --run` är inte körd skarpt än. Första gången görs tillsammans med Fredrik.
+
+## Deploy för hand
+
+Används tills `deploy.py` har körts skarpt, eller vid brådska när Fredrik säger till. Observera att
+`git pull` tar med allt i `19.0`, även det som inte har provats.
+
 Servern hämtar koden med `git pull`, inte scp, så att den kör exakt samma kod som GitHub
-(Fredriks beslut 2026-12-24). Kopiera bara isolerat (t.ex. till `/tmp` i containern) när koden
-medvetet inte ska nå den delade katalogen än, t.ex. vid test i engångsdatabas.
+(Fredriks beslut 2026-12-24).
 
 ```powershell
 # 1. På servern: hämta koden (servern har pull.rebase=true och ocommittade clio_cockpit-ändringar)
