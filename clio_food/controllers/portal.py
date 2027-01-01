@@ -160,22 +160,51 @@ class FoodPortal(http.Controller):
         unconfirmed = shared.filtered(lambda p: not p.food_confirmed_date)
         others = approved.partner_id - shared
         is_host = partner in circle.host_ids
-        rows = request.env['clio.food.guestlist'].sudo()._summary_values(shared)
+        rows = request.env['clio.food.guestlist'].sudo()._summary_values(shared, with_levels=True)
         items = request.env['clio.food.item'].sudo()
         return request.render('clio_food.portal_food_circle', {
             'page_name': 'food',
             'circle': circle,
             'sections': [
-                (title, [(items.browse(r['item_id']).name, r['guests'])
-                         for r in rows if r['section'] == key])
+                (title, sorted(((items.browse(r['item_id']).name, r['guest_list'])
+                                for r in rows if r['section'] == key),
+                               key=lambda row: row[0].casefold()))
                 for key, title in (('excluded', 'Får inte serveras'),
-                                   ('avoid', 'Undvik helst'), ('like', 'Gillar'))
+                                   ('avoid', 'Undvik helst'))
             ],
+            'like_tree': self._like_tree(items, [r for r in rows if r['section'] == 'like']),
+            'like_count': sum(r['section'] == 'like' for r in rows),
             'unconfirmed': unconfirmed.mapped('name'),
             # Namnen på dem som inte delar känner bara värden till.
             'silent_names': others.mapped('name') if is_host else [],
             'silent_count': len(others),
         })
+
+    @staticmethod
+    def _like_tree(items, rows):
+        """Det gästerna gillar, ordnat efter födoämnesträdet.
+
+        En nod är {'name', 'guests', 'children'}. Familjerna ovanför tas med som
+        rubriker även när ingen gillar hela familjen.
+        """
+        parents = items._parent_map()
+        nodes, roots = {}, []
+        for row in rows:
+            chain, current = [], row['item_id']
+            while current:
+                chain.append(current)
+                current = parents.get(current)
+            siblings = roots
+            for item_id in reversed(chain):
+                if item_id not in nodes:
+                    nodes[item_id] = {
+                        'name': items.browse(item_id).name, 'guests': [], 'children': []}
+                    siblings.append(nodes[item_id])
+                siblings = nodes[item_id]['children']
+            nodes[row['item_id']]['guests'] = row['guest_list']
+        for siblings in [roots] + [node['children'] for node in nodes.values()]:
+            siblings.sort(key=lambda node: node['name'].casefold())
+        return roots
 
     def _memberships(self, partner):
         return request.env['clio.food.membership'].sudo().search(

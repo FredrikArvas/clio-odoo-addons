@@ -68,7 +68,7 @@ class ClioFoodGuestlist(models.TransientModel):
         }
 
     @api.model
-    def _summary_values(self, partners):
+    def _summary_values(self, partners, with_levels=False):
         """Raderna för en grupp gäster. Används av wizarden och portalen."""
         items = self.env['clio.food.item']
         guest_rules = {
@@ -77,6 +77,7 @@ class ClioFoodGuestlist(models.TransientModel):
         }
         labels = dict(LEVELS)
         values = []
+        # with_levels lägger till 'guest_list' [(text, nivå)] för den som färgsätter.
         for row in resolve.summarize(guest_rules, items._parent_map()):
             guests = []
             for partner, level, skip in row['guests']:
@@ -88,12 +89,15 @@ class ClioFoodGuestlist(models.TransientModel):
                 for extra in (preference._forms_text(), preference.note):
                     if extra:
                         text += f'; {extra}'
-                guests.append(text + ')')
-            values.append({
+                guests.append((text + ')', level))
+            value = {
                 'section': row['section'],
                 'item_id': row['item_id'],
-                'guests': ', '.join(guests),
-            })
+                'guests': ', '.join(text for text, _level in guests),
+            }
+            if with_levels:
+                value['guest_list'] = guests
+            values.append(value)
         return values
 
 

@@ -281,6 +281,30 @@
         </t>
     </template>
 
+    <template id="portal_food_guests" name="Sammanställning: vem det gäller">
+        <!-- Nivån står även i text, så färgen är aldrig ensam bärare. -->
+        <t t-foreach="guests" t-as="guest">
+            <span t-attf-class="o_food_level_#{guest[1]}" t-out="guest[0]"/><t
+                t-if="not guest_last">, </t>
+        </t>
+    </template>
+
+    <template id="portal_food_like_tree" name="Sammanställning: gillar som träd">
+        <ul class="list-unstyled ps-3 border-start mb-1">
+            <li t-foreach="nodes" t-as="node">
+                <span t-att-class="'fw-bold' if node['children'] else None" t-out="node['name']"/>
+                <span t-if="node['guests']" class="small text-muted ms-1">
+                    <t t-set="guests" t-value="node['guests']"/>
+                    <t t-call="clio_food.portal_food_guests"/>
+                </span>
+                <t t-if="node['children']">
+                    <t t-set="nodes" t-value="node['children']"/>
+                    <t t-call="clio_food.portal_food_like_tree"/>
+                </t>
+            </li>
+        </ul>
+    </template>
+
     <template id="portal_food_circle" name="Sällskapets matlistor">
         <t t-call="portal.portal_layout">
             <div class="mx-auto py-3" style="max-width: 40rem;">
@@ -294,14 +318,36 @@
                     <div t-if="unconfirmed" t-out="'Inte bekräftat: ' + ', '.join(unconfirmed)"/>
                 </div>
                 <t t-foreach="sections" t-as="section">
-                    <h5 class="mt-3" t-out="section[0]"/>
-                    <div t-if="not section[1]" class="text-muted">Inget registrerat.</div>
-                    <ul t-else="">
-                        <li t-foreach="section[1]" t-as="row">
-                            <strong t-out="row[0]"/>: <t t-out="row[1]"/>
-                        </li>
-                    </ul>
+                    <details class="mt-3 o_food_summary" open="open">
+                        <summary class="h5">
+                            <t t-out="section[0]"/> (<t t-out="len(section[1])"/>)
+                        </summary>
+                        <div t-if="not section[1]" class="text-muted">Inget registrerat.</div>
+                        <table t-else="" class="table table-sm table-striped align-top mb-0">
+                            <thead class="visually-hidden">
+                                <tr><th>Födoämne</th><th>Vem</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="section[1]" t-as="row">
+                                    <th scope="row" style="width: 35%;" t-out="row[0]"/>
+                                    <td class="small">
+                                        <t t-set="guests" t-value="row[1]"/>
+                                        <t t-call="clio_food.portal_food_guests"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </details>
                 </t>
+                <!-- Gillar är hopfällt: det är längst och minst viktigt. -->
+                <details class="mt-3 o_food_summary o_food_likes">
+                    <summary class="h5">Gillar (<t t-out="like_count"/>)</summary>
+                    <div t-if="not like_tree" class="text-muted">Inget registrerat.</div>
+                    <t t-else="">
+                        <t t-set="nodes" t-value="like_tree"/>
+                        <t t-call="clio_food.portal_food_like_tree"/>
+                    </t>
+                </details>
                 <a href="/my/food" class="btn btn-link p-0">Tillbaka</a>
             </div>
         </t>

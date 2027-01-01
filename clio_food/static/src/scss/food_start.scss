@@ -30,3 +30,15 @@
         }
     }
 }
+
+// Sammanställningen för ett sällskap. Den gula tonen är mörk för att gå att läsa.
+.o_food_level_allergy,
+.o_food_level_intolerance {
+    color: #b02a37;
+    font-weight: 600;
+}
+
+.o_food_level_avoid {
+    color: #8a6100;
+    font-weight: 600;
+}

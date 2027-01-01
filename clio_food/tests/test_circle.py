@@ -111,6 +111,17 @@ class TestCircle(HttpCase):
         self.assertEqual(wizard.unknown_ids, self.tyst.partner_id)
         self.assertEqual(wizard.excluded_ids.guests, 'Mats Medlem (allergi)')
 
+    def test_summary_colours_levels_and_groups_likes(self):
+        milk = self.env.ref('clio_food.item_milk')
+        cheese = self.env['clio.food.item'].create({'name': 'Testost', 'parent_id': milk.id})
+        self.env['clio.food.preference'].create(
+            {'partner_id': self.med.partner_id.id, 'item_id': cheese.id, 'level': 'like'})
+        self._share(self.med)
+        page = self._get(self.vard, f'/my/food/circle/{self.circle.id}').text
+        self.assertIn('o_food_level_allergy', page)
+        likes = page[page.index('o_food_likes'):]
+        self.assertLess(likes.index(milk.name), likes.index('Testost'))
+
     def test_cannot_confirm_a_list_you_cannot_see(self):
         with self.assertRaises(AccessError):
             self.med.partner_id.with_user(self.vard).action_food_confirm()
