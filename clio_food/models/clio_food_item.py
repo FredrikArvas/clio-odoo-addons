@@ -55,6 +55,13 @@ class ClioFoodItem(models.Model):
             else:
                 rec.complete_name = rec.name
 
+    @api.model
+    def name_create(self, name):
+        """Snabbskapande från ett valfält. Standardvägen skriver _rec_name, som här
+        räknas fram ur namnet."""
+        item = self.create({'name': name.strip()})
+        return item.id, item.display_name
+
     @api.constrains('parent_id')
     def _check_parent_id(self):
         if self._has_cycle():

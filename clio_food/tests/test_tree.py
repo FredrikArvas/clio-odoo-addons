@@ -21,6 +21,11 @@ class TestFoodTree(TransactionCase):
     def _item(self, name, parent=None):
         return self.Item.create({'name': name, 'parent_id': parent.id if parent else False})
 
+    def test_quick_create_sets_the_name(self):
+        item_id, label = self.Item.name_create(' Körsbärstomat ')
+        self.assertEqual(self.Item.browse(item_id).name, 'Körsbärstomat')
+        self.assertEqual(label, 'Körsbärstomat')
+
     def _prefer(self, item, level):
         return self.env['clio.food.preference'].create(
             {'partner_id': self.anna.id, 'item_id': item.id, 'level': level})
