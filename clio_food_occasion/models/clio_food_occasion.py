@@ -6,6 +6,10 @@ sällskap inte kommer varje gång och gäster kan komma utan att höra till någ
 from odoo import Command, api, fields, models
 from odoo.exceptions import UserError
 
+from odoo.addons.clio_food_recipe.lib import ingredients
+
+from ..lib import dish_match
+
 
 class ClioFoodOccasion(models.Model):
     _name = 'clio.food.occasion'
@@ -52,6 +56,33 @@ class ClioFoodOccasion(models.Model):
 
     def _recipes(self):
         return self.dish_ids.recipe_ids
+
+    def action_read_dishes(self):
+        """Kopiera raderna i "Vad vi åt" till Rätter och koppla recepten som nämns.
+
+        Rader som redan finns ligger kvar. En rad utan recept får det som hittas nu.
+        """
+        self.ensure_one()
+        lines = ingredients.split_lines(self.food_text)
+        if not lines:
+            raise UserError('Skriv vad ni åt först, en rätt per rad.')
+        Recipe = self.env['clio.food.recipe']
+        recipes = Recipe.search(Recipe._shown_domain())
+        names = [(recipe.id, recipe.name) for recipe in recipes]
+        existing = {(dish.name or dish.display_name).casefold(): dish for dish in self.dish_ids}
+        sequence = max(self.dish_ids.mapped('sequence'), default=0)
+        commands = []
+        for line in lines:
+            found = [Command.link(i) for i in dish_match.match_recipes(line, names)]
+            dish = existing.get(line.casefold())
+            if dish is None:
+                sequence += 10
+                commands.append(Command.create(
+                    {'sequence': sequence, 'name': line, 'recipe_ids': found}))
+                existing[line.casefold()] = False
+            elif dish and not dish.recipe_ids and found:
+                commands.append(Command.update(dish.id, {'recipe_ids': found}))
+        self.write({'dish_ids': commands})
 
     def action_check_guests(self):
         """"Vad kan jag laga?" för just deltagarna."""

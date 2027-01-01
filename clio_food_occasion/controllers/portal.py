@@ -140,14 +140,16 @@ class OccasionPortal(http.Controller):
             'page_name': 'occasions',
             'occasion': occasion,
             'dishes': dishes,
-            'food_lines': self._food_lines(occasion.food_text),
+            'food_lines': self._food_lines(occasion.food_text, occasion.dish_ids),
             'shown_images': {recipe.id for recipe in shown if recipe._shows_image_to(partner)},
         }
 
-    def _food_lines(self, text):
-        """En punkt per rad. Streck eller punkter som skrivits för hand tas bort."""
+    def _food_lines(self, text, dishes):
+        """En punkt per rad. Streck eller punkter som skrivits för hand tas bort.
+        Rader som redan står som rätt visas inte en gång till."""
+        listed = {(dish.name or '').casefold() for dish in dishes}
         lines = (line.strip().lstrip('-•*').strip() for line in (text or '').splitlines())
-        return [line for line in lines if line]
+        return [line for line in lines if line and line.casefold() not in listed]
 
     def _table_ratings(self, recipe, participants):
         """[(namn, omdöme)] från dem som satt vid bordet."""

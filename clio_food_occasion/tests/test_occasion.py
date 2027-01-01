@@ -46,6 +46,27 @@ class TestOccasion(TransactionCase):
         self.assertEqual(occasion.dish_names, 'Fiskgryta, Glass')
         self.assertEqual(occasion.drink_ids.name, 'Cider')
 
+    def test_read_dishes_copies_lines_and_links_recipes(self):
+        recipes = self.env['clio.food.recipe']
+        mos = recipes.create({'name': 'Potatismos'})
+        bullar = recipes.create({'name': 'Mormors köttbullar'})
+        occasion = self.env['clio.food.occasion'].create({
+            'name': 'Söndag',
+            'food_text': 'Middag:\n- Köttbullar med potatismos\nFiskgryta med potatismos\nGlass'})
+        occasion.action_read_dishes()
+        self.assertEqual(occasion.dish_ids.mapped('name'),
+                         ['Köttbullar med potatismos', 'Fiskgryta med potatismos', 'Glass'])
+        self.assertEqual(occasion.dish_ids[0].recipe_ids, bullar | mos)
+        self.assertEqual(occasion.dish_ids[1].recipe_ids, self.recipe | mos)
+        self.assertFalse(occasion.dish_ids[2].recipe_ids)
+        occasion.action_read_dishes()
+        self.assertEqual(len(occasion.dish_ids), 3)
+
+    def test_read_dishes_needs_text(self):
+        occasion = self.env['clio.food.occasion'].create({'name': 'Tomt'})
+        with self.assertRaises(UserError):
+            occasion.action_read_dishes()
+
     def test_dish_needs_name_or_recipe(self):
         occasion = self._occasion()
         with self.assertRaises(UserError):

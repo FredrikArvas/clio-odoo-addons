@@ -31,7 +31,10 @@
                     <notebook>
                         <page string="Vad åt vi" name="food">
                             <field name="food_text" nolabel="1"
-                                   placeholder="Skriv fritt, eller fota menykortet och läs av det."/>
+                                   placeholder="En rätt per rad. Du kan också fota menykortet och läsa av det."/>
+                            <button name="action_read_dishes" type="object"
+                                    string="Kontrollera recepten" class="btn-primary mb-2"
+                                    invisible="not food_text"/>
                             <separator string="Foton"/>
                             <field name="photo_ids">
                                 <kanban>

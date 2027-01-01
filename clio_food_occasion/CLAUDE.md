@@ -17,6 +17,8 @@ sällskap kommer från `clio_food`.
 
 - Deltagarna sparas på tillfället. Sällskapen fyller bara på listan.
 - En rätt får sakna recept men inte både namn och recept.
+- "Kontrollera recepten" kopierar raderna i "Vad vi åt" till Rätter och kopplar recept efter
+  namn (`lib/dish_match.py`). Rader som redan finns tas aldrig bort eller skrivs om.
 - Avläsningen av menykort (`lib/menu_reader.py`) går genom
   `clio.food.ai.settings._call_reader()` i receptmodulen: samma behörighet, nyckel och
   modellval. Den skriver aldrig över det som är ifyllt.

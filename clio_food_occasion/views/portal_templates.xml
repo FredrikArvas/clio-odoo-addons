@@ -84,7 +84,8 @@
                                 <t t-foreach="dish['recipes']" t-as="entry">
                                     <t t-set="recipe" t-value="entry[0]"/>
                                     <div class="small mt-2">
-                                        <a t-attf-href="#{preview_base or '/my'}/recipes/#{recipe.id}">
+                                        <a t-attf-href="#{preview_base or '/my'}/recipes/#{recipe.id}"
+                                           t-attf-class="#{'stretched-link' if len(dish['recipes']) == 1 else ''}">
                                             Receptet <t t-out="recipe.name"/>
                                         </a>
                                         <div t-foreach="entry[1]" t-as="rating" class="text-muted">
