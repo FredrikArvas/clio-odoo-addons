@@ -12,6 +12,6 @@ Anteckna måltider: **Mat → Vad åt vi?**
 drycker där det är tomt. Fotona skickas till Anthropic. Kontrollera resultatet.
 
 **Vad kan jag laga?** kontrollerar recepten mot deltagarnas matlistor. **Omdömen**
-listar de recept ni åt, en rad per deltagare. Utan deltagare visas bara du.
+listar de recept ni åt, en rad per deltagare. Lägg till deltagarna först.
 
 Allt sker i administrationen. Alla med Mat-behörighet ser alla tillfällen och foton.

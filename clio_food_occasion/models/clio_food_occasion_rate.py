@@ -1,5 +1,6 @@
 """Omdömen om det som åts vid ett tillfälle: en rad per recept och person."""
 from odoo import Command, api, fields, models
+from odoo.exceptions import UserError
 
 from odoo.addons.clio_food_recipe.models.clio_food_recipe import ANSWERS
 
@@ -11,13 +12,15 @@ class ClioFoodOccasionRate(models.TransientModel):
     occasion_id = fields.Many2one('clio.food.occasion', required=True, ondelete='cascade')
     line_ids = fields.One2many('clio.food.occasion.rate.line', 'rate_id', string='Omdömen')
     without_recipe = fields.Char(string='Rätter utan recept', readonly=True)
-    is_only_me = fields.Boolean(readonly=True)
 
     @api.model
     def _open(self, occasion):
-        """Utan deltagare frågas den inloggade, så att det alltid går att svara."""
+        """Omdömen kommer bara från dem som var med."""
+        if not occasion.participant_ids:
+            raise UserError(
+                'Lägg till vilka som var med först, som deltagare eller genom ett sällskap.')
         recipes = occasion.dish_ids.recipe_ids
-        partners = occasion.participant_ids or self.env.user.partner_id
+        partners = occasion.participant_ids
         lines = []
         for recipe in recipes:
             answers = {r.partner_id.id: r.rating or r.interest for r in recipe.rating_ids}
@@ -29,8 +32,7 @@ class ClioFoodOccasionRate(models.TransientModel):
         without = occasion.dish_ids.filtered(lambda d: not d.recipe_ids)
         wizard = self.create({
             'occasion_id': occasion.id, 'line_ids': lines,
-            'without_recipe': ', '.join(without.mapped('display_name')),
-            'is_only_me': not occasion.participant_ids})
+            'without_recipe': ', '.join(without.mapped('display_name'))})
         return {
             'type': 'ir.actions.act_window', 'name': f'Omdömen: {occasion.name}',
             'res_model': self._name, 'res_id': wizard.id, 'views': [(False, 'form')],

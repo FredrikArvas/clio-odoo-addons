@@ -84,11 +84,6 @@
         <field name="model">clio.food.occasion.rate</field>
         <field name="arch" type="xml">
             <form string="Omdömen">
-                <field name="is_only_me" invisible="1"/>
-                <div class="alert alert-info" role="alert" invisible="not is_only_me">
-                    Tillfället har inga deltagare, så här visas bara du. Lägg till deltagare på
-                    tillfället för att fylla i deras omdömen.
-                </div>
                 <div class="alert alert-warning" role="alert" invisible="line_ids">
                     Ingen rätt har något recept. Koppla ett recept på raden under Rätter.
                 </div>

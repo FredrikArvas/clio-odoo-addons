@@ -132,10 +132,8 @@ class TestOccasion(TransactionCase):
         self.assertEqual(
             self._rate(occasion).record.line_ids.filtered('answer').mapped('answer'), ['like'])
 
-    def test_ratings_without_participants_ask_me(self):
+    def test_ratings_need_participants(self):
         occasion = self._occasion()
         occasion.participant_ids = False
-        wizard = self._rate(occasion).record
-        self.assertTrue(wizard.is_only_me)
-        self.assertEqual(wizard.line_ids.partner_id, self.env.user.partner_id)
-        self.assertEqual(wizard.line_ids.recipe_id, self.recipe)
+        with self.assertRaises(UserError):
+            occasion.action_ratings()
