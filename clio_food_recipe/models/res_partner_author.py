@@ -1,4 +1,4 @@
-"""Upphovspersoner och länken där de själva godkänner att deras recept visas.
+"""Upphovspersonen är en vanlig kontakt, med en länk för att godkänna sina recept.
 
 Länken skickas bara till upphovspersonens adress och går inte att läsa i systemet för
 den som lagt upp receptet, så att ingen godkänner åt någon annan av misstag.
@@ -21,41 +21,45 @@ CONSENT_STATES = [('approved', 'Godkänt'), ('declined', 'Nej')]
 NO_CONSENT = dict.fromkeys(('consent_state', 'consent_date', 'consent_email', 'consent_text'), False)
 
 
-class ClioFoodRecipeAuthor(models.Model):
-    _name = 'clio.food.recipe.author'
-    _description = 'Upphovsperson till recept'
-    _inherit = ['mail.thread']
-    _order = 'name'
+class ResPartner(models.Model):
+    _inherit = 'res.partner'
 
-    name = fields.Char(string='Namn', required=True, tracking=True)
-    email = fields.Char(string='E-post', required=True, tracking=True)
     # Bara administratörer får läsa länkens hemlighet.
-    token = fields.Char(copy=False, groups='base.group_system')
-    link_sent_date = fields.Datetime(string='Länk skickad', readonly=True, copy=False)
-    recipe_ids = fields.One2many(
-        'clio.food.recipe', 'author_id', string='Recept', readonly=True)
-    recipe_count = fields.Integer(string='Antal recept', compute='_compute_counts', store=True)
-    approved_count = fields.Integer(string='Godkända', compute='_compute_counts', store=True)
+    recipe_consent_token = fields.Char(copy=False, groups='base.group_system')
+    recipe_link_sent_date = fields.Datetime(
+        string='Receptlänk skickad', readonly=True, copy=False)
+    authored_recipe_ids = fields.One2many(
+        'clio.food.recipe', 'author_id', string='Recept av personen', readonly=True)
+    authored_recipe_count = fields.Integer(
+        string='Antal recept', compute='_compute_authored_counts', store=True)
+    authored_approved_count = fields.Integer(
+        string='Godkända recept', compute='_compute_authored_counts', store=True)
 
-    @api.depends('recipe_ids.consent_state', 'recipe_ids.active')
-    def _compute_counts(self):
-        for author in self:
-            author.recipe_count = len(author.recipe_ids)
-            author.approved_count = len(
-                author.recipe_ids.filtered(lambda r: r.consent_state == 'approved'))
+    @api.depends('authored_recipe_ids.consent_state', 'authored_recipe_ids.active')
+    def _compute_authored_counts(self):
+        for partner in self:
+            recipes = partner.authored_recipe_ids
+            partner.authored_recipe_count = len(recipes)
+            partner.authored_approved_count = len(
+                recipes.filtered(lambda r: r.consent_state == 'approved'))
 
     def write(self, vals):
         if 'email' in vals:
             new = email_normalize(vals['email'] or '')
-            changed = self.filtered(lambda a: email_normalize(a.email or '') != new)
+            # Byter personen sin egen adress gäller svaren fortfarande.
+            changed = self.sudo().filtered(
+                lambda p: email_normalize(p.email or '') != new
+                and p != self.env.user.partner_id
+                and (p.recipe_consent_token or p.authored_recipe_ids))
             # En gammal länk gick till en annan adress, och det gjorde svaren också.
-            changed.sudo().write({'token': False, 'link_sent_date': False})
+            changed.write({'recipe_consent_token': False, 'recipe_link_sent_date': False})
             # Ett nej står kvar: det ska inte gå att häva genom att byta adress.
-            approved = changed.sudo().recipe_ids.filtered(lambda r: r.consent_state == 'approved')
+            approved = changed.authored_recipe_ids.filtered(
+                lambda r: r.consent_state == 'approved')
             approved.write(dict(NO_CONSENT))
         return super().write(vals)
 
-    def action_send_link(self):
+    def action_send_recipe_link(self):
         self.ensure_one()
         self.check_access('write')
         address = email_normalize(self.email or '')
@@ -65,22 +69,22 @@ class ClioFoodRecipeAuthor(models.Model):
         if address in own:
             raise UserError(
                 'Adressen är din egen. Är recepten dina väljer du "Mitt eget" på dem.')
-        if not self.recipe_ids:
+        if not self.authored_recipe_ids:
             raise UserError('Koppla minst ett recept till personen först.')
         record = self.sudo()
-        if not record.token:
-            record.token = secrets.token_urlsafe(32)
-        self._send_mail(address, f'{self.get_base_url()}/recipe-consent/{record.token}')
-        record.link_sent_date = fields.Datetime.now()
+        if not record.recipe_consent_token:
+            record.recipe_consent_token = secrets.token_urlsafe(32)
+        self._send_mail(address, f'{self.get_base_url()}/recipe-consent/{record.recipe_consent_token}')
+        record.recipe_link_sent_date = fields.Datetime.now()
         return {
             'type': 'ir.actions.client', 'tag': 'display_notification',
             'params': {'type': 'success', 'message': f'Länken skickad till {address}.'},
         }
 
-    def action_revoke_link(self):
+    def action_revoke_recipe_link(self):
         """Den gamla länken slutar gälla. Lämnade svar ligger kvar."""
         self.check_access('write')
-        self.sudo().write({'token': False, 'link_sent_date': False})
+        self.sudo().write({'recipe_consent_token': False, 'recipe_link_sent_date': False})
 
     def _send_mail(self, address, url):
         # Utan koppling till posten: brevet och länken ska inte synas i loggen.

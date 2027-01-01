@@ -5,8 +5,9 @@ eller svar visas.
 """
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
+from odoo.tools import email_normalize
 
-from .clio_food_recipe_author import CONSENT_STATES, CONSENT_TEXT, NO_CONSENT
+from .res_partner_author import CONSENT_STATES, CONSENT_TEXT, NO_CONSENT
 
 # Någon annans recept godkänns bara av upphovspersonen själv, inte av uppladdaren.
 BASES = [
@@ -33,13 +34,60 @@ class ClioFoodRecipe(models.Model):
     attested_date = fields.Datetime(string='Intygat', readonly=True, copy=False)
     attested_text = fields.Char(string='Intygad text', readonly=True, copy=False)
     author_id = fields.Many2one(
-        'clio.food.recipe.author', string='Upphovsperson', index=True, tracking=True,
+        'res.partner', string='Upphovsperson', index=True, tracking=True,
         copy=False, ondelete='restrict')
     consent_state = fields.Selection(
         CONSENT_STATES, string='Upphovspersonens svar', readonly=True, tracking=True, copy=False)
     consent_date = fields.Datetime(string='Svarade', readonly=True, copy=False)
     consent_email = fields.Char(string='Svar från adressen', readonly=True, copy=False)
     consent_text = fields.Char(string='Godkänd text', readonly=True, copy=False)
+
+    is_own_words = fields.Boolean(
+        string='Instruktionerna är mina egna ord', tracking=True, copy=False,
+        help='Skriven på nytt, med egna ord och egen uppläggning. Att byta enstaka ord '
+             'räcker inte.')
+    image_is_own = fields.Boolean(
+        string='Fotot har tagits av den som lade upp det', tracking=True, copy=False)
+    is_restricted = fields.Boolean(compute='_compute_is_restricted')
+
+    @api.depends('url', 'rights_basis', 'consent_state', 'author_id.email')
+    def _compute_is_restricted(self):
+        """Hämtat från nätet, utan godkännande och utan adress att fråga på."""
+        for rec in self:
+            rec.is_restricted = bool(
+                (rec.url or '').strip() and rec.rights_basis != 'own'
+                and rec.consent_state != 'approved'
+                and not email_normalize(rec.sudo().author_id.email or ''))
+
+    def _is_full_for(self, partner):
+        self.ensure_one()
+        return not self.is_restricted or self.sudo().added_by_id.partner_id == partner
+
+    def _instructions_for(self, partner):
+        if self.is_own_words or self._is_full_for(partner):
+            return self.instructions
+        return False
+
+    def _shows_image_to(self, partner):
+        self.ensure_one()
+        return bool(self.image_128) and (self.image_is_own or self._is_full_for(partner))
+
+    def _takes_photo_from(self, partner):
+        """Ett foto som andra ser byts bara av den som lade upp det."""
+        self.ensure_one()
+        return (not self.image_128 or self.sudo().image_added_by_id.partner_id == partner
+                or (self.is_restricted and not self.image_is_own))
+
+    def _add_own_photo(self, user, image):
+        """Fotot från någon som lagat rätten. Anropas bara av portalen.
+
+        Går förbi write(): godkännandet av receptet står kvar.
+        """
+        self.ensure_one()
+        super(ClioFoodRecipe, self.sudo()).write({
+            'image_1920': image, 'image_added_by_id': user.id, 'image_is_own': True})
+        self.sudo().message_post(
+            body=f'{user.name} har lagt upp ett eget foto.', subtype_xmlid='mail.mt_note')
 
     @api.model
     def _shown_domain(self):
@@ -68,7 +116,7 @@ class ClioFoodRecipe(models.Model):
         if 'image_1920' in vals:
             image_by = self.env.uid if vals['image_1920'] else False
             super(ClioFoodRecipe, self.sudo()).write(
-                dict(NO_ATTEST, image_added_by_id=image_by))
+                dict(NO_ATTEST, image_added_by_id=image_by, image_is_own=False))
             # Godkännandet gällde bilden som visades. Ett nej står kvar.
             approved = self.filtered(lambda r: r.consent_state == 'approved')
             super(ClioFoodRecipe, approved.sudo()).write(dict(NO_CONSENT))

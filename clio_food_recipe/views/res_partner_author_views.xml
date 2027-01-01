@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_recipe_author_partner_list" model="ir.ui.view">
+        <field name="name">res.partner.recipe_author.list</field>
+        <field name="model">res.partner</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="email"/>
+                <field name="authored_recipe_count"/>
+                <field name="authored_approved_count"/>
+                <field name="recipe_link_sent_date"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_recipe_author_partner_form" model="ir.ui.view">
+        <field name="name">res.partner.recipe_author.form</field>
+        <field name="model">res.partner</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_send_recipe_link" type="object" string="Skicka länk" class="btn-primary"
+                            confirm="Ett mejl med en personlig länk skickas till adressen. Fortsätta?"/>
+                    <button name="action_revoke_recipe_link" type="object" string="Stäng länken"
+                            invisible="not recipe_link_sent_date"/>
+                    <button name="action_food_invite" type="object" string="Bjud in till recepten"
+                            groups="base.group_system" invisible="not email"
+                            confirm="Ett konto skapas och en inloggningslänk mejlas. Fortsätta?"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="email"/>
+                        <field name="website"/>
+                        <field name="authored_recipe_count"/>
+                        <field name="authored_approved_count"/>
+                        <field name="recipe_link_sent_date"/>
+                    </group>
+                    <field name="authored_recipe_ids">
+                        <list>
+                            <field name="name"/>
+                            <field name="consent_state"/>
+                            <field name="consent_date"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_recipe_author_partner_kanban" model="ir.ui.view">
+        <field name="name">res.partner.recipe_author.kanban</field>
+        <field name="model">res.partner</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <templates>
+                    <t t-name="card">
+                        <field name="name" class="fw-bold"/>
+                        <field name="email"/>
+                        <span>Godkända: <field name="authored_approved_count"/> av <field name="authored_recipe_count"/></span>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_recipe_author_partner_pivot" model="ir.ui.view">
+        <field name="name">res.partner.recipe_author.pivot</field>
+        <field name="model">res.partner</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <pivot string="Upphovspersoner">
+                <field name="name" type="row"/>
+                <field name="authored_recipe_count" type="measure"/>
+                <field name="authored_approved_count" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_recipe_author_partner_graph" model="ir.ui.view">
+        <field name="name">res.partner.recipe_author.graph</field>
+        <field name="model">res.partner</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <graph string="Upphovspersoner" type="bar">
+                <field name="name"/>
+                <field name="authored_approved_count" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_clio_food_recipe_author" model="ir.actions.act_window">
+        <field name="name">Upphovspersoner</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,kanban,form,pivot,graph</field>
+        <field name="domain">[('authored_recipe_ids', '!=', False)]</field>
+        <field name="view_ids" eval="[Command.clear(), 
+            Command.create({'view_mode': 'list', 'view_id': ref('view_recipe_author_partner_list')}), 
+            Command.create({'view_mode': 'kanban', 'view_id': ref('view_recipe_author_partner_kanban')}), 
+            Command.create({'view_mode': 'form', 'view_id': ref('view_recipe_author_partner_form')}), 
+            Command.create({'view_mode': 'pivot', 'view_id': ref('view_recipe_author_partner_pivot')}), 
+            Command.create({'view_mode': 'graph', 'view_id': ref('view_recipe_author_partner_graph')})]"/>
+    </record>
+
+    <record id="view_partner_form_recipes" model="ir.ui.view">
+        <field name="name">res.partner.form.recipes</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Recept" name="recipe_author" invisible="not authored_recipe_count"
+                      groups="clio_food.group_clio_food_user">
+                    <field name="authored_recipe_count" invisible="1"/>
+                    <button name="action_send_recipe_link" type="object" string="Skicka receptlänk"
+                            class="btn-secondary"
+                            confirm="Ett mejl med en personlig länk skickas till adressen. Fortsätta?"/>
+                    <field name="authored_recipe_ids">
+                        <list>
+                            <field name="name"/>
+                            <field name="consent_state"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

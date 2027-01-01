@@ -12,8 +12,9 @@ class TestRecipeConsent(HttpCase):
         super().setUp()
         self.host = new_test_user(
             self.env, login='consent.host', email='host@example.com',
-            groups='base.group_user,clio_food.group_clio_food_user')
-        self.author = self.env['clio.food.recipe.author'].with_user(self.host).create(
+            groups='base.group_user,base.group_partner_manager,'
+                   'clio_food.group_clio_food_user')
+        self.author = self.env['res.partner'].with_user(self.host).create(
             {'name': 'Upphov', 'email': 'author@example.com'})
         self.recipe = self.env['clio.food.recipe'].with_user(self.host).create({
             'name': 'Lånad gryta', 'ingredient_text': '# Såsen\n1 dl grädde',
@@ -24,12 +25,12 @@ class TestRecipeConsent(HttpCase):
         mail_class = type(self.env['mail.mail'])
         with patch.object(mail_class, 'send', autospec=True,
                           side_effect=lambda mails, **kw: sent.extend(mails.mapped('body_html'))):
-            self.author.action_send_link()
+            self.author.action_send_recipe_link()
         return sent
 
     def _link(self):
         self._send()
-        return f'/recipe-consent/{self.author.sudo().token}'
+        return f'/recipe-consent/{self.author.sudo().recipe_consent_token}'
 
     def _answer(self, url, answer):
         page = self.url_open(url).text
@@ -40,16 +41,16 @@ class TestRecipeConsent(HttpCase):
 
     def test_link_goes_only_to_the_author(self):
         body = self._send()[0]
-        token = self.author.sudo().token
+        token = self.author.sudo().recipe_consent_token
         self.assertIn(f'/recipe-consent/{token}', body)
         with self.assertRaises(AccessError):
-            self.author.read(['token'])
+            self.author.read(['recipe_consent_token'])
         self.assertNotIn(token, ' '.join(self.author.sudo().message_ids.mapped('body')))
 
     def test_own_address_is_refused(self):
         self.author.email = 'HOST@example.com'
         with self.assertRaises(UserError):
-            self.author.action_send_link()
+            self.author.action_send_recipe_link()
 
     def test_consent_cannot_be_written_by_hand(self):
         with self.assertRaises(AccessError):
@@ -66,7 +67,7 @@ class TestRecipeConsent(HttpCase):
         self.assertEqual(self.recipe.consent_state, 'approved')
         self.assertEqual(self.recipe.consent_email, 'author@example.com')
         self.assertTrue(self.recipe.consent_text)
-        self.assertEqual(self.author.approved_count, 1)
+        self.assertEqual(self.author.authored_approved_count, 1)
         self._answer(url, 'no')
         self.assertEqual(self.recipe.consent_state, 'declined')
         self.assertFalse(self.recipe.consent_text)
@@ -103,3 +104,13 @@ class TestRecipeConsent(HttpCase):
         self.assertNotIn('Hemlig rätt', self.url_open(url).text)
         self.assertEqual(self.url_open(f'{url}/image/{other.id}').status_code, 404)
         self.assertEqual(self.url_open('/recipe-consent/fel').status_code, 404)
+
+    def test_own_change_of_address_keeps_consent(self):
+        url = self._link()
+        self._answer(url, 'yes')
+        user = new_test_user(
+            self.env, login='consent.author', groups='base.group_portal',
+            partner_id=self.author.id, email='author@example.com')
+        self.assertEqual(self.recipe.consent_state, 'approved')
+        self.author.with_user(user).sudo().write({'email': 'new@example.com'})
+        self.assertEqual(self.recipe.consent_state, 'approved')

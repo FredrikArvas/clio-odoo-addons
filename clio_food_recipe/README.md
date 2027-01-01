@@ -31,9 +31,10 @@ intygas på nytt. Flera recept: markera dem i listan, ändra fältet och välj
 **Åtgärder → Intyga upphovsrätten**.
 
 **Någon annans** recept kan uppladdaren inte intyga. Upphovspersonen godkänner det
-själv:
+själv. Upphovspersonen är en vanlig kontakt, så samma person kan också bjudas in som
+användare.
 
-1. Välj **Någon annans** och en **upphovsperson** (namn och e-post) på receptet.
+1. Välj **Någon annans** och en **upphovsperson** (en kontakt med e-post) på receptet.
 2. Öppna personen under **Mat → Upphovspersoner** och tryck **Skicka länk**.
 3. Personen ser sina recept och svarar ja eller nej, utan konto. Svaret kan ändras
    via samma länk. Vid nej får uppladdaren ett meddelande.
@@ -43,6 +44,14 @@ i backoffice. Recept utan svar visas tills vidare.
 
 Byts adressen stängs länken och godkännandena tas bort, men ett nej står kvar.
 Byts bilden tas godkännandet bort.
+
+**Recept från nätet utan adress att fråga på:** andra ser titel, ingredienser och
+länken till originalet. Instruktionerna visas för dem först när du skrivit om dem
+med egna ord och kryssat i det. Att byta enstaka ord räcker inte. Fotot visas för
+dem först när det är ditt eget.
+
+Den som lagat en rätt kan lägga upp ett eget foto på receptet i portalen, om inget
+foto redan syns.
 
 ### Läsa av ett receptkort
 

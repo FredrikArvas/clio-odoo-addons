@@ -59,10 +59,19 @@ Plan: `PLAN_clio_food_receptportal_v1.md` (Dropbox).
 ## Upphovsrätt (2026-12-31)
 
 `models/clio_food_recipe_rights.py` (uppladdare, intyg för egna recept, svar),
-`models/clio_food_recipe_author.py` (upphovsperson och länk), `controllers/consent.py`
+`models/res_partner_author.py` (upphovspersonen är en kontakt; länk), `controllers/consent.py`
 (`/recipe-consent/<token>`). Andras recept godkänns bara via upphovspersonens länk.
 Ett nej döljer receptet (`_shown_domain()`; använd den i nya sökningar som visar recept).
 Recept utan svar visas tills vidare.
+
+Undantag: recept från nätet utan godkännande och utan adress att fråga på
+(`is_restricted`). Andra än uppladdaren ser titel, ingredienser och länk;
+instruktionerna bara om de är skrivna med egna ord (`is_own_words`), fotot bara om det
+är uppladdarens eget (`image_is_own`). Nya ställen som visar instruktioner eller bild
+ska använda `_instructions_for()` och `_shows_image_to()`.
+
+Den som lagat rätten kan lägga upp ett eget foto i portalen när inget foto syns för
+andra. Bilden sparas om utan metadata.
 
 ## Regler som inte får brytas
 

@@ -61,6 +61,12 @@
                     <div class="alert alert-danger" role="alert" invisible="consent_state != 'declined'">
                         Upphovspersonen har sagt nej. Receptet visas inte i portalen och föreslås inte.
                     </div>
+                    <field name="is_restricted" invisible="1"/>
+                    <div class="alert alert-info" role="alert" invisible="not is_restricted">
+                        Hämtat från nätet utan adress att fråga på. Andra ser titel, ingredienser
+                        och länken. Instruktionerna visas för dem först när du skrivit om dem med
+                        egna ord, och fotot först när det är ditt eget.
+                    </div>
                     <group string="Upphovsrätt">
                         <group>
                             <field name="rights_basis"/>
@@ -69,6 +75,8 @@
                                     invisible="attested_by_id or rights_basis != 'own'"
                                     confirm="Du intygar att receptet och bilderna är dina egna och får visas i tjänsten. Ditt namn och tidpunkten sparas."/>
                             <field name="author_id" invisible="rights_basis != 'other'"/>
+                            <field name="is_own_words" invisible="rights_basis == 'own'"/>
+                            <field name="image_is_own" invisible="rights_basis == 'own'"/>
                             <field name="consent_state" invisible="not consent_state"/>
                             <field name="consent_date" invisible="not consent_state"/>
                             <field name="consent_email" invisible="not consent_state"/>

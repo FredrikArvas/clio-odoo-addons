@@ -4,6 +4,12 @@ Portalanvändare har ingen modellrätt. Rutterna kräver gruppen för receptport
 använder sudo() och räknar alltid på den inloggades egen kontakt. Kontaktens id
 tas aldrig från anropet.
 """
+import base64
+import io
+import logging
+
+from PIL import Image, ImageOps
+
 from odoo import http
 from odoo.http import request
 
@@ -16,6 +22,29 @@ PORTAL_GROUP = 'clio_food_recipe.group_clio_food_recipe_portal'
 SEARCH_MAX_LENGTH = 60
 SKIP_MAX = 500
 ANSWER_LABELS = dict(RATINGS + INTERESTS)
+PHOTO_MAX_BYTES = 12 * 1024 * 1024
+PHOTO_FORMATS = ('JPEG', 'PNG', 'WEBP')
+PHOTO_MAX_SIDE = 1920
+
+_logger = logging.getLogger(__name__)
+
+
+def _clean_photo(data):
+    """Bilden som ny JPEG utan metadata (kameran sparar ofta platsen), eller None."""
+    if not data or len(data) > PHOTO_MAX_BYTES:
+        return None
+    try:
+        with Image.open(io.BytesIO(data)) as source:
+            if source.format not in PHOTO_FORMATS:
+                return None
+            image = ImageOps.exif_transpose(source).convert('RGB')
+        image.thumbnail((PHOTO_MAX_SIDE, PHOTO_MAX_SIDE))
+        output = io.BytesIO()
+        image.save(output, 'JPEG', quality=85)
+    except (OSError, ValueError, Image.DecompressionBombError) as exc:
+        _logger.warning('clio_food_recipe: fotot gick inte att läsa: %s', type(exc).__name__)
+        return None
+    return base64.b64encode(output.getvalue())
 
 
 class RecipePortal(http.Controller):
@@ -29,12 +58,25 @@ class RecipePortal(http.Controller):
 
     @http.route('/my/recipes/<int:recipe_id>', type='http', auth='user', website=True,
                 methods=['GET'])
-    def recipe_page(self, recipe_id, **kw):
+    def recipe_page(self, recipe_id, photo='', **kw):
         recipe = self._recipe(recipe_id)
         if not recipe:
             return request.not_found()
-        return request.render('clio_food_recipe.portal_recipe',
-                              self._page_values(self._own_partner(), recipe))
+        return request.render('clio_food_recipe.portal_recipe', dict(
+            self._page_values(self._own_partner(), recipe), photo=photo))
+
+    @http.route('/my/recipes/<int:recipe_id>/photo', type='http', auth='user', website=True,
+                methods=['POST'])
+    def recipe_photo(self, recipe_id, own_photo=None, **post):
+        recipe = self._recipe(recipe_id)
+        if not recipe or not recipe._takes_photo_from(self._own_partner()):
+            return request.not_found()
+        upload = request.httprequest.files.get('photo')
+        image = _clean_photo(upload.read(PHOTO_MAX_BYTES + 1)) if upload and own_photo else None
+        if image:
+            recipe._add_own_photo(request.env.user, image)
+        return request.redirect(
+            f'/my/recipes/{recipe.id}?photo={"saved" if image else "error"}')
 
     @http.route('/my/preview/<int:partner_id>/recipes', type='http', auth='user', website=True,
                 methods=['GET'])
@@ -57,6 +99,15 @@ class RecipePortal(http.Controller):
             partner, dict(self._page_values(partner, recipe),
                           has_recipes=self._may_see_recipes(partner))))
 
+    @http.route('/my/preview/<int:partner_id>/recipes/<int:recipe_id>/image', type='http',
+                auth='user', website=True, methods=['GET'])
+    def preview_image(self, partner_id, recipe_id, **kw):
+        partner = preview_partner(partner_id)
+        recipe = self._recipe(recipe_id) if partner else False
+        if not recipe or not recipe._shows_image_to(partner):
+            return request.not_found()
+        return request.env['ir.binary']._get_image_stream_from(recipe, 'image_1024').get_response()
+
     def _may_see_recipes(self, partner):
         return any(user.has_group(PORTAL_GROUP) for user in partner.user_ids)
 
@@ -74,6 +125,7 @@ class RecipePortal(http.Controller):
             'own_ratings': self._own_answers(partner, recipes),
             'rating_labels': ANSWER_LABELS,
             'list_confirmed': bool(partner.food_confirmed_date),
+            'shown_images': self._shown_images(partner, recipes),
         }
 
     def _page_values(self, partner, recipe):
@@ -84,6 +136,9 @@ class RecipePortal(http.Controller):
             # Länken kan komma från en hämtad webbsida: bara http(s) blir klickbar.
             'link': url if url.lower().startswith(('http://', 'https://')) else '',
             'ingredients': without_comments(recipe.ingredient_text),
+            'instructions': recipe._instructions_for(partner),
+            'shown_images': self._shown_images(partner, recipe),
+            'takes_photo': recipe._takes_photo_from(partner),
             'verdict': self._verdicts(partner, recipe)[recipe.id],
             'own_rating': self._own_answers(partner, recipe).get(recipe.id),
             'answer_groups': [('Har ätit', RATINGS), ('Har inte ätit', INTERESTS)],
@@ -94,7 +149,7 @@ class RecipePortal(http.Controller):
                 methods=['GET'])
     def recipe_image(self, recipe_id, **kw):
         recipe = self._recipe(recipe_id)
-        if not recipe or not recipe.image_1024:
+        if not recipe or not recipe._shows_image_to(self._own_partner()):
             return request.not_found()
         return request.env['ir.binary']._get_image_stream_from(recipe, 'image_1024').get_response()
 
@@ -114,9 +169,11 @@ class RecipePortal(http.Controller):
         partner = self._own_partner()
         skipped = self._to_ids(skip)
         recipes = request.env['clio.food.recipe'].sudo()
+        suggested = recipes._suggest_for(partner, skipped)
         return request.render('clio_food_recipe.portal_review', {
             'page_name': 'recipes',
-            'recipes': recipes._suggest_for(partner, skipped),
+            'recipes': suggested,
+            'shown_images': self._shown_images(partner, suggested),
             'skip': ','.join(map(str, skipped)),
             'later': LATER,
             'answer_groups': [('Har ätit', RATINGS), ('Har inte ätit', INTERESTS)],
@@ -160,6 +217,9 @@ class RecipePortal(http.Controller):
 
     def _own_partner(self):
         return request.env.user.partner_id.sudo()
+
+    def _shown_images(self, partner, recipes):
+        return {recipe.id for recipe in recipes if recipe._shows_image_to(partner)}
 
     def _verdicts(self, partner, recipes):
         rows = request.env['clio.food.recipe.choose'].sudo()._verdicts(partner, recipes)
