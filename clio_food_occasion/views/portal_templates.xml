@@ -75,17 +75,15 @@
                     <ul t-if="food_lines" class="text-break o_food_lines">
                         <li t-foreach="food_lines" t-as="line" t-out="line"/>
                     </ul>
-                    <div t-foreach="dishes" t-as="dish" class="card mb-2 o_food_dish">
-                        <div class="card-body py-2">
-                            <strong t-out="dish['title']"/>
-                            <t t-foreach="dish['recipes']" t-as="entry">
-                                <t t-set="recipe" t-value="entry[0]"/>
-                                <div class="d-flex gap-2 mt-2">
-                                    <img t-if="recipe.id in shown_images"
-                                         t-attf-src="#{preview_base or '/my'}/recipes/#{recipe.id}/image"
-                                         alt="" class="rounded flex-shrink-0" loading="lazy"
-                                         style="width: 4rem; height: 4rem; object-fit: cover;"/>
-                                    <div class="small">
+                    <div t-foreach="dishes" t-as="dish" class="card mb-2 overflow-hidden o_food_dish">
+                        <t t-set="pictured" t-value="[entry[0] for entry in dish['recipes'] if entry[0].id in shown_images]"/>
+                        <!-- Bilderna står till höger och fyller rutans höjd. -->
+                        <div class="d-flex" t-att-style="'min-height: 6rem;' if pictured else None">
+                            <div class="card-body py-2" style="min-width: 0;">
+                                <strong t-out="dish['title']"/>
+                                <t t-foreach="dish['recipes']" t-as="entry">
+                                    <t t-set="recipe" t-value="entry[0]"/>
+                                    <div class="small mt-2">
                                         <a t-attf-href="#{preview_base or '/my'}/recipes/#{recipe.id}">
                                             Receptet <t t-out="recipe.name"/>
                                         </a>
@@ -93,8 +91,16 @@
                                             <t t-out="rating[0]"/>: <t t-out="rating[1]"/>
                                         </div>
                                     </div>
-                                </div>
-                            </t>
+                                </t>
+                            </div>
+                            <a t-foreach="pictured" t-as="recipe" class="position-relative flex-shrink-0"
+                               t-attf-href="#{preview_base or '/my'}/recipes/#{recipe.id}"
+                               t-attf-style="width: #{'7rem' if len(pictured) == 1 else '5rem'};">
+                                <img t-attf-src="#{preview_base or '/my'}/recipes/#{recipe.id}/image"
+                                     t-att-alt="recipe.name" loading="lazy"
+                                     class="position-absolute top-0 start-0 w-100 h-100"
+                                     style="object-fit: cover;"/>
+                            </a>
                         </div>
                     </div>
                 </div>
