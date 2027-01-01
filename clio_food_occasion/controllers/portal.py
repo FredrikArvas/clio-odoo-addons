@@ -28,7 +28,7 @@ class OccasionPortal(http.Controller):
         if not occasion:
             return request.not_found()
         return request.render('clio_food_occasion.portal_occasion',
-                              self._page_values(occasion))
+                              self._page_values(self._own_partner(), occasion))
 
     @http.route('/my/occasions/<int:occasion_id>/photo/<int:photo_id>', type='http',
                 auth='user', website=True, methods=['GET'])
@@ -52,7 +52,7 @@ class OccasionPortal(http.Controller):
         if not occasion:
             return request.not_found()
         return request.render('clio_food_occasion.portal_occasion',
-                              preview_values(partner, self._page_values(occasion)))
+                              preview_values(partner, self._page_values(partner, occasion)))
 
     @http.route('/my/preview/<int:partner_id>/occasions/<int:occasion_id>/photo/<int:photo_id>',
                 type='http', auth='user', website=True, methods=['GET'])
@@ -103,7 +103,7 @@ class OccasionPortal(http.Controller):
             for occasion in occasions}
         return {'page_name': 'occasions', 'occasions': occasions, 'summaries': summaries}
 
-    def _page_values(self, occasion):
+    def _page_values(self, partner, occasion):
         shown = self._shown_recipes(occasion)
         dishes = []
         for dish in occasion.dish_ids:
@@ -114,7 +114,18 @@ class OccasionPortal(http.Controller):
                     (recipe, self._table_ratings(recipe, occasion.participant_ids))
                     for recipe in recipes],
             })
-        return {'page_name': 'occasions', 'occasion': occasion, 'dishes': dishes}
+        return {
+            'page_name': 'occasions',
+            'occasion': occasion,
+            'dishes': dishes,
+            'food_lines': self._food_lines(occasion.food_text),
+            'shown_images': {recipe.id for recipe in shown if recipe._shows_image_to(partner)},
+        }
+
+    def _food_lines(self, text):
+        """En punkt per rad. Streck eller punkter som skrivits för hand tas bort."""
+        lines = (line.strip().lstrip('-•*').strip() for line in (text or '').splitlines())
+        return [line for line in lines if line]
 
     def _table_ratings(self, recipe, participants):
         """[(namn, omdöme)] från dem som satt vid bordet."""

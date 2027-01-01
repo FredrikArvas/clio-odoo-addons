@@ -1,6 +1,6 @@
 {
     'name': 'Clio Food — Vad åt vi?',
-    'version': '19.0.3.0.0',
+    'version': '19.0.3.1.0',
     'summary': 'Tillfällen med deltagare, foton, rätter och dryck',
     'author': 'Arvas International AB',
     'website': 'https://github.com/FredrikArvas/clio-odoo-addons/tree/19.0/clio_food_occasion',

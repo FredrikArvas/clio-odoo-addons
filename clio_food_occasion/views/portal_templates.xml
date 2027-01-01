@@ -46,8 +46,7 @@
                         <a t-attf-href="#{preview_base or '/my'}/occasions/#{occasion.id}"
                            class="fw-bold stretched-link" t-out="occasion.name"/>
                         <div class="small text-muted">
-                            <span t-field="occasion.date"/>
-                            <t t-if="occasion.place_id">, <t t-out="occasion.place_id.name"/></t>
+                            <span t-field="occasion.date"/><t t-if="occasion.place_id">, <t t-out="occasion.place_id.name"/></t>
                         </div>
                         <div t-if="summaries[occasion.id]" class="small"
                              t-out="summaries[occasion.id]"/>
@@ -65,8 +64,7 @@
                    class="btn btn-link p-0 mb-2">Alla måltider</a>
                 <h2 class="text-break" t-out="occasion.name"/>
                 <div class="text-muted mb-3">
-                    <span t-field="occasion.date"/>
-                    <t t-if="occasion.place_id">, <t t-out="occasion.place_id.name"/></t>
+                    <span t-field="occasion.date"/><t t-if="occasion.place_id">, <t t-out="occasion.place_id.name"/></t>
                 </div>
                 <div t-if="occasion.participant_ids" class="mb-3">
                     <h5>Vid bordet</h5>
@@ -74,20 +72,27 @@
                 </div>
                 <div t-if="occasion.food_text or dishes" class="mb-3">
                     <h5>Vad vi åt</h5>
-                    <p t-if="occasion.food_text" class="text-break"
-                       style="white-space: pre-line;" t-out="occasion.food_text"/>
+                    <ul t-if="food_lines" class="text-break o_food_lines">
+                        <li t-foreach="food_lines" t-as="line" t-out="line"/>
+                    </ul>
                     <div t-foreach="dishes" t-as="dish" class="card mb-2 o_food_dish">
                         <div class="card-body py-2">
                             <strong t-out="dish['title']"/>
                             <t t-foreach="dish['recipes']" t-as="entry">
                                 <t t-set="recipe" t-value="entry[0]"/>
-                                <div class="small">
-                                    <a t-attf-href="#{preview_base or '/my'}/recipes/#{recipe.id}">
-                                        Receptet <t t-out="recipe.name"/>
-                                    </a>
-                                </div>
-                                <div t-foreach="entry[1]" t-as="rating" class="small text-muted">
-                                    <t t-out="rating[0]"/>: <t t-out="rating[1]"/>
+                                <div class="d-flex gap-2 mt-2">
+                                    <img t-if="recipe.id in shown_images"
+                                         t-attf-src="#{preview_base or '/my'}/recipes/#{recipe.id}/image"
+                                         alt="" class="rounded flex-shrink-0" loading="lazy"
+                                         style="width: 4rem; height: 4rem; object-fit: cover;"/>
+                                    <div class="small">
+                                        <a t-attf-href="#{preview_base or '/my'}/recipes/#{recipe.id}">
+                                            Receptet <t t-out="recipe.name"/>
+                                        </a>
+                                        <div t-foreach="entry[1]" t-as="rating" class="text-muted">
+                                            <t t-out="rating[0]"/>: <t t-out="rating[1]"/>
+                                        </div>
+                                    </div>
                                 </div>
                             </t>
                         </div>
@@ -97,9 +102,7 @@
                     <h5>Vad vi drack</h5>
                     <ul class="list-unstyled">
                         <li t-foreach="occasion.drink_ids" t-as="drink" class="mb-1">
-                            <strong t-out="drink.name"/>
-                            <t t-if="drink.producer_id">, <t t-out="drink.producer_id.name"/></t>
-                            <t t-if="drink.vintage">, <t t-out="drink.vintage"/></t>
+                            <strong t-out="drink.name"/><t t-if="drink.producer_id">, <t t-out="drink.producer_id.name"/></t><t t-if="drink.vintage">, <t t-out="drink.vintage"/></t>
                             <div t-if="drink.comment" class="small text-muted" t-out="drink.comment"/>
                         </li>
                     </ul>

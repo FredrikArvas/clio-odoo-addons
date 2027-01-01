@@ -74,6 +74,23 @@ class TestOccasionPortal(HttpCase):
         self.assertNotIn('Främmande lunch', overview)
         self.assertIn('/my/occasions', self.url_open('/my').text)
 
+    def test_food_text_is_a_bullet_list(self):
+        self.occasion.food_text = 'Soppa\n\n- Vildand\n'
+        page = self._get('occasion.anna', self.url).text
+        self.assertIn('<li>Soppa</li>', page)
+        self.assertIn('<li>Vildand</li>', page)
+        self.assertNotIn('<li></li>', page)
+
+    def test_recipe_picture_follows_the_rights(self):
+        image_url = f'/my/recipes/{self.recipe.id}/image'
+        self.assertNotIn(image_url, self._get('occasion.anna', self.url).text)
+        self.recipe.sudo().write({'image_1920': _photo()})
+        self.assertIn(image_url, self._get('occasion.anna', self.url).text)
+        self.assertEqual(self.url_open(image_url).status_code, 200)
+        # Från nätet utan adress att fråga på: andras bild visas inte.
+        self.recipe.sudo().write({'url': 'https://example.com/recept', 'image_is_own': False})
+        self.assertNotIn(image_url, self._get('occasion.anna', self.url).text)
+
     def test_creator_and_host_see_it(self):
         for login in ('occasion.creator', 'occasion.host.portal'):
             self.assertEqual(self._get(login, self.url).status_code, 200, login)

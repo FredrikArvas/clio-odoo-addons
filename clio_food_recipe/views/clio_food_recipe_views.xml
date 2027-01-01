@@ -6,6 +6,8 @@
         <field name="model">clio.food.recipe</field>
         <field name="arch" type="xml">
             <list decoration-warning="not is_confirmed" multi_edit="1">
+                <field name="image_128" widget="image" string="Bild" optional="show"
+                       options="{'size': [48, 48]}"/>
                 <field name="name"/>
                 <field name="dish_type" optional="show"/>
                 <field name="source" optional="show"/>
