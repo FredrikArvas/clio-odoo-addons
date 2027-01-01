@@ -14,4 +14,10 @@ drycker där det är tomt. Fotona skickas till Anthropic. Kontrollera resultatet
 **Vad kan jag laga?** kontrollerar recepten mot deltagarnas matlistor. **Omdömen**
 listar de recept ni åt, en rad per deltagare. Lägg till deltagarna först.
 
-Allt sker i administrationen. Alla med Mat-behörighet ser alla tillfällen och foton.
+I administrationen ser alla med Mat-behörighet alla tillfällen och foton.
+
+## I portalen
+
+**/my/occasions** visar måltiderna, enbart för läsning. En måltid ses av deltagarna, den
+som lade in den och värdarna för dess sällskap. De ser foton, anteckningar, drycker och
+deltagarnas omdömen om kvällens recept. Chatter och historik visas inte.

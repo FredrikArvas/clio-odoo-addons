@@ -53,7 +53,6 @@ class TestFoodJoin(HttpCase):
             'csrf_token': self._csrf(page.text), 'key': self._key(), 'adult': '1'})
         user = self._users()
         self.assertTrue(user.share)
-        self.assertFalse(user.has_group('clio_food_recipe.group_clio_food_recipe_portal'))
         member = self.circle.membership_ids
         self.assertEqual((member.partner_id, member.is_pending), (user.partner_id, True))
 

@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="portal_my_home_occasions" name="Vad åt vi? på /my"
+              inherit_id="portal.portal_my_home" priority="33">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
+            <t t-set="portal_client_category_enable" t-value="True"/>
+        </xpath>
+        <xpath expr="//div[@id='portal_client_category']" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/clio_food/static/src/img/portal_food.svg'"/>
+                <t t-set="title">Vad åt vi?</t>
+                <t t-set="text">Måltiderna du var med på</t>
+                <t t-set="url" t-value="'/my/occasions'"/>
+                <t t-set="config_card" t-value="True"/>
+            </t>
+        </xpath>
+    </template>
+
+    <template id="portal_preview_banner_occasions" name="Vad åt vi? i förhandsvisningen"
+              inherit_id="clio_food.portal_preview_banner">
+        <xpath expr="//div[hasclass('o_food_preview_links')]" position="inside">
+            <a t-attf-href="#{preview_base}/occasions" class="ms-3">Vad åt vi?</a>
+        </xpath>
+    </template>
+
+    <template id="portal_food_privacy_occasions" name="Personuppgifter: Vad åt vi?"
+              inherit_id="clio_food.portal_food_privacy">
+        <xpath expr="//p[strong[text()='Vem ser vad:']]" position="after">
+            <p class="o_food_privacy_occasions"><strong>Vad åt vi:</strong> står du som
+                deltagare vid en måltid ser de andra deltagarna, den som lade in måltiden och
+                värdarna för sällskapet ditt namn och dina omdömen om det som åts. De ser
+                också måltidens foton och anteckningar. Det gäller även om du inte delar din
+                matlista.</p>
+        </xpath>
+    </template>
+
+    <template id="portal_occasions" name="Vad åt vi?">
+        <t t-call="portal.portal_layout">
+            <div class="mx-auto py-3" style="max-width: 40rem;">
+                <t t-call="clio_food.portal_preview_banner"/>
+                <h2>Vad åt vi?</h2>
+                <div t-if="not occasions" class="alert alert-info">Inga måltider än.</div>
+                <div t-foreach="occasions" t-as="occasion" class="card mb-2 o_food_occasion">
+                    <div class="card-body py-2">
+                        <a t-attf-href="#{preview_base or '/my'}/occasions/#{occasion.id}"
+                           class="fw-bold stretched-link" t-out="occasion.name"/>
+                        <div class="small text-muted">
+                            <span t-field="occasion.date"/>
+                            <t t-if="occasion.place_id">, <t t-out="occasion.place_id.name"/></t>
+                        </div>
+                        <div t-if="summaries[occasion.id]" class="small"
+                             t-out="summaries[occasion.id]"/>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_occasion" name="Måltid">
+        <t t-call="portal.portal_layout">
+            <div class="mx-auto py-3" style="max-width: 40rem;">
+                <t t-call="clio_food.portal_preview_banner"/>
+                <a t-attf-href="#{preview_base or '/my'}/occasions"
+                   class="btn btn-link p-0 mb-2">Alla måltider</a>
+                <h2 class="text-break" t-out="occasion.name"/>
+                <div class="text-muted mb-3">
+                    <span t-field="occasion.date"/>
+                    <t t-if="occasion.place_id">, <t t-out="occasion.place_id.name"/></t>
+                </div>
+                <div t-if="occasion.participant_ids" class="mb-3">
+                    <h5>Vid bordet</h5>
+                    <t t-out="', '.join(occasion.participant_ids.mapped('name'))"/>
+                </div>
+                <div t-if="occasion.food_text or dishes" class="mb-3">
+                    <h5>Vad vi åt</h5>
+                    <p t-if="occasion.food_text" class="text-break"
+                       style="white-space: pre-line;" t-out="occasion.food_text"/>
+                    <div t-foreach="dishes" t-as="dish" class="card mb-2 o_food_dish">
+                        <div class="card-body py-2">
+                            <strong t-out="dish['title']"/>
+                            <t t-foreach="dish['recipes']" t-as="entry">
+                                <t t-set="recipe" t-value="entry[0]"/>
+                                <div class="small">
+                                    <a t-attf-href="#{preview_base or '/my'}/recipes/#{recipe.id}">
+                                        Receptet <t t-out="recipe.name"/>
+                                    </a>
+                                </div>
+                                <div t-foreach="entry[1]" t-as="rating" class="small text-muted">
+                                    <t t-out="rating[0]"/>: <t t-out="rating[1]"/>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+                <div t-if="occasion.drink_ids" class="mb-3">
+                    <h5>Vad vi drack</h5>
+                    <ul class="list-unstyled">
+                        <li t-foreach="occasion.drink_ids" t-as="drink" class="mb-1">
+                            <strong t-out="drink.name"/>
+                            <t t-if="drink.producer_id">, <t t-out="drink.producer_id.name"/></t>
+                            <t t-if="drink.vintage">, <t t-out="drink.vintage"/></t>
+                            <div t-if="drink.comment" class="small text-muted" t-out="drink.comment"/>
+                        </li>
+                    </ul>
+                </div>
+                <div t-if="occasion.note" class="mb-3">
+                    <h5>Anteckningar</h5>
+                    <p class="text-break" style="white-space: pre-line;" t-out="occasion.note"/>
+                </div>
+                <div t-if="occasion.photo_ids" class="mb-3">
+                    <h5>Foton</h5>
+                    <t t-foreach="occasion.photo_ids" t-as="photo">
+                        <t t-set="photo_url"
+                           t-value="'%s/occasions/%s/photo/%s' % (preview_base or '/my', occasion.id, photo.id)"/>
+                        <a t-att-href="photo_url" target="_blank">
+                            <img t-att-src="photo_url" alt="Foto från måltiden"
+                                 class="img-fluid rounded mb-2" loading="lazy"/>
+                        </a>
+                    </t>
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>

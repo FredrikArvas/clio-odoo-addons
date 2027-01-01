@@ -51,8 +51,9 @@ Fem recept i taget, i backoffice (menyn och knappen på personen) och på
 
 ## Portalen
 
-Kräver gruppen `group_clio_food_recipe_portal` (förval ingen portalanvändare):
-samlingen har familjekort och recept hämtade från andras webbplatser. Ingen
+Kräver gruppen `group_clio_food_recipe_portal`, som alla portalkonton får genom
+`base.group_portal` (beslut 2027-01-01). Instruktioner och foto för andras recept
+styrs ändå av upphovsrättsreglerna nedan. Ingen
 modellrätt; rutterna använder `sudo()` och tar aldrig kontaktens id från anropet.
 Plan: `PLAN_clio_food_receptportal_v1.md` (Dropbox).
 

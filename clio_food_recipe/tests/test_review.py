@@ -114,7 +114,7 @@ class TestRecipeReview(HttpCase):
         self.assertIn('Lockar', self.url_open(f'/my/recipes/{ids[0]}').text)
         self.assertIn('Lockar', self.url_open('/my/recipes').text)
 
-    def test_portal_needs_group(self):
-        new_test_user(self.env, login='review.bo', password=PASSWORD, groups='base.group_portal')
+    def test_internal_user_needs_group(self):
+        new_test_user(self.env, login='review.bo', password=PASSWORD, groups='base.group_user')
         self.authenticate('review.bo', PASSWORD)
         self.assertEqual(self.url_open('/my/recipes/rate').status_code, 404)

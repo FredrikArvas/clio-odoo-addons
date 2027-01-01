@@ -12,7 +12,8 @@
         <field name="implied_ids" eval="[Command.link(ref('clio_food.group_clio_food_user'))]"/>
     </record>
 
-    <!-- Receptportalen delas ut per person: samlingen är inte öppen för alla portalkonton. -->
+    <!-- Alla portalkonton ser recepten (beslut 2027-01-01). Interna konton får gruppen
+         genom Mat-behörigheten. -->
     <record id="privilege_clio_food_recipe_portal" model="res.groups.privilege">
         <field name="name">Mat: Receptportal</field>
     </record>
@@ -23,6 +24,10 @@
     </record>
 
     <record id="clio_food.group_clio_food_user" model="res.groups">
+        <field name="implied_ids" eval="[Command.link(ref('clio_food_recipe.group_clio_food_recipe_portal'))]"/>
+    </record>
+
+    <record id="base.group_portal" model="res.groups">
         <field name="implied_ids" eval="[Command.link(ref('clio_food_recipe.group_clio_food_recipe_portal'))]"/>
     </record>
 

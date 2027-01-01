@@ -1,7 +1,19 @@
 # clio_food_occasion — CLAUDE.md
 
 Tillfälle → rätt → recept, samt dryck och foton (Odoo 19). Menynivån togs bort i 19.0.2.0.0. Bygger på `clio_food_recipe`;
-sällskap kommer från `clio_food`. Enbart backoffice (beslut 2027-01-01), portal senare.
+sällskap kommer från `clio_food`.
+
+## Portalen (`/my/occasions`, beslut 2027-01-01)
+
+- Ses av deltagarna, den som lade in tillfället och sällskapens värdar (`_visible_domain`).
+  Övriga sällskapsmedlemmar ser det inte. Ingen receptbehörighet krävs.
+- Alla som ser tillfället ser deltagarnas omdömen, oberoende av matlistans delning.
+  Personuppgiftstexten säger det.
+- Foton rensas på metadata när de lämnas ut.
+- Kommande steg: skaparen och värdarna ändrar deltagare och sällskap och tar bort;
+  deltagare ändrar övrigt innehåll. Deltagare väljs ur egna sällskap och tidigare
+  bordsgrannar. Därefter chatter, AI-avläsning (egen portalbehörighet) och ändring av
+  egna recept; receptgruppen får då betyda "ändra andras recept".
 
 - Deltagarna sparas på tillfället. Sällskapen fyller bara på listan.
 - En rätt får sakna recept men inte både namn och recept.

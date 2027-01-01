@@ -63,8 +63,15 @@ class TestRecipePortal(HttpCase):
         self.assertEqual((ratings.partner_id, ratings.rating), (self.anna.partner_id, 'dislike'))
         self.assertEqual(self._rate('hittepå').status_code, 404)
 
-    def test_without_group_nothing_is_shown(self):
+    def test_every_portal_account_sees_recipes(self):
         self.authenticate('recipe.bo', PASSWORD)
+        self.assertIn('Testgryta', self.url_open(self.url).text)
+        self.assertIn('/my/recipes', self.url_open('/my').text)
+
+    def test_internal_user_without_group_sees_nothing(self):
+        new_test_user(self.env, login='recipe.staff', password=PASSWORD,
+                      groups='base.group_user')
+        self.authenticate('recipe.staff', PASSWORD)
         for url in ('/my/recipes', self.url, f'{self.url}/image'):
             self.assertEqual(self.url_open(url).status_code, 404, url)
         self.assertNotIn('/my/recipes', self.url_open('/my').text)
